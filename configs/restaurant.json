@@ -128,6 +128,313 @@
         "conditie": "putere_cumparare = 'sensibili' AND pret_mediu > 60",
         "mesaj": "⚠️ Prețul mediu propus poate fi ridicat pentru o zonă sensibilă la preț."
       }
+    ],
+    "blocuri": [
+      {
+        "id": "profil_zona",
+        "tip": "alege_una",
+        "obligatoriu": true,
+        "label": "Cum arată zona?",
+        "optiuni": [
+          {
+            "id": "centru",
+            "icon": "🏛️",
+            "eticheta": "Centru pietonal",
+            "text": "într-o zonă pietonală centrală, cu vad mare",
+            "zone": [
+              "centru"
+            ]
+          },
+          {
+            "id": "rezidential",
+            "icon": "🏘️",
+            "eticheta": "Cartier rezidențial",
+            "text": "într-un cartier rezidențial, cu densitate mare de blocuri",
+            "zone": [
+              "rezidential"
+            ]
+          },
+          {
+            "id": "birouri",
+            "icon": "🏢",
+            "eticheta": "Zonă de birouri",
+            "text": "într-o zonă de birouri, cu clienți corporate",
+            "zone": []
+          },
+          {
+            "id": "comercial",
+            "icon": "🛍️",
+            "eticheta": "Zonă comercială / tranzit",
+            "text": "într-o zonă comercială, cu trafic de tranzit",
+            "zone": []
+          },
+          {
+            "id": "periferie",
+            "icon": "🚗",
+            "eticheta": "Periferie, cu parcare",
+            "text": "la periferie, ca destinație cu parcare",
+            "zone": [
+              "periferie",
+              "industrial"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "trafic_nivel",
+        "tip": "alege_una",
+        "label": "Cât de aglomerată e zona?",
+        "optiuni": [
+          {
+            "id": "mic",
+            "icon": "🔹",
+            "eticheta": "Puțin trafic",
+            "text": "cu trafic pietonal redus"
+          },
+          {
+            "id": "mediu",
+            "icon": "🔷",
+            "eticheta": "Trafic mediu",
+            "text": "cu trafic pietonal moderat"
+          },
+          {
+            "id": "mare",
+            "icon": "🟦",
+            "eticheta": "Trafic intens",
+            "text": "cu trafic pietonal intens"
+          }
+        ]
+      },
+      {
+        "id": "putere_cumparare",
+        "tip": "alege_una",
+        "obligatoriu": true,
+        "label": "Cum stau oamenii cu banii?",
+        "optiuni": [
+          {
+            "id": "sensibili",
+            "icon": "💸",
+            "eticheta": "Atenți la preț",
+            "text": "sensibilă la preț, interesată de oferte"
+          },
+          {
+            "id": "medie",
+            "icon": "⚖️",
+            "eticheta": "Medie",
+            "text": "medie, cu așteptări de raport bun preț/calitate"
+          },
+          {
+            "id": "premium",
+            "icon": "💎",
+            "eticheta": "Peste medie",
+            "text": "peste medie, deschisă către experiențe premium"
+          }
+        ]
+      },
+      {
+        "id": "zile_aglomerate",
+        "tip": "alege_multi",
+        "label": "Care sunt zilele cele mai aglomerate?",
+        "optiuni": [
+          {
+            "id": "luni",
+            "eticheta": "Luni",
+            "text": "luni"
+          },
+          {
+            "id": "marți",
+            "eticheta": "Marți",
+            "text": "marți"
+          },
+          {
+            "id": "miercuri",
+            "eticheta": "Miercuri",
+            "text": "miercuri"
+          },
+          {
+            "id": "joi",
+            "eticheta": "Joi",
+            "text": "joi"
+          },
+          {
+            "id": "vineri",
+            "eticheta": "Vineri",
+            "text": "vineri"
+          },
+          {
+            "id": "sambata",
+            "eticheta": "Sâmbătă",
+            "text": "sâmbătă"
+          },
+          {
+            "id": "duminica",
+            "eticheta": "Duminică",
+            "text": "duminică"
+          }
+        ]
+      },
+      {
+        "id": "ore_varf",
+        "tip": "alege_multi",
+        "label": "Când vin cei mai mulți clienți?",
+        "optiuni": [
+          {
+            "id": "dimineata",
+            "eticheta": "Dimineața",
+            "text": "dimineața"
+          },
+          {
+            "id": "pranz",
+            "eticheta": "La prânz",
+            "text": "la prânz"
+          },
+          {
+            "id": "dupamiaza",
+            "eticheta": "După-amiaza",
+            "text": "după-amiaza"
+          },
+          {
+            "id": "seara",
+            "eticheta": "Seara",
+            "text": "seara"
+          },
+          {
+            "id": "noaptea",
+            "eticheta": "Noaptea",
+            "text": "noaptea"
+          }
+        ]
+      },
+      {
+        "id": "misiune_vizita",
+        "tip": "misiune",
+        "icon": "🗺️",
+        "titlu": "Vizitează zona la ore diferite",
+        "instructiune": "Petrece 30 de minute în zonă, dimineața și seara. Observă trafic, vecini, activitate.",
+        "input": "bifa",
+        "eticheta": "Am făcut vizita"
+      },
+      {
+        "id": "misiune_trafic",
+        "tip": "misiune",
+        "icon": "🚶",
+        "titlu": "Numără trecătorii",
+        "instructiune": "Stai 15 minute în fața spațiului și numără trecătorii. Înmulțește cu 4 pentru fluxul pe oră.",
+        "input": "numar",
+        "eticheta": "Pietoni",
+        "unitate": "pietoni/oră"
+      },
+      {
+        "id": "nr_concurenti",
+        "tip": "misiune",
+        "icon": "📍",
+        "titlu": "Numără concurenții din zonă",
+        "instructiune": "În Google Maps caută localuri similare pe o rază de 1 km și numără-le.",
+        "input": "numar",
+        "eticheta": "Concurenți găsiți",
+        "unitate": "concurenți"
+      }
+    ],
+    "sabloane": [
+      {
+        "titlu": "Zona și locația",
+        "propozitii": [
+          {
+            "necesita": [
+              "profil_zona"
+            ],
+            "text": "Localul se află {profil_zona}{trafic_nivel_prefix}."
+          },
+          {
+            "necesita": [
+              "misiune_trafic"
+            ],
+            "text": "Prin numărare directă am estimat un flux de aproximativ {misiune_trafic} pietoni pe oră în fața spațiului."
+          }
+        ]
+      },
+      {
+        "titlu": "Puterea de cumpărare",
+        "propozitii": [
+          {
+            "necesita": [
+              "putere_cumparare"
+            ],
+            "text": "Puterea de cumpărare a clienților din zonă este {putere_cumparare}."
+          }
+        ]
+      },
+      {
+        "titlu": "Distribuția clienților",
+        "propozitii": [
+          {
+            "necesita": [
+              "zile_aglomerate"
+            ],
+            "text": "Zilele cele mai aglomerate sunt: {zile_aglomerate}."
+          },
+          {
+            "necesita": [
+              "ore_varf"
+            ],
+            "text": "Cei mai mulți clienți vin {ore_varf}."
+          }
+        ]
+      },
+      {
+        "titlu": "Densitatea concurenței",
+        "propozitii": [
+          {
+            "necesita": [
+              "nr_concurenti"
+            ],
+            "text": "În raza de 1 km am identificat {nr_concurenti} concurenți direcți."
+          }
+        ]
+      }
+    ],
+    "checkuri_v2": [
+      {
+        "id": "capacitate",
+        "tip": "blocant",
+        "mesaj": "Numărul de clienți pe zi din simulare e peste capacitatea fizică a spațiului. Redu clienții sau mărește suprafața.",
+        "conditii": [
+          {
+            "var": "clienti_zi",
+            "op": ">",
+            "val_var": "clienti_max"
+          }
+        ]
+      },
+      {
+        "id": "saturatie",
+        "tip": "atentie",
+        "mesaj": "Zonă aglomerată: ai peste 5 concurenți direcți. Vei depinde de diferențiere și marketing.",
+        "conditii": [
+          {
+            "var": "nr_concurenti",
+            "op": ">",
+            "val": 5
+          }
+        ]
+      },
+      {
+        "id": "pret_zona",
+        "tip": "atentie",
+        "mesaj": "Prețul mediu din simulare (peste 60 lei) poate fi mare pentru o zonă atentă la preț.",
+        "conditii": [
+          {
+            "var": "putere_cumparare",
+            "op": "=",
+            "val": "sensibili"
+          },
+          {
+            "var": "pret_mediu",
+            "op": ">",
+            "val": 60
+          }
+        ]
+      }
     ]
   },
   "capitol4": {
@@ -206,6 +513,238 @@
       "Experiență mai bună (ambient, muzică, design)",
       "Livrare disponibilă",
       "Rezervări online"
+    ],
+    "blocuri": [
+      {
+        "id": "concurenti",
+        "tip": "tabel",
+        "label": "Concurenții tăi principali",
+        "max": 5,
+        "max_label": "Adaugă concurent",
+        "coloane": [
+          {
+            "id": "nume",
+            "eticheta": "Nume",
+            "tip": "text",
+            "scurt": true
+          },
+          {
+            "id": "pret",
+            "eticheta": "Preț mediu (lei)",
+            "tip": "numar"
+          }
+        ],
+        "randuri_initiale": 3
+      },
+      {
+        "id": "puncte_slabe",
+        "tip": "alege_multi",
+        "label": "Ce fac prost concurenții?",
+        "optiuni": [
+          {
+            "id": "lent",
+            "eticheta": "Servire lentă",
+            "text": "servire lentă"
+          },
+          {
+            "id": "meniu_static",
+            "eticheta": "Meniu neschimbat",
+            "text": "meniu neschimbat"
+          },
+          {
+            "id": "fara_online",
+            "eticheta": "Fără prezență online",
+            "text": "lipsa prezenței online"
+          },
+          {
+            "id": "parcare",
+            "eticheta": "Parcare dificilă",
+            "text": "parcare dificilă"
+          },
+          {
+            "id": "preturi_mari",
+            "eticheta": "Prețuri mari",
+            "text": "prețuri mari"
+          },
+          {
+            "id": "calitate",
+            "eticheta": "Calitate inconstantă",
+            "text": "calitate inconstantă"
+          },
+          {
+            "id": "program",
+            "eticheta": "Program scurt",
+            "text": "program scurt"
+          },
+          {
+            "id": "ambient",
+            "eticheta": "Ambient neîngrijit",
+            "text": "ambient neîngrijit"
+          }
+        ]
+      },
+      {
+        "id": "diferentiatori",
+        "tip": "alege_multi",
+        "obligatoriu": true,
+        "label": "Cu ce ești mai bun tu?",
+        "optiuni": [
+          {
+            "id": "rapid",
+            "eticheta": "Serviciu mai rapid",
+            "text": "un serviciu mai rapid"
+          },
+          {
+            "id": "program",
+            "eticheta": "Program mai lung",
+            "text": "un program mai lung"
+          },
+          {
+            "id": "meniu",
+            "eticheta": "Meniu mai variat sau specializat",
+            "text": "un meniu mai variat sau mai specializat"
+          },
+          {
+            "id": "pret",
+            "eticheta": "Prețuri mai accesibile",
+            "text": "prețuri mai accesibile"
+          },
+          {
+            "id": "calitate",
+            "eticheta": "Ingrediente mai bune",
+            "text": "ingrediente de calitate superioară"
+          },
+          {
+            "id": "experienta",
+            "eticheta": "Ambient și experiență",
+            "text": "o experiență mai bună (ambient, muzică, design)"
+          },
+          {
+            "id": "livrare",
+            "eticheta": "Livrare",
+            "text": "livrare disponibilă"
+          },
+          {
+            "id": "rezervari",
+            "eticheta": "Rezervări online",
+            "text": "rezervări online"
+          }
+        ]
+      },
+      {
+        "id": "misiune_preturi",
+        "tip": "misiune",
+        "icon": "💰",
+        "titlu": "Verifică prețurile concurenței",
+        "instructiune": "Uită-te la meniul a 3 concurenți și calculează prețul mediu la 5 produse principale.",
+        "input": "numar",
+        "eticheta": "Preț mediu concurență",
+        "unitate": "lei",
+        "compara_pret": true
+      },
+      {
+        "id": "misiune_clienti",
+        "tip": "misiune",
+        "icon": "👥",
+        "titlu": "Numără clienții unui concurent",
+        "instructiune": "Stai 30 de minute la un concurent, în vârf de program, și numără clienții.",
+        "input": "numar",
+        "eticheta": "Clienți observați",
+        "unitate": "clienți/oră"
+      },
+      {
+        "id": "recenzii",
+        "tip": "alege_multi",
+        "label": "Ce reproșează clienții concurenței în recenziile de 1–3 stele?",
+        "optiuni": [
+          {
+            "id": "asteptare",
+            "eticheta": "Timp lung de așteptare",
+            "text": "timpul lung de așteptare"
+          },
+          {
+            "id": "personal",
+            "eticheta": "Personal nepoliticos",
+            "text": "personalul nepoliticos"
+          },
+          {
+            "id": "portii",
+            "eticheta": "Porții mici",
+            "text": "porțiile mici"
+          },
+          {
+            "id": "curatenie",
+            "eticheta": "Curățenie",
+            "text": "lipsa curățeniei"
+          },
+          {
+            "id": "pret_calitate",
+            "eticheta": "Preț prea mare pentru calitate",
+            "text": "raportul slab preț/calitate"
+          }
+        ]
+      }
+    ],
+    "sabloane": [
+      {
+        "titlu": "Concurența directă",
+        "propozitii": [
+          {
+            "necesita": [
+              "concurenti_nume"
+            ],
+            "text": "Principalii concurenți din zonă sunt: {concurenti_nume}."
+          },
+          {
+            "necesita": [
+              "pret_concurenta"
+            ],
+            "text": "Prețul mediu al concurenței este de aproximativ {pret_concurenta} lei, față de {pret_tau} lei pentru acest proiect ({diferenta_pret})."
+          }
+        ]
+      },
+      {
+        "titlu": "Punctele slabe ale concurenței",
+        "propozitii": [
+          {
+            "necesita": [
+              "puncte_slabe"
+            ],
+            "text": "Am observat la concurență: {puncte_slabe}."
+          },
+          {
+            "necesita": [
+              "recenzii"
+            ],
+            "text": "În recenziile clienților se repetă: {recenzii}."
+          }
+        ]
+      },
+      {
+        "titlu": "Avantajul nostru",
+        "propozitii": [
+          {
+            "necesita": [
+              "diferentiatori"
+            ],
+            "text": "Ne diferențiem prin {diferentiatori}."
+          }
+        ]
+      }
+    ],
+    "checkuri_v2": [
+      {
+        "id": "pret_concurenta",
+        "tip": "atentie",
+        "mesaj": "Prețul tău e cu peste 30% mai mare decât al concurenței. Justifică diferența prin calitate sau experiență.",
+        "conditii": [
+          {
+            "var": "pret_mediu",
+            "op": ">",
+            "val_var": "pret_concurenta_x13"
+          }
+        ]
+      }
     ]
   },
   "capitol5": {
