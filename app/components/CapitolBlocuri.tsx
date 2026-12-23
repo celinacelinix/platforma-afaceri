@@ -75,6 +75,11 @@ export default function CapitolBlocuri({
     const st = (formData[b.id] as Record<string, StareAut> | undefined) || {};
     return st[e.id] ?? (e.obligatoriu === 'da' ? 'nu_am' : 'nu_se_aplica');
   };
+  const pretReal = (b: Bloc, e: Element): number | null => {
+    const m = (formData[b.id + '_pret'] as Record<string, number | string> | undefined) || {};
+    return nrOk(m[e.id]) || m[e.id] === 0 ? Number(m[e.id]) : null;
+  };
+  const costEfectiv = (b: Bloc, e: Element) => pretReal(b, e) ?? e.cost_tipic ?? 0;
   const luniDesch = nrOk(formData['luni_deschidere']) ? Number(formData['luni_deschidere']) : null;
   const termenLimita = (e: Element): Date | null => {
     if (luniDesch == null || !e.durata_zile) return null;
@@ -112,7 +117,7 @@ export default function CapitolBlocuri({
           v['aut_obtinut'] = String(ap.filter(e => stareAut(b, e) === 'obtinut').length);
           v['aut_lucru'] = String(ap.filter(e => stareAut(b, e) === 'in_lucru').length);
           v['aut_neinceput'] = String(ap.filter(e => stareAut(b, e) === 'nu_am').length);
-          const cost = ap.filter(e => stareAut(b, e) !== 'obtinut').reduce((a, e) => a + (e.cost_tipic ?? 0), 0);
+          const cost = ap.filter(e => stareAut(b, e) !== 'obtinut').reduce((a, e) => a + costEfectiv(b, e), 0);
           if (cost > 0) v['aut_cost_ramas'] = Math.round(cost).toLocaleString('ro-RO');
         }
       } else if (b.tip === 'tabel' && Array.isArray(val)) {
@@ -241,7 +246,7 @@ export default function CapitolBlocuri({
                 </button>
               );
             })}
-            {b.nu_stiu && (
+            {b.nu_stiu !== false && (
               <button type="button" style={chip(formData[b.id] === 'nu_stiu')} onClick={() => set(b.id, 'nu_stiu')}>
                 🤷 Nu știu încă
               </button>
@@ -268,12 +273,23 @@ export default function CapitolBlocuri({
               const ales = sel.includes(o.id);
               return (
                 <button key={o.id} type="button" style={chip(ales)}
-                  onClick={() => set(b.id, ales ? sel.filter(x => x !== o.id) : [...sel, o.id])}>
+                  onClick={() => set(b.id, ales ? sel.filter(x => x !== o.id) : [...sel.filter(x => x !== 'nu_stiu'), o.id])}>
                   {o.eticheta}
                 </button>
               );
             })}
+            {b.nu_stiu !== false && (
+              <button type="button" style={chip(sel.includes('nu_stiu'))}
+                onClick={() => set(b.id, sel.includes('nu_stiu') ? [] : ['nu_stiu'])}>
+                🤷 Nu știu încă
+              </button>
+            )}
           </div>
+          {sel.includes('nu_stiu') && (
+            <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 8 }}>
+              Nicio problemă, poți reveni oricând. Rămâne necompletat în plan.
+            </div>
+          )}
         </div>
       );
     }
@@ -316,9 +332,12 @@ export default function CapitolBlocuri({
       const els = b.elemente || [];
       const aplicabile = els.filter(e => stareAut(b, e) !== 'nu_se_aplica');
       const ramase = aplicabile.filter(e => stareAut(b, e) !== 'obtinut');
-      const totalTipic = ramase.reduce((a, e) => a + (e.cost_tipic ?? 0), 0);
-      const totalMin = ramase.reduce((a, e) => a + (e.cost_min ?? 0), 0);
-      const totalMax = ramase.reduce((a, e) => a + (e.cost_max ?? 0), 0);
+      const totalTipic = ramase.reduce((a, e) => a + costEfectiv(b, e), 0);
+      const totalMin = ramase.reduce((a, e) => a + (pretReal(b, e) ?? e.cost_min ?? 0), 0);
+      const totalMax = ramase.reduce((a, e) => a + (pretReal(b, e) ?? e.cost_max ?? 0), 0);
+      const verificateN = ramase.filter(e => pretReal(b, e) !== null).length;
+      const setPret = (id: string, raw: string) =>
+        set(b.id + '_pret', { ...((formData[b.id + '_pret'] as Record<string, number | string>) || {}), [id]: raw === '' ? '' : Number(raw) });
       const stari: { id: StareAut; et: string }[] = [
         { id: 'nu_am', et: 'Nu am' }, { id: 'in_lucru', et: 'În lucru' }, { id: 'obtinut', et: 'Obținut' }, { id: 'nu_se_aplica', et: 'Nu se aplică' },
       ];
@@ -349,6 +368,27 @@ export default function CapitolBlocuri({
                   </div>
                   {e.conditie && <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 4 }}>Se aplică: {e.conditie}.</div>}
                   {e.nota && <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: 4 }}>{e.nota}</div>}
+                  {st !== 'nu_se_aplica' && st !== 'obtinut' && (
+                    <div style={{ marginTop: 10, padding: 10, borderRadius: 8, backgroundColor: pretReal(b, e) !== null ? '#f0fdf4' : '#f9fafb' }}>
+                      <div style={{ fontSize: '0.8125rem', fontWeight: 600, marginBottom: 4 }}>
+                        📞 Misiune: întreabă prețul real
+                        <span style={{ marginLeft: 8, fontSize: '0.6875rem', padding: '2px 6px', borderRadius: 4, fontWeight: 400,
+                          backgroundColor: pretReal(b, e) !== null ? '#dcfce7' : '#fffbeb', color: pretReal(b, e) !== null ? '#166534' : '#92400e' }}>
+                          {pretReal(b, e) !== null ? 'verificat de tine' : 'estimat'}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 6 }}>
+                        Sună sau scrie la {e.emitent} (sau la firma care face dosarul) și cere prețul pentru spațiul tău. Trece-l aici.
+                      </div>
+                      <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.875rem' }}>
+                        Preț primit:
+                        <input type="number" min={0} value={(((formData[b.id + '_pret'] as Record<string, number | string> | undefined) || {})[e.id] as number | string | undefined) ?? ''}
+                          onChange={ev => setPret(e.id, ev.target.value)}
+                          style={{ width: 110, minHeight: 40, padding: '0 10px', border: '1px solid #e5e7eb', borderRadius: 8 }} />
+                        lei
+                      </label>
+                    </div>
+                  )}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                     {stari.map(x => (
                       <button key={x.id} type="button" style={{ ...chip(st === x.id), minHeight: 40, padding: '6px 12px' }} onClick={() => setSt(e.id, x.id)}>{x.et}</button>
@@ -364,12 +404,12 @@ export default function CapitolBlocuri({
             })}
           </div>
           <div style={{ ...card, backgroundColor: '#f9fafb', marginTop: 12, fontSize: '0.875rem' }}>
-            <div>Documente rămase de făcut: <strong>{ramase.length}</strong></div>
+            <div>Documente rămase de făcut: <strong>{ramase.length}</strong> · cu preț verificat de tine: <strong>{verificateN}</strong></div>
             <div>Cost orientativ: <strong>{Math.round(totalTipic).toLocaleString('ro-RO')} lei</strong>
               {totalMax > 0 && <span style={{ color: '#6b7280' }}> (interval {Math.round(totalMin).toLocaleString('ro-RO')}–{Math.round(totalMax).toLocaleString('ro-RO')} lei)</span>}
             </div>
             {onAplicaInvestitie && totalTipic > 0 && (
-              <button type="button" onClick={() => onAplicaInvestitie(Math.round(totalTipic), `Autorizații și avize rămase (orientativ, interval ${Math.round(totalMin)}–${Math.round(totalMax)} lei). Include casa de marcat.`)}
+              <button type="button" onClick={() => onAplicaInvestitie(Math.round(totalTipic), `Autorizații și avize rămase (${verificateN} din ${ramase.length} cu preț verificat; restul orientativ, interval ${Math.round(totalMin)}–${Math.round(totalMax)} lei). Include casa de marcat.`)}
                 style={{ marginTop: 10, minHeight: 40, padding: '0 14px', border: `1px solid ${ACCENT}`, color: ACCENT, background: '#fff', borderRadius: 8, cursor: 'pointer' }}>
                 Pune costul în Investiție
               </button>
