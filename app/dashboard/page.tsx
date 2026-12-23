@@ -17,6 +17,7 @@ import {
   asambleazaCapitol4, asambleazaCapitol5, asambleazaCapitol8, asambleazaCapitol10
 } from '../../lib/asambleazaPlan';
 import { createClient } from '@/lib/supabase';
+import PlanActiune from '../components/PlanActiune';
 import CapitolBlocuri, { CapitolCfg, SurseMap, LinieCheltuiala } from '../components/CapitolBlocuri';
 import { getConfigDomeniu } from '@/lib/configDomeniu';
 import { derivaRestaurant, agregaPersonal, LinieInvestitie, PostPersonal } from '@/lib/financiar';
@@ -532,7 +533,9 @@ function DashboardInner() {
             </div>
           ) : activeChapter === 10 ? (
             <div style={ch7.wrap}>
-              {renderBlurred(<Capitol nr={10} title="Plan de acțiune" fields={cap10Fields} state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} onAssemble={asambleazaCapitol10} onCompletionChange={(val) => handleCompletionChange(10, val)} chapterData={chaptersData[10]} onChangeChapterData={(d) => handleChapterDataChange(10, d)} />)}
+              {(getConfigDomeniu(tipAfacere) as unknown as { capitol10?: { pasi_fixe?: unknown[] } }).capitol10?.pasi_fixe
+                ? renderBlurred(<PlanActiune title="Plan de acțiune" cfg={getConfigDomeniu(tipAfacere).capitol10 as unknown as import('../components/PlanActiune').CapitolActiuneCfg} surse={[3, 4, 5, 6, 8].map(n => ({ nr: n, cfg: (getConfigDomeniu(tipAfacere) as unknown as Record<string, CapitolCfg>)['capitol' + n], data: chaptersData[n] }))} chapterData={chaptersData[10]} onChangeChapterData={(d) => handleChapterDataChange(10, d)} onComplete={(val) => handleCompletionChange(10, val)} />)
+                : renderBlurred(<Capitol nr={10} title="Plan de acțiune" fields={cap10Fields} state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} onAssemble={asambleazaCapitol10} onCompletionChange={(val) => handleCompletionChange(10, val)} chapterData={chaptersData[10]} onChangeChapterData={(d) => handleChapterDataChange(10, d)} />)}
             </div>
           ) : (
             renderBlurred(<ChapterPlaceholder chapter={activeChapterObj} state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} />)

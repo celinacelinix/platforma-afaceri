@@ -1758,5 +1758,82 @@
       }
     ],
     "checkuri_v2": []
+  },
+  "capitol10": {
+    "descriere": "Plan de acțiune: ce faci și când, până la deschidere",
+    "nota": "Datele sunt orientative și pornesc de la data deschiderii pe care ai ales-o la capitolul Autorizații. Termenele autorizațiilor vin din durata estimată a fiecăreia și pot fi mai lungi la tine.",
+    "pasi_fixe": [
+      {
+        "id": "spatiu",
+        "titlu": "Alege spațiul și semnează contractul de închiriere sau cumpărare",
+        "zile_inainte": 120,
+        "grup": "Pregătire",
+        "ajutor": "Fără spațiu nu poți începe dosarele pentru avize."
+      },
+      {
+        "id": "finantare",
+        "titlu": "Asigură banii: capitalul propriu, împrumutul sau amândouă",
+        "zile_inainte": 100,
+        "grup": "Pregătire",
+        "ajutor": "Verifică în Investiție cât ai nevoie, inclusiv rezerva."
+      },
+      {
+        "id": "proiect",
+        "titlu": "Pune un proiectant să facă proiectul de amenajare și bucătărie",
+        "zile_inainte": 90,
+        "grup": "Pregătire",
+        "ajutor": "Documentația pentru unele avize se întocmește de proiectanți autorizați."
+      },
+      {
+        "id": "echipament",
+        "titlu": "Cere oferte și comandă echipamentele",
+        "zile_inainte": 45,
+        "grup": "Pregătire",
+        "ajutor": "Treci prețurile reale în Investiție."
+      },
+      {
+        "id": "angajare",
+        "titlu": "Recrutează personalul (vezi fila Personal)",
+        "zile_inainte": 30,
+        "grup": "Pregătire"
+      },
+      {
+        "id": "furnizori_contract",
+        "titlu": "Stabilește furnizorii de alimente și condițiile de plată",
+        "zile_inainte": 21,
+        "grup": "Pregătire"
+      },
+      {
+        "id": "meniu_final",
+        "titlu": "Fixează meniul și prețurile",
+        "zile_inainte": 21,
+        "grup": "Pregătire",
+        "ajutor": "Verifică din nou în Meniu că marja merge."
+      },
+      {
+        "id": "instruire",
+        "titlu": "Instruiește personalul: igienă, SSM, PSI",
+        "zile_inainte": 14,
+        "grup": "Pregătire"
+      },
+      {
+        "id": "promovare",
+        "titlu": "Începe promovarea online: profil Google, Instagram, Facebook",
+        "zile_inainte": 14,
+        "grup": "Pregătire"
+      },
+      {
+        "id": "proba",
+        "titlu": "Fă o zi de probă cu prieteni și rude, înainte de deschidere",
+        "zile_inainte": 7,
+        "grup": "Pregătire"
+      },
+      {
+        "id": "deschidere",
+        "titlu": "Deschiderea localului",
+        "zile_inainte": 0,
+        "grup": "Lansare"
+      }
+    ]
   }
 }
