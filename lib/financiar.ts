@@ -9,7 +9,12 @@ export type Origine = 'sursa' | 'estimat';
 
 export type PostPersonal = {
   id: string; nume: string; nr: number; brut: number; origine: Origine; nota?: string;
+  zona?: string; sursaId?: string;
 };
+export type Program = { zile: number; ore: number };
+export const ZONE_PERSONAL = cfgDet.zone_personal as Record<string, string>;
+export const ACOPERIRE_PROGRAM = cfgDet.acoperire_program;
+export function zileLucrateLuna(p: Program) { return Math.round(p.zile * 4.345); }
 export type LinieInvestitie = {
   id: string; nume: string; valoare: number; origine: Origine; nota?: string;
   grup?: string; cant?: number; pu?: number; unitate?: string; sursaId?: string;
@@ -48,6 +53,7 @@ export type DateRestaurant = {
   produse: ProdusMeniu[];
   cheltuieli: CheltuialaDefault[];
   personal: PostPersonal[];
+  program: Program;
   investitie: LinieInvestitie[];
   grupuri: GrupInvestitie[];
   rezervaRecomandata: number;
@@ -107,7 +113,7 @@ function numarPost(r: Regula, locuri: number): number {
 }
 
 export function derivaRestaurant(input: {
-  concept: string; localitate: string; tipZona: string; suprafata: number;
+  concept: string; localitate: string; tipZona: string; suprafata: number; program?: Program;
 }): DateRestaurant {
   const g = cfgRestaurant.general;
   const curs = g.curs_eur_ron.valoare;
@@ -153,20 +159,25 @@ export function derivaRestaurant(input: {
 
   const salMin = g.salariu_minim_brut.valoare;
   const fNet = g.factor_net_din_brut.valoare;
-  type PostCfg = { id: string; nume: string; net_reper?: number; brut?: number | string; sursa?: string; estimat?: boolean; nota?: string; regula: Regula };
+  const program: Program = input.program
+    ?? (cfgDet.program_implicit as Record<string, Program>)[ck] ?? { zile: 7, ore: 12 };
+  const factorProgram = (program.ore * program.zile) / ACOPERIRE_PROGRAM.ore_norma_saptamana * ACOPERIRE_PROGRAM.pondere_varf;
+  type PostCfg = { id: string; zona: string; nume: string; net?: number; brut?: number | string; sursa?: string; origine: Origine; nota?: string; regula: Regula; program: boolean };
   const personal: PostPersonal[] = [];
-  for (const p of cfgRestaurant.posturi as PostCfg[]) {
-    const nr = numarPost(p.regula, locuri);
-    if (nr <= 0) continue;
+  for (const p of cfgDet.personal as PostCfg[]) {
+    const simultan = ck === 'cafenea' && p.id === 'barman'
+      ? Math.max(1, numarPost({ per_locuri: 40, min: 1 }, locuri))
+      : numarPost(p.regula, locuri);
+    if (simultan <= 0) continue;
+    const nr = p.program ? Math.max(1, Math.round(simultan * factorProgram)) : simultan;
     let brut: number;
-    if (p.net_reper != null) brut = p.net_reper / fNet;
+    if (p.net != null) brut = p.net / fNet;
     else if (p.brut === 'minim') brut = salMin;
     else brut = Number(p.brut);
     brut = Math.round(Math.max(brut, salMin) / 10) * 10;
     personal.push({
-      id: p.id, nume: p.nume, nr, brut,
-      origine: p.sursa ? 'sursa' : 'estimat',
-      nota: p.net_reper != null ? `Reper net ${p.net_reper} lei, convertit în brut (estimat).` : p.nota,
+      id: p.id, nume: p.nume, nr, brut, origine: p.origine, zona: p.zona, sursaId: p.sursa,
+      nota: p.net != null ? `${p.nota ?? ''} Net convertit în brut cu un factor aproximativ (${fNet}); de verificat cu un contabil.`.trim() : p.nota,
     });
   }
 
@@ -201,7 +212,7 @@ export function derivaRestaurant(input: {
   return {
     tier, zona, conceptKey: ck, conceptLabel: concept.label, locuri,
     chirieEurMp, chirieOrigine, chirieLunara, clientiZi, meniu, produse, cheltuieli,
-    personal, investitie, grupuri, rezervaRecomandata, curs,
+    personal, program, investitie, grupuri, rezervaRecomandata, curs,
   };
 }
 

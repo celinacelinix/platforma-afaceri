@@ -28,7 +28,7 @@ import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
 import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu } from '@/lib/financiar';
+import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
 
 
 export type Ch7Tab = 'calculator' | 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
@@ -101,7 +101,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, propuneEchipa, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -112,6 +112,7 @@ export function Chapter7({
   alerte: { id: string; nivel: string; mesaj: string }[];
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
+  program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
   cheltuieli: CheltuialaItem[]; setCheltuieli: (c: CheltuialaItem[]) => void;
   stocuri: StocItem[]; setStocuri: (s: StocItem[]) => void;
   clientiZi: number; setClientiZi: (v: number) => void;
@@ -259,7 +260,7 @@ export function Chapter7({
       {activeTab === 'personal' && (
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
-          {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} />)}
+          {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}
         </section>
       )}
 

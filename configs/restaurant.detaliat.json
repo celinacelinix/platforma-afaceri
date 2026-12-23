@@ -12,8 +12,36 @@
     "srl": { "titlu": "financiarul.ro / capital.ro – costuri înființare SRL 2026 (intervale orientative)", "url": "https://financiarul.ro/companii/costul-real-al-unui-srl-in-2026-ajunge-la-3-000-de-lei-inca-de-la-start/" },
     "ambientera": { "titlu": "ambientera.ro – tarife UCMR-ADA 2026 (Decizia ORDA 31/2026, fără TVA)", "url": "https://ambientera.ro" },
     "brig": { "titlu": "brig.ro – tarife DDD (orientative, TVA nespecificat)", "url": "https://brig.ro" },
+    "bugetul_salarii": { "titlu": "bugetul.ro – Cât câștigă un bucătar, un șofer și un ospătar în 2026 (16 sept. 2026; nu precizează dacă sumele sunt brute sau nete)", "url": "https://www.bugetul.ro/ct-ctig-un-buctar-un-ofer-i-un-osptar-n-romnia-n-2026-salarii-pe-domenii/" },
+    "folositor_barista": { "titlu": "folositor.ro – Cât câștigă un barista (13 anunțuri eJobs, 31 oct. 2026, lei net)", "url": "https://folositor.ro/ghid/cat-castiga-un-barista" },
+    "folositor_ins": { "titlu": "folositor.ro – Cât câștigă un bucătar (media INS pentru restaurante, CAEN 56: 3.263–3.489 lei net, ian.–oct. 2026)", "url": "https://folositor.ro/ghid/cat-castiga-un-bucatar-in-romania" },
     "tarifecontabilitate": { "titlu": "tarifecontabilitate.ro – contabilitate restaurante („de la 500 lei/lună”)", "url": "https://tarifecontabilitate.ro" }
   },
+  "program_implicit": {
+    "bistro": { "zile": 7, "ore": 12 },
+    "fast_casual": { "zile": 7, "ore": 12 },
+    "cafenea": { "zile": 7, "ore": 12 },
+    "fine_dining": { "zile": 6, "ore": 6 },
+    "pizzerie": { "zile": 7, "ore": 12 },
+    "traditional": { "zile": 7, "ore": 12 },
+    "livrari": { "zile": 7, "ore": 12 }
+  },
+  "acoperire_program": {
+    "ore_norma_saptamana": 40,
+    "pondere_varf": 0.6,
+    "nota": "Estimare a platformei, nu o sursă: pentru posturile din bucătărie, bar și sală, numărul de persoane = persoane necesare în orele de vârf × (ore deschis pe săptămână ÷ 40) × 0,6, pentru că în afara orelor de vârf lucrează mai puțini oameni. Rotunjit, minim 1. Conducerea (bucătar-șef, manager, proprietar) nu se înmulțește."
+  },
+  "zone_personal": { "conducere": "Conducere", "bucatarie": "Bucătărie", "bar": "Bar", "sala": "Sală", "ajutor": "Ajutor și curățenie" },
+  "personal": [
+    { "id": "proprietar", "zona": "conducere", "nume": "Proprietar / administrator", "brut": "minim", "origine": "estimat", "sursa": "salariu_minim", "nota": "Te plătești și pe tine, cel puțin la salariul minim; poți pune 0 dacă nu îți iei salariu.", "regula": { "baza": 1 }, "program": false },
+    { "id": "manager", "zona": "conducere", "nume": "Manager de sală", "net": 5500, "origine": "estimat", "nota": "Nu am găsit un salariu verificat pentru manager de restaurant; 5.500 lei net e o estimare.", "regula": { "min_locuri": 60, "baza": 1 }, "program": false },
+    { "id": "chef", "zona": "bucatarie", "nume": "Bucătar-șef", "net": 6500, "origine": "estimat", "sursa": "bugetul_salarii", "nota": "Sursa dă „peste 8.000 lei” doar pentru restaurante de top; pentru un local mic am pus 6.500 lei net, estimat.", "regula": { "min_locuri": 30, "baza": 1 }, "program": false },
+    { "id": "bucatar", "zona": "bucatarie", "nume": "Bucătar", "net": 4500, "origine": "sursa", "sursa": "bugetul_salarii", "nota": "Sursa: 4.500–5.500 lei pentru 3–5 ani experiență (nu spune brut sau net); am pus valoarea de jos ca net.", "regula": { "per_locuri": 40, "min": 1 }, "program": true },
+    { "id": "ajutor_bucatar", "zona": "bucatarie", "nume": "Ajutor de bucătar", "net": 3300, "origine": "estimat", "sursa": "folositor_ins", "nota": "Fără salariu verificat pe meserie; reper: media INS în restaurante e 3.263–3.489 lei net. 3.300 lei net e estimat.", "regula": { "per_locuri": 40, "min": 1 }, "program": true },
+    { "id": "barman", "zona": "bar", "nume": "Barman / barista", "net": 3500, "origine": "sursa", "sursa": "folositor_barista", "nota": "Anunțuri eJobs, oct. 2026: majoritatea 3.000–4.500 lei net; am pus 3.500 lei net.", "regula": { "min_locuri": 25, "per_locuri": 80, "min": 1 }, "program": true },
+    { "id": "ospatar", "zona": "sala", "nume": "Ospătar", "net": 3300, "origine": "sursa", "sursa": "bugetul_salarii", "nota": "Sursa: fără experiență, aproximativ 3.300 lei/lună în 2026 (nu spune brut sau net); bacșișul nu e inclus.", "regula": { "per_locuri": 20, "min": 1 }, "program": true },
+    { "id": "spalator", "zona": "ajutor", "nume": "Spălător vase / personal ajutător", "brut": "minim", "origine": "sursa", "sursa": "salariu_minim", "nota": "Salariul minim brut pe economie.", "regula": { "min_locuri": 20, "baza": 1 }, "program": true }
+  ],
   "grupuri_investitie": [
     { "id": "amenajare", "nume": "Amenajare, instalații și finisaje", "reper_eur": [8000, 15000], "mult": true },
     { "id": "bucatarie", "nume": "Echipamente bucătărie", "reper_eur": [15000, 25000], "mult": true },

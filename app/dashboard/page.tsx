@@ -23,7 +23,7 @@ import PlanActiune from '../components/PlanActiune';
 import CapitolBlocuri, { CapitolCfg, SurseMap, LinieCheltuiala } from '../components/CapitolBlocuri';
 import { getConfigDomeniu } from '@/lib/configDomeniu';
 import { deriveazaTaxe, SETARI_TAXE_IMPLICITE, SetariTaxe, TAXE_COMUN } from '@/lib/taxe';
-import { derivaRestaurant, agregaPersonal, recalculeazaCosuri, ProdusMeniu, SURSE_FINANCIAR, CURS_EUR_RON, LinieInvestitie, PostPersonal } from '@/lib/financiar';
+import { derivaRestaurant, agregaPersonal, zileLucrateLuna, Program, recalculeazaCosuri, ProdusMeniu, SURSE_FINANCIAR, CURS_EUR_RON, LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
 
 import { CAT_LABELS, CHAPTERS, ChapterStatus, CheltuialaItem, DEFAULT_CHELTUIELI, DEFAULT_MENU, DEFAULT_STOCURI, MenuItem, StocItem, TAXE, buildState, cap10Fields, cap3Fields, cap4Fields, cap5Fields, cap8Fields } from './shared';
@@ -154,6 +154,7 @@ function DashboardInner() {
   });
 
   const [meniu, setMeniu]                           = useState<MenuItem[]>(DEFAULT_MENU);
+  const [program, setProgram] = useState<Program>({ zile: 7, ore: 12 });
   const [produse, setProduseRaw]                     = useState<ProdusMeniu[]>([]);
   const setProduse = (p: ProdusMeniu[]) => {
     setProduseRaw(p);
@@ -194,6 +195,7 @@ function DashboardInner() {
       if (s.chaptersData) setChaptersData(s.chaptersData as any);
       if (s.meniu) setMeniu(s.meniu as MenuItem[]);
       if (s.produse) setProduseRaw(s.produse as ProdusMeniu[]);
+      if (s.program) setProgram(s.program as Program);
       if (s.cheltuieli) setCheltuieli(s.cheltuieli as CheltuialaItem[]);
       if (s.stocuri) setStocuri(s.stocuri as StocItem[]);
       if (s.clientiZi != null) setClientiZi(s.clientiZi as number);
@@ -212,12 +214,17 @@ function DashboardInner() {
       const invSalvata = s.investitie as LinieInvestitie[] | undefined;
       const veche = !invSalvata || !invSalvata.some(l => l.grup);
       const faraProduse = !s.produse;
-      if ((veche || faraProduse) && String(s.tipAfacere ?? 'restaurant').toLowerCase().includes('restaurant')) {
+      const faraProgram = !s.program;
+      if ((veche || faraProduse || faraProgram) && String(s.tipAfacere ?? 'restaurant').toLowerCase().includes('restaurant')) {
         const d = derivaRestaurant({
           concept: String(s.concept ?? conceptParam ?? 'bistro'), localitate: String(s.localitate ?? localitateParam ?? ''),
           tipZona: String(s.tipZona ?? tipZonaParam ?? 'centru'), suprafata: Number(s.suprafata ?? suprafataParam) || 90,
         });
         if (faraProduse) { setProduseRaw(d.produse); setMeniu(d.meniu); }
+        if (faraProgram) {
+          setProgram(d.program); setPersonalRaw(d.personal);
+          const a = agregaPersonal(d.personal); setAngajati(a.angajati); setSalariuMediu(a.salariuMediu);
+        }
         if (veche) {
           setInvestitie(d.investitie);
           setCheltuieli(d.cheltuieli);
@@ -234,6 +241,7 @@ function DashboardInner() {
       const d = derivaRestaurant({ concept: conceptParam, localitate: localitateParam, tipZona: tipZonaParam, suprafata: suprafataParam });
       setMeniu(d.meniu);
       setProduseRaw(d.produse);
+      setProgram(d.program);
       setCheltuieli(d.cheltuieli);
       setClientiZi(d.clientiZi);
       setInvestitie(d.investitie);
@@ -284,7 +292,7 @@ function DashboardInner() {
     const projectState = {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni,
-      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal,
+      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program,
     };
     const numeProiect = [tipAfacere, concept, localitate].filter(Boolean).join(' · ') || 'Proiect nou';
     supabase.from('proiecte').insert({
@@ -310,7 +318,7 @@ function DashboardInner() {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-      tipZona, personal, investitie, taxeSetari, produse, numeLocal,
+      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program,
     };
     
     // Always save to localStorage as backup
@@ -345,7 +353,7 @@ function DashboardInner() {
     setTimeout(() => setSaveStatus('idle'), 2000);
   }, [user, proiectId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program]);
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
@@ -359,7 +367,7 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, loaded, proiectId]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, loaded, proiectId]);
 
   const onConfirmMission = (key: string, val: number) => {
     setMissionStatus(prev => ({ ...prev, [key]: 'verificat' }));
@@ -383,10 +391,11 @@ function DashboardInner() {
   // Taxe: regimul se alege din venitul brut estimat (care nu depinde de taxe), apoi se aplica in calcul
   const params_baza = [buget, suprafata, meniu, cheltuieli, stocuri, clientiZi,
     pierderiPct, rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, investitie] as const;
+  const zileLuna = zileLucrateLuna(program);
   const rezBaza = useMemo(
-    () => calculeaza(buildState(...params_baza), config, TAXE, []),
+    () => calculeaza(buildState(...params_baza, undefined, zileLuna), config, TAXE, []),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [...params_baza],
+    [...params_baza, zileLuna],
   );
   const taxeEf = useMemo(
     () => deriveazaTaxe(Number(rezBaza.venitBrut) || 0, taxeSetari, angajati, CURS_EUR_RON),
@@ -396,7 +405,7 @@ function DashboardInner() {
     () => ({ platitorTva: taxeEf.platitorTva, cotaTva: taxeEf.cotaTva, regim: taxeEf.regim, cotaImpozit: taxeEf.cotaImpozit }),
     [taxeEf],
   );
-  const params_op = [...params_baza, taxeState] as const;
+  const params_op = [...params_baza, taxeState, zileLuna] as const;
 
   const aplicaAutorizatii = (valoare: number, nota: string) => {
     const linie: LinieInvestitie = { id: 'autorizatii', nume: 'Autorizații, avize și casă de marcat', valoare, origine: 'estimat', nota };
@@ -520,7 +529,8 @@ function DashboardInner() {
             <Chapter7
               rez={rez as Record<string, unknown>}
               alerte={alerte as { id: string; nivel: string; mesaj: string }[]}
-              meniu={meniu} setMeniu={setMeniu} produse={produse} setProduse={setProduse} locuri={Math.round((suprafata * 0.65) / 1.6)}
+              meniu={meniu} setMeniu={setMeniu} produse={produse} setProduse={setProduse} program={program} setProgram={setProgram}
+              propuneEchipa={() => setPersonal(derivaRestaurant({ concept, localitate, tipZona, suprafata, program }).personal)} locuri={Math.round((suprafata * 0.65) / 1.6)}
               cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
               stocuri={stocuri} setStocuri={setStocuri}
               clientiZi={clientiZi} setClientiZi={setClientiZi}

@@ -4,7 +4,8 @@ import React from 'react';
 import { fmt } from './shared';
 import { t } from './styles';
 import { TAXE_COMUN, cotaTvaMedie, SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { BENCHMARK, SURSE_FINANCIAR, GrupInvestitie, LinieInvestitie, PostPersonal, Origine, sursaPentru } from '@/lib/financiar';
+import { BENCHMARK, SURSE_FINANCIAR, GrupInvestitie, LinieInvestitie, PostPersonal, Origine, Program, ZONE_PERSONAL, ACOPERIRE_PROGRAM, zileLucrateLuna, sursaPentru } from '@/lib/financiar';
+import { Slider } from './Widgets';
 
 const CAM = 1.0225;
 
@@ -160,22 +161,47 @@ export function InvestitieTable({
 }
 
 export function PersonalTable({
-  personal, onChange, venitLunar,
+  personal, onChange, venitLunar, program, setProgram, propuneEchipa, locuri,
 }: {
   personal: PostPersonal[]; onChange: (p: PostPersonal[]) => void; venitLunar: number;
+  program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void; locuri: number;
 }) {
   const costLunar = personal.reduce((s, p) => s + (Number(p.nr) || 0) * (Number(p.brut) || 0) * CAM, 0);
   const pct = venitLunar > 0 ? (costLunar / venitLunar) * 100 : 0;
   const [lo, hi] = BENCHMARK.labor_pct;
+  const totalAng = personal.reduce((s, p) => s + (Number(p.nr) || 0), 0);
+  const oreSapt = program.zile * program.ore;
 
   function update(id: string, field: 'nume' | 'nr' | 'brut', raw: string) {
     onChange(personal.map(p => p.id === id
       ? { ...p, [field]: field === 'nume' ? raw : raw === '' ? 0 : Number(raw), origine: field === 'brut' ? 'estimat' : p.origine }
       : p));
   }
+  const zoneIds = Object.keys(ZONE_PERSONAL);
+  const sectiuni = [
+    ...zoneIds.map(z => ({ z, nume: ZONE_PERSONAL[z], rows: personal.filter(p => p.zona === z) })),
+    { z: 'altele', nume: 'Alte posturi', rows: personal.filter(p => !p.zona || !zoneIds.includes(p.zona)) },
+  ].filter(x => x.rows.length > 0);
 
   return (
     <div>
+      <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 10, padding: 16, marginBottom: 20 }}>
+        <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>Programul localului</h3>
+        <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px', lineHeight: 1.5 }}>
+          Câți oameni îți trebuie depinde de cât timp ții localul deschis. Alege programul, apoi apasă „Propune echipa” și lista de mai jos se completează după număr de locuri ({locuri}) și program.
+          Numărul de zile deschise influențează și venitul lunar.
+        </p>
+        <Slider id="prog-zile" label="Zile deschise pe săptămână" min={1} max={7} step={1} value={program.zile} unit="zile" onChange={v => setProgram({ ...program, zile: v })} />
+        <Slider id="prog-ore" label="Ore deschise pe zi" min={4} max={18} step={1} value={program.ore} unit="ore" onChange={v => setProgram({ ...program, ore: v })} />
+        <p style={{ fontSize: '0.8125rem', color: '#374151', margin: '4px 0 12px' }}>
+          Deschis <strong>{oreSapt} ore pe săptămână</strong>, aproximativ <strong>{zileLucrateLuna(program)} zile pe lună</strong>. Echipa de acum: <strong>{totalAng} persoane</strong>.
+        </p>
+        <button onClick={propuneEchipa} className="btn-accent-ghost" style={{ ...t.addBtn, marginTop: 0 }}>Propune echipa pentru acest program</button>
+        <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '10px 0 0', lineHeight: 1.5 }}>
+          Cum calculăm: {ACOPERIRE_PROGRAM.nota} Aceasta este o estimare a platformei, nu o sursă publică. Apăsarea butonului înlocuiește lista de mai jos.
+        </p>
+      </div>
+
       <div style={t.tableWrap}>
         <table style={t.table}>
           <thead>
@@ -183,32 +209,52 @@ export function PersonalTable({
               <th style={t.thLeft}>Post</th>
               <th style={t.thRight}>Nr.</th>
               <th style={t.thRight}>Salariu brut (lei)</th>
+              <th style={t.thRight}>≈ net (lei)</th>
               <th style={t.thRight}>Cost lunar (lei)</th>
               <th style={t.thRight}>Origine</th>
               <th style={t.thDel} />
             </tr>
           </thead>
           <tbody>
-            {personal.map(p => (
-              <tr key={p.id} style={t.tr}>
-                <td style={t.tdLeft}>
-                  <input value={p.nume} onChange={e => update(p.id, 'nume', e.target.value)} style={t.inputText} />
-                </td>
-                <td style={t.tdRight}>
-                  <input type="number" value={p.nr || ''} onChange={e => update(p.id, 'nr', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
-                </td>
-                <td style={t.tdRight}>
-                  <input type="number" value={p.brut || ''} onChange={e => update(p.id, 'brut', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
-                </td>
-                <td style={{ ...t.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>
-                  {fmt((Number(p.nr) || 0) * (Number(p.brut) || 0) * CAM)}
-                </td>
-                <td style={t.tdRight}><Badge origine={p.origine} nota={p.nota} /></td>
-                <td style={t.tdDel}>
-                  <button onClick={() => onChange(personal.filter(x => x.id !== p.id))} style={t.delBtn} title="Șterge">×</button>
-                </td>
-              </tr>
-            ))}
+            {sectiuni.map(({ z, nume, rows }) => {
+              const sub = rows.reduce((s, p) => s + (Number(p.nr) || 0) * (Number(p.brut) || 0) * CAM, 0);
+              return [
+                <tr key={'h' + z}>
+                  <td colSpan={7} style={{ padding: '8px 8px 4px', fontWeight: 600, fontSize: '0.8125rem', background: '#f9fafb' }}>
+                    {nume} · {fmt(sub)} lei / lună
+                  </td>
+                </tr>,
+                ...rows.map(p => {
+                  const sursa = sursaPentru(p.sursaId);
+                  return (
+                    <tr key={p.id} style={t.tr}>
+                      <td style={t.tdLeft}>
+                        <input value={p.nume} onChange={e => update(p.id, 'nume', e.target.value)} style={t.inputText} />
+                        {(p.nota || sursa) && (
+                          <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
+                            {p.nota}{' '}{sursa && <a href={sursa.url} target="_blank" rel="noreferrer">{sursa.titlu}</a>}
+                          </div>
+                        )}
+                      </td>
+                      <td style={t.tdRight}>
+                        <input type="number" value={p.nr || ''} onChange={e => update(p.id, 'nr', e.target.value)} style={{ ...t.inputNum, width: 56 }} min={0} placeholder="0" />
+                      </td>
+                      <td style={t.tdRight}>
+                        <input type="number" value={p.brut || ''} onChange={e => update(p.id, 'brut', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
+                      </td>
+                      <td style={{ ...t.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>{fmt((Number(p.brut) || 0) * 0.585)}</td>
+                      <td style={{ ...t.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>
+                        {fmt((Number(p.nr) || 0) * (Number(p.brut) || 0) * CAM)}
+                      </td>
+                      <td style={t.tdRight}><Badge origine={p.origine} nota={p.nota} /></td>
+                      <td style={t.tdDel}>
+                        <button onClick={() => onChange(personal.filter(x => x.id !== p.id))} style={t.delBtn} title="Șterge">×</button>
+                      </td>
+                    </tr>
+                  );
+                }),
+              ];
+            })}
           </tbody>
         </table>
       </div>
@@ -226,13 +272,13 @@ export function PersonalTable({
       </div>
       {pct > hi && (
         <p style={t.mixWarn}>
-          Costul cu personalul depășește reperul de {hi}%. Verifică numărul de angajați sau crește încasările.
+          Costul cu personalul depășește reperul de {hi}%. Verifică programul, numărul de angajați sau crește încasările.
         </p>
       )}
       <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 12, fontStyle: 'italic' }}>
-        * Salariile „din sursă” pornesc de la repere nete (
-        <a href={SURSE_FINANCIAR.salarii_horeca.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.salarii_horeca.titlu}</a>
-        ) convertite aproximativ în brut; minimul brut folosit e {fmt(4325)} lei. Numărul de angajați e o estimare după locuri. Verifică cu un contabil.
+        * Salariile sunt repere nete convertite aproximativ în brut (factor 0,585, de verificat cu un contabil); minimul brut folosit e {fmt(4325)} lei.
+        Bacșișul nu e inclus. Sursele pentru fiecare post sunt sub numele postului. Reperul de pondere:{' '}
+        <a href={SURSE_FINANCIAR.salarii_horeca.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.salarii_horeca.titlu}</a>.
       </p>
     </div>
   );
