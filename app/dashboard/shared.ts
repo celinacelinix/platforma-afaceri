@@ -153,7 +153,7 @@ export function buildState(
     angajati, salariu_mediu_brut: salariuMediu,
     cheltuieli: cheltuieli.map(({ nume, categorie, valoare, tip }) => ({ nume, categorie, valoare, tip })),
     stocuri: stocuri.map(({ categorie, pct_din_marfa, zile_stoc, pierderi_pct, termen_plata_zile }) =>
-      ({ categorie, pct_din_marfa, zile_stoc, pierderi_pct, termen_plata_zile })),
+      ({ categorie, pct_din_marfa, zile_stoc, pierderi_pct: undefined, termen_plata_zile })),
     investitie: investitie && investitie.length > 0
       ? investitie.map(({ nume, valoare }) => ({ nume, valoare }))
       : [{ nume: 'echipament', valoare: buget * 0.7 }],

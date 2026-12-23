@@ -6,6 +6,7 @@ import Image from 'next/image';
 
 type FormData = {
   tip_afacere: string;
+  nume_local: string;
   concept: string;
   localitate: string;
   tip_zona: string;
@@ -15,6 +16,7 @@ type FormData = {
 
 const initialForm: FormData = {
   tip_afacere: '',
+  nume_local: '',
   concept: '',
   localitate: '',
   tip_zona: '',
@@ -249,6 +251,12 @@ export default function LandingPage() {
                 {hint && (
                   <p className="fade-in" style={styles.hintText}>{hint}</p>
                 )}
+              </div>
+
+              <div style={styles.field}>
+                <label style={styles.label} htmlFor="nume_local">Numele localului / brandul <span style={styles.optional}>(opțional)</span></label>
+                <input id="nume_local" name="nume_local" type="text" value={form.nume_local}
+                  onChange={handleChange} placeholder="ex. La Bunica" style={styles.input} />
               </div>
 
               <div style={styles.field}>

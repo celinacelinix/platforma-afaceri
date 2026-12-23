@@ -24,7 +24,7 @@ const ETICHETE_VAR: Record<string, string> = {
 const STARI: Record<string, string> = { nu_am: 'Nu am', in_lucru: 'În lucru', obtinut: 'Obținut', nu_se_aplica: 'Nu se aplică' };
 
 export default function PlanDocument(props: {
-  concept: string; localitate: string; suprafata: number;
+  concept: string; numeLocal?: string; localitate: string; suprafata: number;
   chapters: Record<number, ChData | undefined>;
   chapterTitles: { id: number; title: string }[];
   cfg: Record<string, unknown>;
@@ -139,7 +139,7 @@ export default function PlanDocument(props: {
       </div>
       <div id="plan-print">
         <div className="coperta">
-          <h1>Plan de afaceri</h1>
+          <h1>{props.numeLocal ? `Plan de afaceri: ${props.numeLocal}` : 'Plan de afaceri'}</h1>
           <div className="sub">{[props.concept, props.localitate].filter(Boolean).join(' · ')}</div>
           <p className="mic" style={{ marginTop: 24 }}>Document generat la {azi} pe planurideafaceri.ro. Cifrele sunt estimări pe baza datelor introduse și a surselor publice citate la final. Nu sunt oferte și nu înlocuiesc sfatul unui contabil sau al unui consultant.</p>
         </div>

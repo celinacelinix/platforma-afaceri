@@ -37,6 +37,108 @@ function Big({ label, value, tone }: { label: string; value: string; tone?: 'ok'
   );
 }
 
+export function ClientiCard(p: Props) {
+  const { rez } = p;
+  const pretMediu = (rez.meniu as { pretMediu: number }).pretMediu || 0;
+  const foodCost = (rez.meniu as { foodCostPct: number }).foodCostPct || 0;
+  const plafon = rez.plafonFizic as number | undefined;
+  const rotatii = p.locuri > 0 ? p.clientiZi / p.locuri : 0;
+  const incasariZi = p.clientiZi * pretMediu;
+  void foodCost; void plafon; void rotatii; void incasariZi;
+  return (
+    <>
+      <div style={card}>
+        <h3 style={qTitle}>Câți clienți intră într-o zi obișnuită?</h3>
+        <p style={qHelp}>
+          Un client = o persoană care mănâncă la tine. Dacă nu ești sigur, pornește de la valoarea propusă și apoi verifică-o (vezi mai jos).
+        </p>
+        <Slider id="clienti-zi" label="Clienți pe zi" min={10} max={250} step={5} value={p.clientiZi} unit="clienți" onChange={p.setClientiZi} />
+        <div style={note}>
+          Localul are aproximativ <strong>{p.locuri} locuri</strong>. {p.clientiZi} clienți pe zi înseamnă că fiecare loc se ocupă de circa{' '}
+          <strong>{rotatii.toFixed(1).replace('.', ',')} ori pe zi</strong>. Fiecare client lasă în medie <strong>{pretMediu.toFixed(0)} lei</strong>,
+          deci încasezi aproximativ <strong>{fmt(incasariZi)} lei pe zi</strong> (cu TVA inclus în prețuri).
+          {typeof plafon === 'number' && plafon > 0 && p.clientiZi > plafon && (
+            <span style={{ color: '#b91c1c' }}> Atenție: peste ce încap fizic locurile tale ({fmt(plafon)} clienți/zi).</span>
+          )}
+        </div>
+        <div style={{ marginTop: 12 }}>
+          <MissionCard fieldKey="clienti_zi" status={p.missionStatus.clienti_zi as never} value={p.clientiZi} onConfirm={(v) => p.onConfirmMission('clienti_zi', v)} />
+        </div>
+      </div>
+
+    </>
+  );
+}
+
+export function PierderiCard(p: Props) {
+  const { rez } = p;
+  const pretMediu = (rez.meniu as { pretMediu: number }).pretMediu || 0;
+  const foodCost = (rez.meniu as { foodCostPct: number }).foodCostPct || 0;
+  const plafon = rez.plafonFizic as number | undefined;
+  const rotatii = p.locuri > 0 ? p.clientiZi / p.locuri : 0;
+  const incasariZi = p.clientiZi * pretMediu;
+  void foodCost; void plafon; void rotatii; void incasariZi;
+  return (
+    <>
+      <div style={card}>
+        <h3 style={qTitle}>Cât din mâncare se strică sau se aruncă?</h3>
+        <p style={qHelp}>Se mai întâmplă: porții greșite, produse expirate, mâncare neconsumată. La început e normal să fie mai mult.</p>
+        <Slider id="pierderi" label="Mâncare irosită" min={0} max={20} step={0.5} value={p.pierderiPct} unit="%" onChange={p.setPierderiPct} />
+        <div style={note}>
+          Din fiecare 100 lei de marfă cumpărată, aproximativ <strong>{p.pierderiPct.toFixed(1).replace('.', ',')} lei</strong> ajung la gunoi.
+          Costul mediu al ingredientelor din meniul tău e <strong>{foodCost.toFixed(0)}%</strong> din preț.
+        </div>
+      </div>
+
+    </>
+  );
+}
+
+export function RampaCard(p: Props) {
+  const { rez } = p;
+  const pretMediu = (rez.meniu as { pretMediu: number }).pretMediu || 0;
+  const foodCost = (rez.meniu as { foodCostPct: number }).foodCostPct || 0;
+  const plafon = rez.plafonFizic as number | undefined;
+  const rotatii = p.locuri > 0 ? p.clientiZi / p.locuri : 0;
+  const incasariZi = p.clientiZi * pretMediu;
+  void foodCost; void plafon; void rotatii; void incasariZi;
+  return (
+    <>
+      <div style={card}>
+        <h3 style={qTitle}>În câte luni se umple localul?</h3>
+        <p style={qHelp}>
+          Clienții nu vin toți din prima zi. La început sunt mai puțini, apoi crește până la numărul de mai sus. Cu cât pui mai multe luni,
+          cu atât planul e mai prudent.
+        </p>
+        <Slider id="rampa" label="Luni până la clientela de la întrebarea 1" min={1} max={12} step={1} value={p.rampaMuni} unit="luni" onChange={p.setRampaMuni} />
+      </div>
+
+    </>
+  );
+}
+
+export function PreCard(p: Props) {
+  const { rez } = p;
+  const pretMediu = (rez.meniu as { pretMediu: number }).pretMediu || 0;
+  const foodCost = (rez.meniu as { foodCostPct: number }).foodCostPct || 0;
+  const plafon = rez.plafonFizic as number | undefined;
+  const rotatii = p.locuri > 0 ? p.clientiZi / p.locuri : 0;
+  const incasariZi = p.clientiZi * pretMediu;
+  void foodCost; void plafon; void rotatii; void incasariZi;
+  return (
+    <>
+      <div style={card}>
+        <h3 style={qTitle}>Câte luni plătești înainte să deschizi?</h3>
+        <p style={qHelp}>
+          Cât timp amenajezi și obții autorizațiile, plătești deja chirie și alte costuri, dar nu încasezi nimic. Pune 0 dacă începi direct.
+        </p>
+        <Slider id="pre-deschidere" label="Luni de pregătire fără încasări" min={0} max={6} step={1} value={p.preDeschidereMuni} unit="luni" onChange={p.setPreDeschidereMuni} />
+      </div>
+
+    </>
+  );
+}
+
 export default function Calculator(p: Props) {
   const { rez } = p;
   const venit = Number(rez.venitLunar) || 0;
@@ -60,60 +162,6 @@ export default function Calculator(p: Props) {
 
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}>
-        <h2 style={{ fontSize: '1.125rem', margin: '0 0 6px', color: ACCENT }}>Calculatorul tău</h2>
-        <p style={{ ...qHelp, margin: 0 }}>
-          Răspunde la 4 întrebări simple, mutând cursoarele. Restul datelor (prețuri din meniu, chirie, salarii, taxe, investiție)
-          sunt luate automat din celelalte file și se pot modifica acolo. Rezultatul de mai jos se schimbă imediat.
-        </p>
-      </div>
-
-      <div style={card}>
-        <h3 style={qTitle}>1. Câți clienți intră într-o zi obișnuită?</h3>
-        <p style={qHelp}>
-          Un client = o persoană care mănâncă la tine. Dacă nu ești sigur, pornește de la valoarea propusă și apoi verifică-o (vezi mai jos).
-        </p>
-        <Slider id="clienti-zi" label="Clienți pe zi" min={10} max={250} step={5} value={p.clientiZi} unit="clienți" onChange={p.setClientiZi} />
-        <div style={note}>
-          Localul are aproximativ <strong>{p.locuri} locuri</strong>. {p.clientiZi} clienți pe zi înseamnă că fiecare loc se ocupă de circa{' '}
-          <strong>{rotatii.toFixed(1).replace('.', ',')} ori pe zi</strong>. Fiecare client lasă în medie <strong>{pretMediu.toFixed(0)} lei</strong>,
-          deci încasezi aproximativ <strong>{fmt(incasariZi)} lei pe zi</strong> (cu TVA inclus în prețuri).
-          {typeof plafon === 'number' && plafon > 0 && p.clientiZi > plafon && (
-            <span style={{ color: '#b91c1c' }}> Atenție: peste ce încap fizic locurile tale ({fmt(plafon)} clienți/zi).</span>
-          )}
-        </div>
-        <div style={{ marginTop: 12 }}>
-          <MissionCard fieldKey="clienti_zi" status={p.missionStatus.clienti_zi as never} value={p.clientiZi} onConfirm={(v) => p.onConfirmMission('clienti_zi', v)} />
-        </div>
-      </div>
-
-      <div style={card}>
-        <h3 style={qTitle}>2. Cât din mâncare se strică sau se aruncă?</h3>
-        <p style={qHelp}>Se mai întâmplă: porții greșite, produse expirate, mâncare neconsumată. La început e normal să fie mai mult.</p>
-        <Slider id="pierderi" label="Mâncare irosită" min={0} max={20} step={0.5} value={p.pierderiPct} unit="%" onChange={p.setPierderiPct} />
-        <div style={note}>
-          Din fiecare 100 lei de marfă cumpărată, aproximativ <strong>{p.pierderiPct.toFixed(1).replace('.', ',')} lei</strong> ajung la gunoi.
-          Costul mediu al ingredientelor din meniul tău e <strong>{foodCost.toFixed(0)}%</strong> din preț.
-        </div>
-      </div>
-
-      <div style={card}>
-        <h3 style={qTitle}>3. În câte luni se umple localul?</h3>
-        <p style={qHelp}>
-          Clienții nu vin toți din prima zi. La început sunt mai puțini, apoi crește până la numărul de mai sus. Cu cât pui mai multe luni,
-          cu atât planul e mai prudent.
-        </p>
-        <Slider id="rampa" label="Luni până la clientela de la întrebarea 1" min={1} max={12} step={1} value={p.rampaMuni} unit="luni" onChange={p.setRampaMuni} />
-      </div>
-
-      <div style={card}>
-        <h3 style={qTitle}>4. Câte luni plătești înainte să deschizi?</h3>
-        <p style={qHelp}>
-          Cât timp amenajezi și obții autorizațiile, plătești deja chirie și alte costuri, dar nu încasezi nimic. Pune 0 dacă începi direct.
-        </p>
-        <Slider id="pre-deschidere" label="Luni de pregătire fără încasări" min={0} max={6} step={1} value={p.preDeschidereMuni} unit="luni" onChange={p.setPreDeschidereMuni} />
-      </div>
-
       <div style={{ ...card, borderColor: buna ? '#86efac' : '#fca5a5' }}>
         <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Ce iese din asta</h3>
         <p style={qHelp}>Într-o lună obișnuită, după ce ai ajuns la clientela dorită, fără TVA, după toate costurile și taxele.</p>

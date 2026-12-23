@@ -181,17 +181,35 @@ export function CheltuieliTable({
     const v = Number(r.valoare) || 0;
     return s + (r.tip === 'pct_venit' ? (venitLunar * v) / 100 : v);
   }, 0);
+  function leiRand(r: CheltuialaItem) {
+    const v = Number(r.valoare) || 0;
+    return r.tip === 'pct_venit' ? (venitLunar * v) / 100 : v;
+  }
+  function pctRand(r: CheltuialaItem) {
+    const v = Number(r.valoare) || 0;
+    return r.tip === 'pct_venit' ? v : venitLunar > 0 ? (v / venitLunar) * 100 : 0;
+  }
+  function setLei(id: number, raw: string) {
+    onChange(cheltuieli.map(r => r.id === id ? { ...r, tip: 'fix' as TipCheltuiala, valoare: raw === '' ? 0 : Number(raw) } : r));
+  }
+  function setPct(id: number, raw: string) {
+    onChange(cheltuieli.map(r => r.id === id ? { ...r, tip: 'pct_venit' as TipCheltuiala, valoare: raw === '' ? 0 : Number(raw) } : r));
+  }
   return (
     <div>
+      <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px', lineHeight: 1.5 }}>
+        Scrii suma în lei <strong>sau</strong> în procent din venit; cealaltă coloană se completează singură. Ce scrii tu se păstrează:
+        dacă scrii lei, suma rămâne aceeași chiar dacă vinzi mai mult (de exemplu chiria); dacă scrii procent, suma crește și scade odată cu vânzările
+        (de exemplu comisionul cardului). Procentele sunt raportate la venitul lunar fără TVA.
+      </p>
       <div style={cc.tableWrap}>
         <table style={cc.table}>
           <thead>
             <tr>
               <th style={cc.thCat} />
               <th style={cc.thLeft}>Nume</th>
-              <th style={cc.thRight}>Valoare</th>
-              <th style={{ ...cc.thRight, minWidth: 110 }}>Tip</th>
-              <th style={cc.thRight}>Echivalent / lună</th>
+              <th style={cc.thRight}>Lei / lună</th>
+              <th style={cc.thRight}>% din venit</th>
               <th style={cc.thDel} />
             </tr>
           </thead>
@@ -201,7 +219,7 @@ export function CheltuieliTable({
               const subPct = venitLunar > 0 ? (sub / venitLunar) * 100 : 0;
               return [
                 <tr key={`hdr-${cat}`} style={cc.trCatHeader}>
-                  <td colSpan={6} style={cc.catHeaderCell}>{CAT_LABELS[cat] ?? cat}</td>
+                  <td colSpan={5} style={cc.catHeaderCell}>{CAT_LABELS[cat] ?? cat}</td>
                 </tr>,
                 ...rows.map(row => (
                   <tr key={row.id} style={cc.tr}>
@@ -217,20 +235,15 @@ export function CheltuieliTable({
                     </td>
                     <td style={cc.tdRight}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
-                        <input type="number" value={row.valoare || ''} onChange={e => updateRow(row.id, 'valoare', e.target.value)} style={cc.inputNum} min={0} placeholder="0" />
-                        <span style={cc.unit}>{row.tip === 'pct_venit' ? '%' : 'lei'}</span>
+                        <input type="number" value={Math.round(leiRand(row)) || ''} onChange={e => setLei(row.id, e.target.value)} style={cc.inputNum} min={0} placeholder="0" />
+                        <span style={cc.unit}>lei</span>
                       </div>
                     </td>
                     <td style={cc.tdRight}>
-                      <select value={row.tip} onChange={e => updateRow(row.id, 'tip', e.target.value)} style={cc.select}>
-                        <option value="fix">fix</option>
-                        <option value="pct_venit">% din venit</option>
-                      </select>
-                    </td>
-                    <td style={{ ...cc.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>
-                      {row.tip === 'pct_venit'
-                        ? `≈ ${fmt((venitLunar * (Number(row.valoare) || 0)) / 100)} lei`
-                        : `${fmt(Number(row.valoare) || 0)} lei`}
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+                        <input type="number" value={pctRand(row) ? Number(pctRand(row).toFixed(2)) : ''} onChange={e => setPct(row.id, e.target.value)} style={cc.inputNum} min={0} step={0.1} placeholder="0" />
+                        <span style={cc.unit}>%</span>
+                      </div>
                     </td>
                     <td style={cc.tdDel}>
                       <button onClick={() => deleteRow(row.id)} style={cc.delBtn} title="Șterge">×</button>
@@ -242,11 +255,11 @@ export function CheltuieliTable({
                   <td style={{ ...cc.tdSubtotal, color: '#6b7280', fontSize: '0.75rem', fontStyle: 'italic' }}>
                     Subtotal {CAT_LABELS[cat] ?? cat}
                   </td>
-                  <td colSpan={2} style={{ ...cc.tdSubtotal, textAlign: 'right', fontWeight: 600 }}>
+                  <td style={{ ...cc.tdSubtotal, textAlign: 'right', fontWeight: 600 }}>
                     {fmt(sub)} lei
                   </td>
                   <td style={{ ...cc.tdSubtotal, textAlign: 'right', color: '#6b7280', fontSize: '0.8125rem' }}>
-                    {subPct.toFixed(1)}% din venit
+                    {subPct.toFixed(1)}%
                   </td>
                   <td style={cc.tdDel} />
                 </tr>,
@@ -255,11 +268,11 @@ export function CheltuieliTable({
             <tr style={cc.trTotal}>
               <td style={cc.tdCat} />
               <td style={cc.tdTotal}>Total cheltuieli</td>
-              <td colSpan={2} style={{ ...cc.tdTotal, textAlign: 'right' as const }}>
+              <td style={{ ...cc.tdTotal, textAlign: 'right' as const }}>
                 {fmt(totalGeneral)} lei
               </td>
               <td style={{ ...cc.tdTotal, textAlign: 'right' as const, color: '#6b7280' }}>
-                {venitLunar > 0 ? ((totalGeneral / venitLunar) * 100).toFixed(1) : '—'}% din venit
+                {venitLunar > 0 ? ((totalGeneral / venitLunar) * 100).toFixed(1) : '—'}%
               </td>
               <td />
             </tr>

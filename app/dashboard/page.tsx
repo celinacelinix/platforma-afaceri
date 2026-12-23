@@ -54,6 +54,8 @@ function DashboardInner() {
   const [taxeSetari, setTaxeSetari] = useState<SetariTaxe>(SETARI_TAXE_IMPLICITE);
   const [tipZona, setTipZona] = useState(tipZonaParam);
   const [concept, setConcept] = useState(conceptParam);
+  const numeLocalParam = params.get('nume_local') || '';
+  const [numeLocal, setNumeLocal] = useState(numeLocalParam);
   const [localitate, setLocalitate] = useState(localitateParam);
   const [tipAfacere, setTipAfacere] = useState(tipAfacereParam);
 
@@ -186,6 +188,7 @@ function DashboardInner() {
       if (s.suprafata != null) setSuprafata(s.suprafata as number);
       if (s.concept != null) setConcept(s.concept as string);
       if (s.localitate != null) setLocalitate(s.localitate as string);
+      if (s.numeLocal != null) setNumeLocal(s.numeLocal as string);
       if (s.tipAfacere != null) setTipAfacere(s.tipAfacere as string);
       if (s.descriere) setDescriere(s.descriere as any);
       if (s.chaptersData) setChaptersData(s.chaptersData as any);
@@ -281,7 +284,7 @@ function DashboardInner() {
     const projectState = {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni,
-      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse,
+      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal,
     };
     const numeProiect = [tipAfacere, concept, localitate].filter(Boolean).join(' · ') || 'Proiect nou';
     supabase.from('proiecte').insert({
@@ -307,7 +310,7 @@ function DashboardInner() {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-      tipZona, personal, investitie, taxeSetari, produse,
+      tipZona, personal, investitie, taxeSetari, produse, numeLocal,
     };
     
     // Always save to localStorage as backup
@@ -342,7 +345,7 @@ function DashboardInner() {
     setTimeout(() => setSaveStatus('idle'), 2000);
   }, [user, proiectId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal]);
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
@@ -356,7 +359,7 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, loaded, proiectId]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, loaded, proiectId]);
 
   const onConfirmMission = (key: string, val: number) => {
     setMissionStatus(prev => ({ ...prev, [key]: 'verificat' }));
@@ -451,7 +454,9 @@ function DashboardInner() {
         <div style={lay.pageHeaderInner} className="page-header-inner">
           <div>
             <h1 style={{ ...lay.pageTitle, fontSize: '1.0625rem' }}>
-              {String(tipAfacere).toLowerCase().includes('restaurant') ? 'Planul restaurantului tău' : 'Planul afacerii tale'}
+              {numeLocal
+                ? `Planul pentru ${numeLocal}`
+                : String(tipAfacere).toLowerCase().includes('restaurant') ? 'Planul restaurantului tău' : 'Planul afacerii tale'}
             </h1>
             <p style={{ ...lay.pageSub, margin: 0 }}>
               {[concept, localitate, tipZona, suprafata ? `${suprafata} mp` : '', buget ? `buget ${buget.toLocaleString('ro-RO')} lei` : ''].filter(Boolean).join(' · ')}
@@ -608,7 +613,7 @@ function DashboardInner() {
       {/* ── Document plan complet (tipar / PDF) ── */}
       {showFullPlanPreview && (
         <PlanDocument
-          concept={concept} localitate={localitate} suprafata={suprafata}
+          concept={concept} numeLocal={numeLocal} localitate={localitate} suprafata={suprafata}
           chapters={chaptersData} chapterTitles={CHAPTERS.map(c => ({ id: c.id, title: c.title }))}
           cfg={getConfigDomeniu(tipAfacere) as unknown as Record<string, unknown>}
           rez={rez as unknown as Record<string, unknown>}

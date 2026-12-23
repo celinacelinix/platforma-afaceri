@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase';
 
 import { ACCENT, CashPoint, CheltuialaItem, MenuItem, StocItem, fmt } from './shared';
 import { CheltuieliTable, MenuTable, ProduseTable, StocuriTable } from './Tables';
-import Calculator from './Calculator';
+import Calculator, { ClientiCard, PierderiCard, RampaCard, PreCard } from './Calculator';
 import { Alert, Card, CashFlowChart, Slider } from './Widgets';
 import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
@@ -34,14 +34,14 @@ import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu } from '@/li
 export type Ch7Tab = 'calculator' | 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
 
 export const CH7_TABS: { id: Ch7Tab; label: string }[] = [
-  { id: 'calculator', label: 'Calculator' },
-  { id: 'meniu',      label: 'Meniu' },
-  { id: 'cheltuieli', label: 'Cheltuieli' },
-  { id: 'personal',   label: 'Personal' },
-  { id: 'taxe',       label: 'Taxe' },
-  { id: 'investitie', label: 'Investiție' },
-  { id: 'stocuri',    label: 'Stocuri' },
-  { id: 'cashflow',   label: 'Cash-flow' },
+  { id: 'investitie', label: '1. Investiție' },
+  { id: 'personal',   label: '2. Personal' },
+  { id: 'cheltuieli', label: '3. Cheltuieli' },
+  { id: 'meniu',      label: '4. Venituri' },
+  { id: 'taxe',       label: '5. Taxe' },
+  { id: 'stocuri',    label: '6. Marfă' },
+  { id: 'calculator', label: '7. Rezultate' },
+  { id: 'cashflow',   label: '8. Cash-flow' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -130,8 +130,13 @@ export function Chapter7({
   
   
 }) {
-  const [activeTab, setActiveTab] = useState<Ch7Tab>('calculator');
+  const [activeTab, setActiveTab] = useState<Ch7Tab>('investitie');
 
+  const calcProps = {
+    rez, buget, locuri,
+    clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
+    preDeschidereMuni, setPreDeschidereMuni, angajati, salariuMediu, missionStatus, onConfirmMission,
+  };
   const pretMediu    = (rez.meniu as { pretMediu: number }).pretMediu;
   const foodCostPct  = (rez.meniu as { foodCostPct: number }).foodCostPct;
   const venitLunar   = rez.venitLunar as number;
@@ -180,25 +185,19 @@ export function Chapter7({
         ))}
       </div>
 
-      {/* ── Tab: Calculator ── */}
-      {activeTab === 'calculator' && (
-        <Calculator
-          rez={rez} buget={buget} locuri={locuri}
-          clientiZi={clientiZi} setClientiZi={setClientiZi}
-          pierderiPct={pierderiPct} setPierderiPct={setPierderiPct}
-          rampaMuni={rampaMuni} setRampaMuni={setRampaMuni}
-          preDeschidereMuni={preDeschidereMuni} setPreDeschidereMuni={setPreDeschidereMuni}
-          angajati={angajati} salariuMediu={salariuMediu}
-          missionStatus={missionStatus} onConfirmMission={onConfirmMission}
-        />
-      )}
+      {/* ── Tab: Rezultate ── */}
+      {activeTab === 'calculator' && <Calculator {...calcProps} />}
 
       {/* ── Tab: Meniu ── */}
       {activeTab === 'meniu' && (
         <section style={ch7.panelFull}>
-          <h2 style={ch7.panelTitle}>Meniu</h2>
+          <h2 style={ch7.panelTitle}>Venituri: de unde vin banii</h2>
           {renderBlurred(
             <>
+              <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
+                Venitul = câți clienți vin × cât lasă fiecare. Mai întâi estimezi clienții, apoi ce vinzi (produse și coșuri), apoi cât durează până se umple localul.
+              </p>
+              <ClientiCard {...calcProps} />
               {produse.length > 0 && (
                 <>
                   <h3 style={{ fontSize: '0.9375rem', margin: '0 0 8px' }}>1. Produsele tale</h3>
@@ -220,9 +219,7 @@ export function Chapter7({
               <div style={{ marginTop: 16 }}>
                 <MissionCard fieldKey="pret_mediu" status={missionStatus.pret_mediu as any} value={Math.round(pretMediu)} onConfirm={(v) => onConfirmMission('pret_mediu', v)} />
               </div>
-              <p style={{ ...ch7.hint, marginTop: 16 }}>
-                Numărul de clienți pe zi, pierderile și perioada de lansare se setează în fila „Calculator”.
-              </p>
+              <div style={{ marginTop: 24 }}><RampaCard {...calcProps} /></div>
             </>
           )}
         </section>
@@ -232,6 +229,7 @@ export function Chapter7({
       {activeTab === 'cheltuieli' && (
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Cheltuieli lunare</h2>
+          <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>Aici sunt costurile localului, în afară de salarii (fila 2), marfă (se calculează din meniu) și taxe (fila 5).</p>
           {renderBlurred(
             <>
               <CheltuieliTable cheltuieli={cheltuieli} venitLunar={venitLunar} onChange={setCheltuieli} />
@@ -268,23 +266,27 @@ export function Chapter7({
       {/* ── Tab: Investiție ── */}
       {activeTab === 'investitie' && (
         <section style={ch7.panelFull}>
-          <h2 style={ch7.panelTitle}>Investiție inițială</h2>
-          {renderBlurred(<InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} grupuri={grupuriInv} />)}
+          <h2 style={ch7.panelTitle}>Investiție inițială: ce cumperi înainte să deschizi</h2>
+          {renderBlurred(<>
+            <InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} grupuri={grupuriInv} />
+            <div style={{ marginTop: 24 }}><PreCard {...calcProps} /></div>
+          </>)}
         </section>
       )}
 
       {/* ── Tab: Stocuri ── */}
       {activeTab === 'stocuri' && (
         <section style={ch7.panelFull}>
-          <h2 style={ch7.panelTitle}>Structura stocurilor</h2>
+          <h2 style={ch7.panelTitle}>Marfă și stocuri</h2>
           {renderBlurred(
+            <><PierderiCard {...calcProps} /><div style={{ marginTop: 16 }} />
             <StocuriTable
               stocuri={stocuri}
               consumLunar={Number(rez.consumLunar) || 0}
               capitalBlocat={Number(rez.capitalBlocatStoc) || 0}
               creditFurnizor={Number(rez.creditFurnizor) || 0}
               onChange={setStocuri}
-            />
+            /></>
           )}
         </section>
       )}
