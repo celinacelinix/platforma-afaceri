@@ -309,7 +309,7 @@ export default function CapitolBlocuri({
             })}
             {b.custom !== false && (
               <button type="button" style={chip(formData[b.id] === '_custom')} onClick={() => set(b.id, '_custom')}>
-                ➕ Altceva
+                ➕ Adaugă
               </button>
             )}
             {b.nu_stiu && (
@@ -358,7 +358,7 @@ export default function CapitolBlocuri({
             ))}
             {b.custom !== false && (
               <button type="button" style={chip(false)} onClick={() => setAltTxt(p => ({ ...p, [b.id]: p[b.id] ?? '' }))}>
-                ➕ Altceva
+                ➕ Adaugă
               </button>
             )}
           </div>

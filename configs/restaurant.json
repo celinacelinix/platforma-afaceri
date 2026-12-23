@@ -43,7 +43,7 @@
         "tip": "alege_una",
         "obligatoriu": true,
         "label": "Ce fel de local vrei să deschizi?",
-        "ajutor": "Alege cel mai apropiat. Dacă nu se potrivește exact, folosește „Altceva”.",
+        "ajutor": "Alege cel mai apropiat. Dacă nu se potrivește exact, folosește „Adaugă”.",
         "nu_stiu": true,
         "optiuni": [
           {
