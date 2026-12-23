@@ -2048,6 +2048,96 @@
         ]
       },
       {
+        "id": "mesaj_principal",
+        "tip": "alege_una",
+        "label": "Ce vrei să rețină oamenii despre localul tău?",
+        "ajutor": "Alege UN lucru. Oamenii țin minte un singur mesaj. Sfaturile sunt recomandări practice, nu statistici.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "pret",
+            "eticheta": "Preț bun pentru ce primești",
+            "text": "un raport bun între preț și porție",
+            "sfat": "Pune porția și prețul în față, în poze și afișe. Nu te lăuda cu „cel mai ieftin”, arată ce primește omul pentru bani."
+          },
+          {
+            "id": "calitate",
+            "eticheta": "Ingrediente proaspete",
+            "text": "ingrediente proaspete, de calitate",
+            "sfat": "Arată de unde vin ingredientele și cum se pregătesc în bucătărie. Oamenii cred ce văd."
+          },
+          {
+            "id": "atmosfera",
+            "eticheta": "Atmosfera și locul",
+            "text": "atmosfera și locul în sine",
+            "sfat": "Investește în poze bune cu localul. Locul trebuie recunoscut dintr-o singură poză."
+          },
+          {
+            "id": "rapid",
+            "eticheta": "Viteză și comoditate",
+            "text": "viteza și comoditatea serviciului",
+            "sfat": "Promite un timp concret (de exemplu „comanda în 10 minute”) doar dacă îl poți ține zi de zi."
+          },
+          {
+            "id": "specific",
+            "eticheta": "Ceva ce nu găsești în zonă",
+            "text": "o specialitate pe care clienții nu o găsesc în zonă",
+            "sfat": "Alege o singură specialitate și repet-o în toate mesajele."
+          },
+          {
+            "id": "local",
+            "eticheta": "Local de cartier, cu oameni cunoscuți",
+            "text": "un local de cartier, cu o echipă pe care clienții o cunosc",
+            "sfat": "Arată echipa, cu nume și chipuri. Vorbește cu vecinii și cu firmele din apropiere."
+          }
+        ]
+      },
+      {
+        "id": "unde_cauta",
+        "tip": "alege_multi",
+        "label": "Unde își caută oamenii din publicul tău un loc unde să mănânce?",
+        "ajutor": "Gândește-te la tine și la clienții tăi. Alege 1–3. Pui efort acolo unde te caută ei.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "google",
+            "eticheta": "Pe Google și Google Maps",
+            "text": "pe Google și Google Maps",
+            "sfat": "Completează profilul Google cu program, meniu și poze. Cere recenzii de la primii clienți."
+          },
+          {
+            "id": "instagram",
+            "eticheta": "Pe Instagram",
+            "text": "pe Instagram",
+            "sfat": "Postează constant, câteva poze bune pe săptămână, nu multe într-o zi și apoi pauză."
+          },
+          {
+            "id": "tiktok",
+            "eticheta": "Pe TikTok sau Reels",
+            "text": "în filmulețe scurte (TikTok, Reels)",
+            "sfat": "Filmulețele scurte din bucătărie se pot face cu telefonul, fără echipament special."
+          },
+          {
+            "id": "recomandari",
+            "eticheta": "De la prieteni și colegi",
+            "text": "din recomandările prietenilor și colegilor",
+            "sfat": "Dă-le clienților un motiv să povestească: o surpriză mică sau un serviciu foarte bun."
+          },
+          {
+            "id": "aplicatii",
+            "eticheta": "În aplicațiile de livrare",
+            "text": "în aplicațiile de livrare",
+            "sfat": "Fă poze bune la fiecare produs și verifică procentul real al comisionului."
+          },
+          {
+            "id": "strada",
+            "eticheta": "Trec pe stradă",
+            "text": "fiind observat de trecători",
+            "sfat": "Firma, fațada și un afiș cu oferta zilei te ajută să prinzi trecătorii."
+          }
+        ]
+      },
+      {
         "id": "canale_marketing",
         "tip": "canale",
         "label": "Pe ce canale vrei să te promovezi?",
@@ -2260,6 +2350,150 @@
         }
       },
       {
+        "id": "fidelizare",
+        "tip": "alege_multi",
+        "label": "Cum îi faci pe clienți să revină?",
+        "ajutor": "Un client care revine costă mai puțin decât unul nou.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "card",
+            "eticheta": "Card de fidelitate",
+            "text": "un card de fidelitate",
+            "sfat": "Păstrează regula simplă, să se înțeleagă dintr-o propoziție (de exemplu a zecea cafea e gratis)."
+          },
+          {
+            "id": "meniu_zi",
+            "eticheta": "Meniul zilei",
+            "text": "meniul zilei, schimbat constant",
+            "sfat": "Un meniu al zilei bine făcut aduce oamenii de la birouri în fiecare săptămână."
+          },
+          {
+            "id": "contacte",
+            "eticheta": "Mesaje pe WhatsApp sau e-mail",
+            "text": "mesaje către clienții care și-au dat acordul",
+            "sfat": "Cere acordul clientului înainte să îi scrii și păstrează dovada. Verifică regulile GDPR."
+          },
+          {
+            "id": "recenzii",
+            "eticheta": "Cer recenzii",
+            "text": "cererea de recenzii de la clienți",
+            "sfat": "Cere recenzia pe loc, la plecare, când clientul e mulțumit."
+          },
+          {
+            "id": "tematice",
+            "eticheta": "Seri tematice",
+            "text": "seri tematice și evenimente recurente",
+            "sfat": "Alege o seară fixă pe săptămână, ca oamenii să știe când să vină."
+          }
+        ]
+      },
+      {
+        "id": "zile_slabe",
+        "tip": "alege_multi",
+        "label": "Ce faci în zilele cu puțini clienți?",
+        "ajutor": "Nu știi încă zilele slabe, e normal. Le afli în primele săptămâni.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "happy",
+            "eticheta": "Happy hour",
+            "text": "o perioadă cu reduceri (happy hour)",
+            "sfat": "Alege o singură fereastră de timp și ține-o constant, ca oamenii să o rețină."
+          },
+          {
+            "id": "meniu_zi",
+            "eticheta": "Meniu al zilei mai ieftin",
+            "text": "un meniu al zilei cu preț avantajos",
+            "sfat": "Calculează marja înainte să fixezi prețul, ca reducerea să nu mănânce profitul."
+          },
+          {
+            "id": "grupuri",
+            "eticheta": "Oferte pentru grupuri",
+            "text": "oferte pentru grupuri și firme",
+            "sfat": "Sună la firmele din apropiere și propune o masă de echipă."
+          },
+          {
+            "id": "evenimente",
+            "eticheta": "Evenimente",
+            "text": "evenimente în zilele slabe",
+            "sfat": "Un eveniment merge dacă îl anunți cu cel puțin o săptămână înainte."
+          },
+          {
+            "id": "livrare",
+            "eticheta": "Livrare",
+            "text": "livrarea la domiciliu",
+            "sfat": "Livrarea ocupă bucătăria în orele libere, dar ține cont de comision."
+          }
+        ]
+      },
+      {
+        "id": "masurare",
+        "tip": "alege_multi",
+        "label": "Cum vei ști dacă promovarea merge?",
+        "ajutor": "Ce nu măsori nu poți îmbunătăți. Alege 2–3 lucruri simple.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "noi",
+            "eticheta": "Câți clienți noi vin",
+            "text": "numărul de clienți noi",
+            "sfat": "Întreabă la casă „de unde ați aflat de noi?” și notează într-un caiet."
+          },
+          {
+            "id": "coduri",
+            "eticheta": "Coduri de reducere pe canal",
+            "text": "codurile de reducere folosite pe fiecare canal",
+            "sfat": "Dă un cod diferit pe fiecare canal și vezi care e folosit cel mai des."
+          },
+          {
+            "id": "recenzii_g",
+            "eticheta": "Recenziile de pe Google",
+            "text": "numărul și nota recenziilor de pe Google",
+            "sfat": "Răspunde la fiecare recenzie, bună sau proastă."
+          },
+          {
+            "id": "urmaritori",
+            "eticheta": "Urmăritorii și reacțiile",
+            "text": "urmăritorii și reacțiile de pe rețelele sociale",
+            "sfat": "Urmărește reacțiile, nu doar numărul de urmăritori."
+          },
+          {
+            "id": "reveniri",
+            "eticheta": "Câți revin",
+            "text": "numărul de clienți care revin",
+            "sfat": "Notează câți clienți apar a doua oară într-o lună."
+          }
+        ]
+      },
+      {
+        "id": "faza",
+        "tip": "alege_una",
+        "label": "Când începi să te promovezi?",
+        "ajutor": "Cu cât mai devreme, cu atât prima zi e mai plină.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "doua_luni",
+            "eticheta": "Cu 2 luni înainte",
+            "text": "promovarea începe cu aproximativ două luni înainte de deschidere",
+            "sfat": "Fă un profil Instagram și Google care anunță „În curând” și arată cum avansează amenajarea."
+          },
+          {
+            "id": "doua_sapt",
+            "eticheta": "Cu 2 săptămâni înainte",
+            "text": "promovarea începe cu aproximativ două săptămâni înainte de deschidere",
+            "sfat": "Folosește săptămânile ca numărătoare inversă și anunță o zi de probă."
+          },
+          {
+            "id": "deschidere",
+            "eticheta": "La deschidere",
+            "text": "promovarea începe la deschidere",
+            "sfat": "Fără anunț dinainte, prima zi poate fi liniștită. Încearcă măcar un anunț cu o săptămână înainte."
+          }
+        ]
+      },
+      {
         "id": "idei_lansare",
         "tip": "alege_multi",
         "label": "Ce faci la deschidere?",
@@ -2307,6 +2541,40 @@
         ]
       },
       {
+        "titlu": "Mesajul și poziționarea",
+        "propozitii": [
+          {
+            "necesita": [
+              "mesaj_principal"
+            ],
+            "text": "Mesajul principal pe care vrem să îl rețină clienții este: {mesaj_principal}."
+          },
+          {
+            "necesita": [
+              "mesaj_principal_sfaturi"
+            ],
+            "text": "Pentru a-l transmite: {mesaj_principal_sfaturi}"
+          }
+        ]
+      },
+      {
+        "titlu": "Cum ne găsesc clienții",
+        "propozitii": [
+          {
+            "necesita": [
+              "unde_cauta"
+            ],
+            "text": "Clienții din publicul țintă își caută localuri în principal {unde_cauta}."
+          },
+          {
+            "necesita": [
+              "unde_cauta_sfaturi"
+            ],
+            "text": "Acțiuni planificate: {unde_cauta_sfaturi}"
+          }
+        ]
+      },
+      {
         "titlu": "Canale și buget",
         "propozitii": [
           {
@@ -2341,6 +2609,52 @@
         ]
       },
       {
+        "titlu": "Fidelizare și zile slabe",
+        "propozitii": [
+          {
+            "necesita": [
+              "fidelizare"
+            ],
+            "text": "Pentru ca oamenii să revină vom folosi: {fidelizare}."
+          },
+          {
+            "necesita": [
+              "fidelizare_sfaturi"
+            ],
+            "text": "Cum aplicăm: {fidelizare_sfaturi}"
+          },
+          {
+            "necesita": [
+              "zile_slabe"
+            ],
+            "text": "În zilele cu puțini clienți vom apela la: {zile_slabe}."
+          },
+          {
+            "necesita": [
+              "zile_slabe_sfaturi"
+            ],
+            "text": "{zile_slabe_sfaturi}"
+          }
+        ]
+      },
+      {
+        "titlu": "Calendarul promovării",
+        "propozitii": [
+          {
+            "necesita": [
+              "faza"
+            ],
+            "text": "În calendar, {faza}."
+          },
+          {
+            "necesita": [
+              "faza_sfaturi"
+            ],
+            "text": "{faza_sfaturi}"
+          }
+        ]
+      },
+      {
         "titlu": "Lansare",
         "propozitii": [
           {
@@ -2348,6 +2662,23 @@
               "idei_lansare"
             ],
             "text": "La deschidere vom face: {idei_lansare}."
+          }
+        ]
+      },
+      {
+        "titlu": "Măsurarea rezultatelor",
+        "propozitii": [
+          {
+            "necesita": [
+              "masurare"
+            ],
+            "text": "Vom urmări: {masurare}."
+          },
+          {
+            "necesita": [
+              "masurare_sfaturi"
+            ],
+            "text": "Cum măsurăm: {masurare_sfaturi}"
           }
         ]
       }
@@ -2430,5 +2761,89 @@
         "grup": "Lansare"
       }
     ]
-  }
+  },
+  "rezumat": [
+    {
+      "titlu": "Prezentarea proiectului",
+      "din": [
+        {
+          "cap": 2,
+          "paragrafe": [
+            "Conceptul",
+            "Povestea și echipa"
+          ]
+        }
+      ]
+    },
+    {
+      "titlu": "Clienții și oferta",
+      "din": [
+        {
+          "cap": 2,
+          "paragrafe": [
+            "Clienții",
+            "Oferta și atmosfera"
+          ]
+        }
+      ]
+    },
+    {
+      "titlu": "Piața și concurența",
+      "din": [
+        {
+          "cap": 3,
+          "paragrafe": [
+            "Zona și locația",
+            "Puterea de cumpărare",
+            "Densitatea concurenței"
+          ]
+        },
+        {
+          "cap": 4,
+          "paragrafe": [
+            "Concurența directă",
+            "Avantajul nostru"
+          ]
+        }
+      ]
+    },
+    {
+      "titlu": "Operare și echipă",
+      "din": [
+        {
+          "cap": 5,
+          "paragrafe": [
+            "Program și organizare",
+            "Aprovizionare",
+            "Riscuri operaționale și măsuri"
+          ]
+        }
+      ]
+    },
+    {
+      "titlu": "Strategia de marketing",
+      "din": [
+        {
+          "cap": 8,
+          "paragrafe": [
+            "Mesajul și poziționarea",
+            "Cum ne găsesc clienții",
+            "Canale și buget",
+            "Calendarul promovării"
+          ]
+        }
+      ]
+    },
+    {
+      "titlu": "Autorizații și calendar",
+      "din": [
+        {
+          "cap": 6,
+          "paragrafe": [
+            "Autorizații și avize"
+          ]
+        }
+      ]
+    }
+  ]
 }

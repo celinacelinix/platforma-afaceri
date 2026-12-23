@@ -8,7 +8,7 @@ import { norm } from '@/lib/financiar';
 
 const ACCENT = '#0f766e';
 
-type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone?: string[]; masura?: string; pct?: number };
+type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone?: string[]; masura?: string; pct?: number; sfat?: string };
 type Canal = { id: string; nume: string; text_plan?: string; descriere?: string; cost_min?: number; cost_max?: number; cost_tipic?: number; nota?: string; surse?: string[] };
 export type LinieCheltuiala = { nume: string; categorie: string; valoare: number; tip: 'fix' | 'pct_venit'; inlocuieste: { categorie?: string; nume?: string } };
 export type Element = {
@@ -133,7 +133,7 @@ export default function CapitolBlocuri({
       const val = formData[b.id] ?? (b.tip === 'alege_una' ? implicit(b) : undefined);
       if (b.tip === 'alege_una' && typeof val === 'string') {
         const o = b.optiuni?.find(x => x.id === val);
-        if (o) { v[b.id] = o.text; raw[b.id] = o.id; }
+        if (o) { v[b.id] = o.text; raw[b.id] = o.id; if (o.sfat) v[b.id + '_sfaturi'] = o.sfat; }
         else if (val === '_custom') {
           const t = String(formData[b.id + '_alt'] ?? '').trim();
           if (t) { v[b.id] = t; raw[b.id] = '_custom'; }
@@ -141,6 +141,8 @@ export default function CapitolBlocuri({
       } else if (b.tip === 'alege_multi' && ((Array.isArray(val) && val.length) || altMulti(b).length)) {
         const txt = [...((val as string[]) || []).map(id => b.optiuni?.find(x => x.id === id)?.text).filter(Boolean) as string[], ...altMulti(b)];
         if (txt.length) v[b.id] = listaRo(txt);
+        const sf = ((val as string[]) || []).map(id => b.optiuni?.find(x => x.id === id)?.sfat).filter(Boolean) as string[];
+        if (sf.length) v[b.id + '_sfaturi'] = sf.join(' ');
         if (b.optiuni?.some(o => o.masura)) {
           const m = ((val as string[]) || []).map(id => b.optiuni?.find(x => x.id === id)).filter((o): o is Optiune => !!o && !!o.masura)
             .map(o => `${o.text} (măsură: ${o.masura})`);
@@ -318,6 +320,15 @@ export default function CapitolBlocuri({
               </button>
             )}
           </div>
+          {(() => {
+            const sel = (b as Bloc).tip === 'alege_una' ? [formData[b.id] as string] : ((formData[b.id] as string[]) || []);
+            const sf = sel.map(id => b.optiuni?.find(x => x.id === id)).filter((o): o is Optiune => !!o && !!o.sfat);
+            return sf.length > 0 ? (
+              <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 8, backgroundColor: '#f0fdfa', fontSize: '0.8125rem', color: '#115e59' }}>
+                {sf.map(o => <div key={o.id}>💡 <strong>{o.eticheta}:</strong> {o.sfat}</div>)}
+              </div>
+            ) : null;
+          })()}
           {formData[b.id] === '_custom' && (
             <input value={String(formData[b.id + '_alt'] ?? '')} placeholder="Scrie varianta ta" maxLength={80}
               onChange={e => set(b.id + '_alt', e.target.value)}
@@ -362,6 +373,15 @@ export default function CapitolBlocuri({
               </button>
             )}
           </div>
+          {(() => {
+            const sel = (b as Bloc).tip === 'alege_una' ? [formData[b.id] as string] : ((formData[b.id] as string[]) || []);
+            const sf = sel.map(id => b.optiuni?.find(x => x.id === id)).filter((o): o is Optiune => !!o && !!o.sfat);
+            return sf.length > 0 ? (
+              <div style={{ marginTop: 8, padding: '8px 12px', borderRadius: 8, backgroundColor: '#f0fdfa', fontSize: '0.8125rem', color: '#115e59' }}>
+                {sf.map(o => <div key={o.id}>💡 <strong>{o.eticheta}:</strong> {o.sfat}</div>)}
+              </div>
+            ) : null;
+          })()}
           {b.custom !== false && altTxt[b.id] !== undefined && (
             <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
               <input value={altTxt[b.id]} placeholder="Scrie varianta ta" maxLength={80}
