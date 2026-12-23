@@ -300,7 +300,7 @@ export default function Calculator(p: Props) {
           </div>
         )}
         <div style={note}>
-          Din fiecare 100 lei încasați, îți rămân <strong>{dinSut.toFixed(1).replace('.', ',')} lei</strong>. Pentru restaurante, un reper general e 3–8% marjă netă (sursă orientativă, vezi „Surse” jos).
+          Din fiecare 100 lei încasați, îți rămân <strong>{dinSut.toFixed(1).replace('.', ',')} lei</strong>. Pentru restaurante, un reper general e 3–8% marjă netă (orientativ).
         </div>
       </div>
 
@@ -393,7 +393,6 @@ export default function Calculator(p: Props) {
       <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '0 0 8px', lineHeight: 1.6 }}>
         <strong>Cât de sigure sunt cifrele:</strong> aproximativ {pctEst}% din valorile din listele tale ({nrEst} din {toate.length}) sunt estimări ale platformei, nu prețuri verificate.
         Rezultatul e orientativ: înlocuiește estimările cu oferte reale (în ordinea impactului) și verifică planul cu un contabil înainte de a investi.
-        Sursele sunt listate la finalul paginii.
       </p>
     </div>
   );

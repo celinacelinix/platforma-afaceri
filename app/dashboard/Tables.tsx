@@ -19,7 +19,7 @@ import {
 import { createClient } from '@/lib/supabase';
 
 
-import { sursaPentru, CATEGORII_MENIU, ProdusMeniu, BENCHMARK, SURSE_FINANCIAR } from '@/lib/financiar';
+import { CATEGORII_MENIU, ProdusMeniu, BENCHMARK } from '@/lib/financiar';
 import { ACCENT, CAT_LABELS, CAT_ORDER, CheltuialaItem, MenuItem, StocItem, TipCheltuiala, fmt } from './shared';
 import { Slider } from './Widgets';
 import { Chapter7 } from './Chapter7';
@@ -113,8 +113,7 @@ export function ProduseTable({ produse, onChange }: { produse: ProdusMeniu[]; on
         Costul = cât te costă ingredientele pentru o porție. Prețul și costul coșurilor de mai jos se recalculează din produse.
       </p>
       <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '0 0 12px' }}>
-        Sursă: toate prețurile și costurile din această listă sunt estimări ale platformei (nu liste verificate). Singurul reper cu sursă e bonul mediu de aproximativ 44 lei:{' '}
-        <a href={SURSE_FINANCIAR.bon_mediu.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.bon_mediu.titlu}</a>.
+        Toate prețurile și costurile din această listă sunt estimări orientative ale platformei, nu liste verificate. Un reper general: bonul mediu într-un restaurant e de aproximativ 44 lei.
       </p>
       <div style={t.tableWrap}>
         <table style={t.table}>
@@ -232,8 +231,7 @@ export function CheltuieliTable({
                       <input value={row.nume} onChange={e => updateRow(row.id, 'nume', e.target.value)} style={cc.inputText} />
                       {row.nota && (
                         <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
-                          {row.origine === 'sursa' ? 'Din sursă. ' : 'Estimat. '}{row.nota}{' '}
-                          {sursaPentru(row.sursaId) && <a href={sursaPentru(row.sursaId)!.url} target="_blank" rel="noreferrer">{sursaPentru(row.sursaId)!.titlu}</a>}
+                          {row.nota}
                         </div>
                       )}
                     </td>
@@ -317,7 +315,6 @@ export function StocuriTable({
   }
   const totalPct = stocuri.reduce((s, r) => s + (Number(r.pct_din_marfa) || 0), 0);
   const [fcLo, fcHi] = BENCHMARK.food_cost_pct;
-  const fcSursa = SURSE_FINANCIAR.food_cost;
   const fcOk = foodCostPct >= fcLo - 3 && foodCostPct <= fcHi + 3;
   return (
     <div>
@@ -354,9 +351,7 @@ export function StocuriTable({
         </div>
       </div>
       <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '8px 0 16px' }}>
-        Repere generale pentru food cost: {fcLo}–{fcHi}% (
-        <a href={fcSursa.url} target="_blank" rel="noreferrer">{fcSursa.titlu}</a>
-        ; sursa include material publicitar, deci e orientativ). Food cost-ul tău depinde de prețurile și costurile din fila „4. Venituri”.
+        Reper general pentru food cost: {fcLo}–{fcHi}% (orientativ). Food cost-ul tău depinde de prețurile și costurile din fila „4. Venituri”.
         {!fcOk && <span style={{ color: '#b91c1c' }}> Al tău e în afara acestui interval: verifică costurile și prețurile produselor.</span>}
       </p>
 

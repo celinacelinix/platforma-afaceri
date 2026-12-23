@@ -141,10 +141,10 @@ export default function PlanDocument(props: {
         <div className="coperta">
           <h1>{props.numeLocal ? `Plan de afaceri: ${props.numeLocal}` : 'Plan de afaceri'}</h1>
           <div className="sub">{[props.concept, props.localitate].filter(Boolean).join(' · ')}</div>
-          <p className="mic" style={{ marginTop: 24 }}>Document generat la {azi} pe planurideafaceri.ro. Cifrele sunt estimări pe baza datelor introduse și a surselor publice citate la final. Nu sunt oferte și nu înlocuiesc sfatul unui contabil sau al unui consultant.</p>
+          <p className="mic" style={{ marginTop: 24 }}>Document generat la {azi} pe planurideafaceri.ro. Cifrele sunt estimări pe baza datelor introduse și a estimărilor platformei. Nu sunt oferte și nu înlocuiesc sfatul unui contabil sau al unui consultant.</p>
         </div>
         <h3>Cuprins</h3>
-        <ul className="cuprins">{props.chapterTitles.map(c => <li key={c.id}>{c.id}. {c.title}</li>)}<li>Surse și precizări</li></ul>
+        <ul className="cuprins">{props.chapterTitles.map(c => <li key={c.id}>{c.id}. {c.title}</li>)}<li>Precizări</li></ul>
 
         <H n={1} />
         <Text n={1} />
@@ -230,9 +230,8 @@ export default function PlanDocument(props: {
         <H n={10} />
         <Text n={10} />
 
-        <h2 className="pb">Surse și precizări</h2>
-        <p>Cifrele din plan provin din valorile introduse de utilizator, din estimări ale platformei (marcate „estimat") și din sursele publice de mai jos. Sursele sunt ghiduri și pagini publice, nu oferte. Prețurile și regulile se pot schimba și diferă de la o localitate la alta.</p>
-        <ul>{props.surse.map((s, i) => <li key={i}>{s.titlu}: {s.url}</li>)}</ul>
+        <h2 className="pb">Precizări</h2>
+        <p>Cifrele din plan provin din valorile introduse de utilizator, din estimări ale platformei (marcate „estimat"). Cifrele nu sunt oferte. Prețurile și regulile se pot schimba și diferă de la o localitate la alta.</p>
         <p className="mic">Planul este un instrument de simulare. Verifică cifrele cu oferte reale, cu instituțiile emitente și cu un contabil înainte de a lua decizii financiare.</p>
       </div>
     </div>

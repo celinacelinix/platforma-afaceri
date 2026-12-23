@@ -671,12 +671,7 @@ function DashboardInner() {
           catLabels={CAT_LABELS}
           alerte={alerte as unknown as { nivel: string; mesaj: string }[]}
           taxe={taxeEf}
-          surse={[
-            ...Object.values(SURSE_FINANCIAR as unknown as Record<string, { titlu: string; url: string }>),
-            ...Object.values(TAXE_COMUN.surse as Record<string, { titlu: string; url: string }>),
-            ...Object.values(getConfigDomeniu(tipAfacere).surse_autorizatii as unknown as Record<string, { titlu: string; url: string }>),
-            ...(((getConfigDomeniu(tipAfacere).capitol8 as unknown as CapitolCfg).blocuri || []).filter(b => b.tip === 'canale').flatMap(b => Object.values(b.surse_map || {}))),
-          ].filter((x, i, arr) => x && x.url && arr.findIndex(y => y.url === x.url) === i)}
+          surse={[]}
           onClose={() => setShowFullPlanPreview(false)}
         />
       )}

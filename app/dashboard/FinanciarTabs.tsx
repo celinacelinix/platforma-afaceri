@@ -4,7 +4,7 @@ import React from 'react';
 import { fmt } from './shared';
 import { t } from './styles';
 import { TAXE_COMUN, cotaTvaMedie, SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { BENCHMARK, SURSE_FINANCIAR, GrupInvestitie, LinieInvestitie, PostPersonal, Origine, Program, ZONE_PERSONAL, ACOPERIRE_PROGRAM, zileLucrateLuna, sursaPentru } from '@/lib/financiar';
+import { BENCHMARK, GrupInvestitie, LinieInvestitie, PostPersonal, Origine, Program, ZONE_PERSONAL, ACOPERIRE_PROGRAM, zileLucrateLuna } from '@/lib/financiar';
 import { Slider } from './Widgets';
 
 const CAM = 1.0225;
@@ -82,21 +82,19 @@ export function InvestitieTable({
                   <td colSpan={6} style={{ padding: '10px 8px 4px', fontWeight: 600, fontSize: '0.8125rem', background: '#f9fafb' }}>
                     {g.nume} · {fmt(sub)} lei
                     {g.reperLei && (
-                      <span style={{ fontWeight: 400, color: '#6b7280' }}> (reper din sursă pentru acest grup: {fmt(g.reperLei[0])}–{fmt(g.reperLei[1])} lei)</span>
+                      <span style={{ fontWeight: 400, color: '#6b7280' }}> (reper orientativ pentru acest grup: {fmt(g.reperLei[0])}–{fmt(g.reperLei[1])} lei)</span>
                     )}
                   </td>
                 </tr>,
                 ...rows.map(l => {
-                  const sursa = sursaPentru(l.sursaId);
                   const detaliat = l.cant != null && l.pu != null;
                   return (
                     <tr key={l.id} style={t.tr}>
                       <td style={t.tdLeft}>
                         <input value={l.nume} onChange={e => update(l.id, 'nume', e.target.value)} style={t.inputText} />
-                        {(l.nota || sursa) && (
+                        {l.nota && (
                           <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
-                            {l.nota}{' '}
-                            {sursa && <a href={sursa.url} target="_blank" rel="noreferrer">{sursa.titlu}</a>}
+                            {l.nota}
                           </div>
                         )}
                       </td>
@@ -151,9 +149,7 @@ export function InvestitieTable({
         </p>
       )}
       <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 12, fontStyle: 'italic' }}>
-        * Repere pe grupuri: din exemplul public{' '}
-        <a href={SURSE_FINANCIAR.investitie.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.investitie.titlu}</a>
-        , scalate după numărul de locuri. Prețurile de echipamente „din sursă” sunt de obicei „de la” (modele de bază), fără TVA acolo unde sursa o spune.
+        * Reperele pe grupuri sunt scalate după numărul de locuri. Prețurile echipamentelor sunt de obicei pentru modele de bază („de la”), uneori fără TVA.
         Stocul inițial e calculat separat. Cere oferte reale de la furnizori.
       </p>
     </div>
@@ -225,14 +221,13 @@ export function PersonalTable({
                   </td>
                 </tr>,
                 ...rows.map(p => {
-                  const sursa = sursaPentru(p.sursaId);
                   return (
                     <tr key={p.id} style={t.tr}>
                       <td style={t.tdLeft}>
                         <input value={p.nume} onChange={e => update(p.id, 'nume', e.target.value)} style={t.inputText} />
-                        {(p.nota || sursa) && (
+                        {p.nota && (
                           <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
-                            {p.nota}{' '}{sursa && <a href={sursa.url} target="_blank" rel="noreferrer">{sursa.titlu}</a>}
+                            {p.nota}
                           </div>
                         )}
                       </td>
@@ -277,8 +272,7 @@ export function PersonalTable({
       )}
       <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 12, fontStyle: 'italic' }}>
         * Salariile sunt repere nete convertite aproximativ în brut (factor 0,585, de verificat cu un contabil); minimul brut folosit e {fmt(4325)} lei.
-        Bacșișul nu e inclus. Sursele pentru fiecare post sunt sub numele postului. Reperul de pondere:{' '}
-        <a href={SURSE_FINANCIAR.salarii_horeca.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.salarii_horeca.titlu}</a>.
+        Bacșișul nu e inclus.
       </p>
     </div>
   );
@@ -302,9 +296,6 @@ export function TaxeTable({
   const medie = cotaTvaMedie(setari);
   const dividende = C.dividende.cota.valoare;
   const ramas = profitNet > 0 ? profitNet * (1 - dividende / 100) : 0;
-  const link = (id: keyof typeof C.surse) => (
-    <a key={id} href={C.surse[id].url} target="_blank" rel="noopener noreferrer" style={{ color: '#0f766e' }}>{C.surse[id].titlu}</a>
-  );
 
   return (
     <div style={{ display: 'grid', gap: 14 }}>
@@ -382,9 +373,6 @@ export function TaxeTable({
         <div style={{ ...mic, marginTop: 6 }}>{C.dividende.cass_procent.nota} Calculul de mai sus nu include CASS.</div>
       </div>
 
-      <div style={{ ...mic }}>
-        Surse: {(Object.keys(C.surse) as (keyof typeof C.surse)[]).map((k, i) => <span key={k}>{i > 0 ? ' · ' : ''}{link(k)}</span>)}.
-      </div>
     </div>
   );
 }

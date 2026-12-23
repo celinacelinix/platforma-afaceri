@@ -454,10 +454,7 @@ export default function CapitolBlocuri({
                     <button type="button" style={chip(act)} onClick={() => setActiv(c.id)}>{act ? '✓ Folosesc' : 'Folosesc'}</button>
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 6 }}>
-                    {interval ? `Interval din surse: ${interval}` : c.cost_tipic === 0 ? 'Fără cost fix cunoscut' : ''}
-                    {(c.surse || []).map(sid => b.surse_map?.[sid]).filter(Boolean).map((sr, i) => (
-                      <span key={i}> · <a href={sr!.url} target="_blank" rel="noopener noreferrer" style={{ color: ACCENT }}>sursă</a></span>
-                    ))}
+                    {interval ? `Interval estimat: ${interval}` : c.cost_tipic === 0 ? 'Fără cost fix cunoscut' : ''}
                   </div>
                   {c.nota && <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: 4 }}>{c.nota}</div>}
                   {act && (
@@ -478,7 +475,7 @@ export default function CapitolBlocuri({
           </div>
           <div style={{ ...card, marginTop: 10, backgroundColor: '#f9fafb' }}>
             <div style={{ fontWeight: 600 }}>Total marketing pe lună: {Math.round(total).toLocaleString('ro-RO')} lei</div>
-            <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 4 }}>Sumele estimate sunt mijlocul intervalului din surse. Ele nu sunt oferte reale.</div>
+            <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 4 }}>Sumele sunt estimări (mijlocul unui interval orientativ). Nu sunt oferte reale.</div>
             {onAplicaCheltuieli && (
               <button type="button" onClick={() => onAplicaCheltuieli({ nume: 'Marketing', categorie: 'marketing', valoare: Math.round(total), tip: 'fix', inlocuieste: { categorie: 'marketing' } })}
                 style={{ marginTop: 10, minHeight: 44, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: ACCENT, color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
@@ -498,7 +495,6 @@ export default function CapitolBlocuri({
           <div style={{ fontWeight: 600 }}>Comision aplicații: {c.pct.toLocaleString('ro-RO')}% din încasările totale</div>
           <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 4 }}>
             {c.pondere}% din vânzări × {c.comision}% comision {c.real ? '(procentul tău real)' : '(estimat; Glovo publică 30% și 15%, Wolt și Bolt Food nu publică)'}.
-            {sr && <> <a href={sr.url} target="_blank" rel="noopener noreferrer" style={{ color: ACCENT }}>sursă</a></>}
           </div>
           {onAplicaCheltuieli && (
             <button type="button" onClick={() => onAplicaCheltuieli({ nume: b.nume_linie || 'Comision aplicații de livrare', categorie: b.categorie || 'operational', valoare: c.pct, tip: 'pct_venit', inlocuieste: { nume: b.nume_linie || 'Comision aplicații de livrare' } })}
@@ -566,7 +562,7 @@ export default function CapitolBlocuri({
                           {e.acte.map((x, i) => <li key={i}>{x}</li>)}
                         </ul>
                       ) : (
-                        <p style={{ margin: '0 0 6px' }}>Sursele consultate nu detaliază actele pentru acest document.</p>
+                        <p style={{ margin: '0 0 6px' }}>Nu avem detalii despre actele necesare pentru acest document; întreabă la instituția emitentă.</p>
                       )}
                       {e.acte_nota && <p style={{ margin: '0 0 6px', color: '#92400e' }}>{e.acte_nota}</p>}
                       <p style={{ margin: 0, color: '#6b7280', fontStyle: 'italic' }}>Informativ: lista și formularele diferă de la o primărie la alta, de la județ la județ și după tipul și mărimea localului. Confirmă lista la instituția care emite documentul înainte să depui dosarul.</p>
@@ -624,9 +620,7 @@ export default function CapitolBlocuri({
           </div>
           {b.surse && surseMap && (
             <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 10, fontStyle: 'italic' }}>
-              Surse: {b.surse.map((k, i) => surseMap[k] ? (
-                <span key={k}>{i > 0 ? '; ' : ''}<a href={surseMap[k].url} target="_blank" rel="noreferrer">{surseMap[k].titlu}</a></span>
-              ) : null)}. Verifică cu primăria și instituțiile din zona ta, pentru că regulile pot varia.
+              Verifică cu primăria și instituțiile din zona ta, pentru că regulile pot varia.
             </p>
           )}
         </div>
