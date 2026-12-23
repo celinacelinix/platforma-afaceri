@@ -88,18 +88,21 @@ export function CanaleCards({ canale, setCanale, clientiZi }: { canale: Canale; 
             {LUNI.map((l, i) => <option key={l} value={i}>{l}</option>)}
           </select>
         </label>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(62px, 1fr))', gap: 8 }}>
-          {LUNI.map((l, i) => (
-            <label key={l} style={{ textAlign: 'center' }}>
-              <span style={{ ...eticheta, marginBottom: 2 }}>{l}</span>
-              <div style={{ height: 40, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', marginBottom: 4 }}>
-                <div style={{ width: '60%', height: `${(bruti[i] / maxC) * 100}%`, background: canale.terasa.locuri > 0 && canale.terasa.luni.includes(i) ? '#14b8a6' : '#0f766e', borderRadius: 3 }} />
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
+          {LUNI.map((l, i) => {
+            const teras = canale.terasa.locuri > 0 && canale.terasa.luni.includes(i);
+            return (
+              <div key={l} style={{ background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 12, padding: '8px 12px' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8125rem' }}>
+                  <span style={{ fontWeight: 600 }}>{l}{teras ? ' · terasă' : ''}</span>
+                  <span style={{ color: '#0f766e', fontWeight: 700 }}>{canale.sezon[i].toFixed(2).replace('.', ',')}×</span>
+                </div>
+                <input type="range" min={0.5} max={1.5} step={0.05} value={canale.sezon[i]}
+                  onChange={e => { const n = [...canale.sezon]; n[i] = Number(e.target.value); setCanale({ ...canale, sezon: n }); }}
+                  style={{ width: '100%', accentColor: '#0f766e', marginTop: 6 }} aria-label={`Sezon ${l}`} />
               </div>
-              <input type="number" step={0.05} min={0.3} max={2} value={canale.sezon[i]}
-                onChange={e => { const n = [...canale.sezon]; n[i] = Math.max(0.1, Number(e.target.value) || 1); setCanale({ ...canale, sezon: n }); }}
-                style={{ ...inp, padding: '6px 4px', textAlign: 'center', fontSize: '0.875rem' }} />
-            </label>
-          ))}
+            );
+          })}
         </div>
         <div style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 8 }}>
           Cu terasă și sezon, media pe an iese {medie.toFixed(2).replace('.', ',')} față de sala singură.

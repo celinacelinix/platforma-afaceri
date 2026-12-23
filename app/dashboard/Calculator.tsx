@@ -267,8 +267,20 @@ export default function Calculator(p: Props) {
     const f = r * (canaleEf ? canaleEf.sezonalitate[idx] : 1);
     const v = venit * f;
     const prof = contrib * f - fixeLuna;
-    return { luna: LUNI[idx], venit: Math.round(v), cheltuieli: Math.round(v - prof), profit: Math.round(prof) };
+    const mf = marfa * f;
+    const chT = v - prof;
+    return { luna: LUNI[idx], venit: Math.round(v), cheltuieli: Math.round(chT), profit: Math.round(prof), marfa: Math.round(mf), personal: Math.round(personalCost), chirie: Math.round(chirie), alte: Math.round(chT - mf - personalCost - chirie) };
   });
+  const exportCsv = () => {
+    const cap = ['Luna', 'Incasari (lei)', 'Marfa (lei)', 'Personal (lei)', 'Chirie (lei)', 'Alte cheltuieli (lei)', 'Profit inainte de impozit (lei)', 'Profit cumulat (lei)'];
+    let cum = 0;
+    const randuri = luni12.map((x, i) => { cum += x.profit; return [`Luna ${i + 1} (${x.luna})`, x.venit, x.marfa, x.personal, x.chirie, x.alte, x.profit, cum].join(';'); });
+    const blob = new Blob(['\ufeff' + [cap.join(';'), ...randuri].join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'plan-primul-an.csv'; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   const lunirosii = luni12.filter(x => x.profit < 0).map(x => x.luna);
   const pctLivrari = (Number(rez.venitBrut) || 0) > 0 && p.canale?.delivery.activ ? ((p.canale.delivery.comenzi * p.canale.delivery.bon) / (Number(rez.venitBrut) || 1)) * 100 : 0;
 
@@ -394,6 +406,46 @@ export default function Calculator(p: Props) {
           <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#0f766e', marginRight: 6 }} />Încasări</span>
           <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#99f6e4', marginRight: 6 }} />Cheltuieli</span>
           <span><span style={{ display: 'inline-block', width: 10, height: 2, background: '#111827', marginRight: 6, verticalAlign: 'middle' }} />Profit</span>
+        </div>
+      </div>
+
+      <div style={card}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, flexWrap: 'wrap' }}>
+          <div>
+            <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Tabelul primului an</h3>
+            <p style={qHelp}>Toate cifrele, lună de lună, în lei. Profitul e înainte de impozit.</p>
+          </div>
+          <button type="button" onClick={exportCsv} style={{ padding: '10px 14px', border: '1px solid #0f766e', color: '#0f766e', background: '#fff', borderRadius: 10, fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+            Descarcă pentru Excel (.csv)
+          </button>
+        </div>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.8125rem', minWidth: 520 }}>
+            <thead>
+              <tr style={{ color: '#6b7280', textAlign: 'right' }}>
+                <th style={{ textAlign: 'left', padding: '6px' }}>Luna</th>
+                <th style={{ padding: '6px' }}>Încasări</th>
+                <th style={{ padding: '6px' }}>Marfă</th>
+                <th style={{ padding: '6px' }}>Personal</th>
+                <th style={{ padding: '6px' }}>Chirie</th>
+                <th style={{ padding: '6px' }}>Alte cheltuieli</th>
+                <th style={{ padding: '6px' }}>Profit</th>
+              </tr>
+            </thead>
+            <tbody>
+              {luni12.map((x, i) => (
+                <tr key={i} style={{ borderTop: '1px solid #f1f5f9', textAlign: 'right' }}>
+                  <td style={{ textAlign: 'left', padding: '6px', fontWeight: 600 }}>{i + 1}. {x.luna}</td>
+                  <td style={{ padding: '6px' }}>{fmt(x.venit)}</td>
+                  <td style={{ padding: '6px' }}>{fmt(x.marfa)}</td>
+                  <td style={{ padding: '6px' }}>{fmt(x.personal)}</td>
+                  <td style={{ padding: '6px' }}>{fmt(x.chirie)}</td>
+                  <td style={{ padding: '6px' }}>{fmt(x.alte)}</td>
+                  <td style={{ padding: '6px', fontWeight: 700, color: x.profit >= 0 ? '#15803d' : '#dc2626' }}>{fmt(x.profit)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
 

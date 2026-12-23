@@ -166,6 +166,7 @@
     { "id": 16, "nume": "Uniforme și spălătorie", "categorie": "operational", "calc": "fix", "valoare": 200, "origine": "estimat", "nota": "Estimare orientativă." },
     { "id": 17, "nume": "Marketing", "categorie": "marketing", "calc": "marketing", "origine": "estimat", "nota": "Valoarea implicită din configul principal; se înlocuiește când alegi canalele în capitolul 8." },
     { "id": 18, "nume": "Consumabile curățenie și bucătărie", "categorie": "operational", "calc": "pct", "valoare": 1.5, "origine": "estimat", "nota": "Estimare: % din venit." },
-    { "id": 19, "nume": "Reparații și întreținere", "categorie": "operational", "calc": "pct", "valoare": 1.5, "origine": "estimat", "nota": "Estimare: % din venit." }
+    { "id": 19, "nume": "Reparații și întreținere", "categorie": "operational", "calc": "pct", "valoare": 1.5, "origine": "estimat", "nota": "Estimare: % din venit." },
+    { "id": 20, "nume": "Tichete de masă (opțional)", "categorie": "operational", "valoare": 0, "origine": "estimat", "nota": "Dacă oferi tichete: număr de angajați × valoarea lunară a tichetelor. Lăsat pe 0 până îl completezi tu." }
   ]
 }

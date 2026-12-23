@@ -264,7 +264,7 @@ html, body {
     top: 104px !important;
   }
   .dashboard-root {
-    padding-top: 104px !important;
+    padding-top: 0 !important;
   }
 
   /* PROBLEMA 2: Simulator financiar & Inapoi aliniate gresit */

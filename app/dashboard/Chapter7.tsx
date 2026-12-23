@@ -30,6 +30,8 @@ import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import type { Canale } from '@/lib/canale';
 import { CanaleCards } from './Canale';
+import { Rezumat, RezItem } from './Rezumat';
+import comunTaxe from '@/configs/comun/taxe.json';
 import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
 
 
@@ -137,6 +139,37 @@ export function Chapter7({
   
 }) {
   const [activeTab, setActiveTab] = useState<Ch7Tab>('investitie');
+  const [invFaraTva, setInvFaraTva] = useState(true);
+  const [cotaInv, setCotaInv] = useState<number>(comunTaxe.tva.standard.valoare);
+  const radRef = useRef<HTMLDivElement>(null);
+  // Pe mobil, tabelele devin carduri: punem eticheta coloanei pe fiecare celula
+  useEffect(() => {
+    const root = radRef.current;
+    if (!root) return;
+    const eticheteaza = () => {
+      root.querySelectorAll('table').forEach(tb => {
+        tb.classList.add('rt');
+        const ths = Array.from(tb.querySelectorAll('thead th')).map(h => (h.textContent || '').trim());
+        tb.querySelectorAll('tbody tr').forEach(tr => {
+          let i = 0;
+          Array.from(tr.children).forEach(td => {
+            const span = Number(td.getAttribute('colspan') || 1);
+            const val = span > 1 ? '' : ths[i] || '';
+            if (td.getAttribute('data-l') !== val) td.setAttribute('data-l', val);
+            i += span;
+          });
+        });
+      });
+    };
+    eticheteaza();
+    const mo = new MutationObserver(eticheteaza);
+    mo.observe(root, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+  const mergi = (t: Ch7Tab) => {
+    setActiveTab(t);
+    setTimeout(() => window.scrollTo({ top: (radRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 4, behavior: 'smooth' }), 30);
+  };
 
   const calcProps = {
     rez, buget, locuri,
@@ -159,42 +192,107 @@ export function Chapter7({
     return s + (r.tip === 'pct_venit' ? (venitLunar * v) / 100 : v);
   }, 0);
 
+  const lei = (n: number) => `${fmt(n)} lei`;
+  const totInv = investitie.reduce((a, x) => a + (Number(x.valoare) || 0), 0);
+  const persCost = personal.reduce((a, x) => a + (Number(x.nr) || 0) * (Number(x.brut) || 0) * 1.0225, 0);
+  const persN = personal.reduce((a, x) => a + (Number(x.nr) || 0), 0);
+  const chirieVal = cheltuieli.filter(c => c.tip !== 'pct_venit' && /^(chirie|taxă loc)/i.test((c.nume || '').trim())).reduce((a, c) => a + (Number(c.valoare) || 0), 0);
+  const impozitLuna = Math.max(0, (Number(rez.profitOperational) || 0) - profitNet);
+  const ramasBuget = buget - totInv;
+  const cashMinim = Number(rez.cashMinim) || 0;
+  const lunaBe = rez.lunaBreakeven as number | null;
+  const lunaRec = rez.lunaRecuperare as number | null;
+  const pctDinVenit = (v: number) => (venitLunar > 0 ? `${((v / venitLunar) * 100).toFixed(0)}% din venit` : '');
+  const rezumate: Partial<Record<Ch7Tab, RezItem[]>> = {
+    investitie: [
+      { label: 'Total investiție', value: lei(totInv), tone: 'acc' },
+      { label: 'Buget disponibil', value: lei(buget) },
+      { label: 'Rămas pentru capital de lucru', value: lei(ramasBuget), tone: ramasBuget < 0 ? 'bad' : 'ok' },
+      { label: 'Rezervă recomandată', value: lei(rezervaRecomandata), sub: 'orientativ' },
+    ],
+    personal: [
+      { label: 'Angajați', value: String(persN) },
+      { label: 'Cost total pe lună', value: lei(persCost), tone: 'acc', sub: 'cu contribuții' },
+      { label: 'Din venit', value: venitLunar > 0 ? `${((persCost / venitLunar) * 100).toFixed(0)}%` : '–', tone: venitLunar > 0 && persCost / venitLunar > 0.35 ? 'bad' : undefined, sub: 'reper general 25–32%' },
+      { label: 'Program', value: `${program.zile} zile × ${program.ore} h` },
+    ],
+    cheltuieli: [
+      { label: 'Cheltuieli pe lună (fără personal și marfă)', value: lei(Math.max(0, totalCheltuieli)), tone: 'acc', sub: pctDinVenit(totalCheltuieli) },
+      { label: 'Chirie', value: lei(chirieVal), sub: pctDinVenit(chirieVal) },
+      { label: 'Venit estimat pe lună', value: lei(venitLunar) },
+    ],
+    meniu: [
+      { label: 'Clienți pe zi', value: String(Math.round(clientiZi)) },
+      { label: 'Preț mediu pe client', value: `${pretMediu.toFixed(0)} lei` },
+      { label: 'Cost marfă', value: `${foodCostPct.toFixed(0)}%`, tone: foodCostPct > 40 ? 'bad' : undefined, sub: 'din preț' },
+      { label: 'Venit pe lună', value: lei(venitLunar), tone: 'acc' },
+    ],
+    taxe: [
+      { label: 'TVA de plătit pe lună', value: lei(Number(rez.tvaPlataLunar) || 0) },
+      { label: 'Impozit pe lună', value: lei(impozitLuna) },
+      { label: 'Profit net pe lună', value: lei(profitNet), tone: profitNet >= 0 ? 'ok' : 'bad' },
+    ],
+    stocuri: [
+      { label: 'Cost marfă', value: `${foodCostPct.toFixed(0)}%`, sub: 'din preț' },
+      { label: 'Pierderi', value: `${pierderiPct}%`, sub: 'din marfă' },
+      { label: 'Bani blocați în stoc', value: lei(Number(rez.capitalBlocatStoc) || 0) },
+      { label: 'Credit de la furnizori', value: lei(Number(rez.creditFurnizor) || 0) },
+    ],
+    cashflow: [
+      { label: 'Cel mai mic sold', value: lei(cashMinim), tone: cashMinim >= 0 ? 'ok' : 'bad' },
+      { label: 'Primul profit în luna', value: lunaBe == null ? 'nu apare' : String(lunaBe + 1) },
+      { label: 'Investiția se recuperează în', value: lunaRec == null ? 'peste orizont' : `${lunaRec + 1} luni` },
+      { label: 'Prag de rentabilitate', value: pragRupere == null ? '–' : lei(pragRupere), sub: 'încasări pe lună' },
+    ],
+  };
+  const urmator = CH7_TABS[CH7_TABS.findIndex(t => t.id === activeTab) + 1];
+
   return (
-    <div style={ch7.wrap}>
-      <div style={{ marginBottom: 24 }}>
-        <ConfidenceBar missionStatus={missionStatus} sensibilitate={(rez.sensibilitate as SensRow[]) || []} />
-      </div>
-
-      {/* ── Verdict strip (always visible) ── */}
-      {alerte.length > 0 && (
-        <div style={ch7.verdictStrip}>
-          <span style={ch7.verdictTitle}>Verdict:</span>
-          <div style={ch7.verdictAlerts}>
-            {alerte.map((al) => (
-              <Alert key={al.id} id={al.id} nivel={al.nivel} mesaj={al.mesaj} />
-            ))}
-          </div>
+    <div style={ch7.wrap} className="ch7-wrap" ref={radRef}>
+      {/* ── Bară fixă: rezultat live + taburi ── */}
+      <div className="ch7-sticky">
+        <div className="live-pill">
+          <span>Rezultat estimat, pe lună</span>
+          <span>
+            <span className="dot" style={{ background: profitNet >= 0 ? '#22c55e' : '#ef4444' }} />
+            <strong style={{ color: profitNet >= 0 ? '#15803d' : '#dc2626' }}>{profitNet >= 0 ? 'profit' : 'pierdere'} {lei(Math.abs(profitNet))}</strong>
+          </span>
         </div>
-      )}
-
-      {/* ── Tab bar ── */}
-      <div style={ch7.tabBar} className="ch7-tab-bar">
-        {CH7_TABS.map(tab => (
-          <button
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-            style={{
-              ...ch7.tabBtn,
-              ...(activeTab === tab.id ? ch7.tabBtnActive : {}),
-            }}
-          >
-            {tab.label}
-          </button>
-        ))}
+        <div style={ch7.tabBar} className="ch7-tab-bar">
+          {CH7_TABS.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              style={{
+                ...ch7.tabBtn,
+                ...(activeTab === tab.id ? ch7.tabBtnActive : {}),
+              }}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
       </div>
+
+      {rezumate[activeTab] && <Rezumat items={rezumate[activeTab]!} />}
 
       {/* ── Tab: Rezultate ── */}
-      {activeTab === 'calculator' && <Calculator {...calcProps} />}
+      {activeTab === 'calculator' && (
+        <>
+          <Calculator {...calcProps} />
+          <details style={{ ...ch7.panelFull, padding: 16 }}>
+            <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.9375rem' }}>Verdict detaliat și încrederea în date</summary>
+            <div style={{ marginTop: 14 }}>
+              <ConfidenceBar missionStatus={missionStatus} sensibilitate={(rez.sensibilitate as SensRow[]) || []} />
+              {alerte.length > 0 && (
+                <div style={{ display: 'grid', gap: 8, marginTop: 14 }}>
+                  {alerte.map((al) => <Alert key={al.id} id={al.id} nivel={al.nivel} mesaj={al.mesaj} />)}
+                </div>
+              )}
+            </div>
+          </details>
+        </>
+      )}
 
       {/* ── Tab: Meniu ── */}
       {activeTab === 'meniu' && (
@@ -279,6 +377,28 @@ export function Chapter7({
           {renderBlurred(<>
             <InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} grupuri={grupuriInv} />
             <div style={{ marginTop: 24 }}><PreCard {...calcProps} /></div>
+            <details style={{ marginTop: 20, background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 14px' }}>
+              <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.9375rem' }}>Avansat: TVA pe investiție</summary>
+              <div style={{ marginTop: 12, fontSize: '0.875rem', lineHeight: 1.6 }}>
+                <label style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <input type="checkbox" checked={invFaraTva} onChange={e => setInvFaraTva(e.target.checked)} style={{ width: 18, height: 18 }} />
+                  Prețurile din listă sunt fără TVA
+                </label>
+                <label style={{ display: 'block', margin: '10px 0', maxWidth: 220 }}>
+                  <span style={{ fontSize: '0.8125rem', color: '#374151' }}>Cota TVA pe echipamente și amenajări (%)</span>
+                  <input type="number" min={0} max={30} value={cotaInv} onChange={e => setCotaInv(Math.max(0, Number(e.target.value) || 0))} style={{ width: '100%', padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: 8, boxSizing: 'border-box' }} />
+                </label>
+                {invFaraTva ? (() => {
+                  const tvaInv = totInv * (cotaInv / 100);
+                  return taxe.platitorTva ? (
+                    <p style={{ margin: 0 }}>La început plătești cu TVA: <strong>{lei(totInv + tvaInv)}</strong> (din care TVA <strong>{lei(tvaInv)}</strong>). Fiind plătitor de TVA, o parte din TVA se poate deduce ulterior, dar banii trebuie să-i ai la început.</p>
+                  ) : (
+                    <p style={{ margin: 0 }}>Nefiind plătitor de TVA, nu poți deduce TVA-ul: investiția costă de fapt circa <strong>{lei(totInv + tvaInv)}</strong> (TVA <strong>{lei(tvaInv)}</strong>).</p>
+                  );
+                })() : <p style={{ margin: 0 }}>Prețurile includ deja TVA, deci totalul din listă e suma pe care o plătești.</p>}
+                <p style={{ margin: '8px 0 0', fontSize: '0.75rem', color: '#6b7280' }}>Calcul informativ: nu schimbă rezultatele de mai sus. Cota standard de 21% e cea din configurarea platformei; verifică la contabil.</p>
+              </div>
+            </details>
           </>)}
         </section>
       )}
@@ -320,6 +440,11 @@ export function Chapter7({
         </div>
       )}
 
+      {urmator && (
+        <button type="button" className="next-step" onClick={() => mergi(urmator.id)}>
+          Pasul următor: {urmator.label.replace(/^\d+\.\s*/, '')} →
+        </button>
+      )}
     </div>
   );
 }

@@ -536,7 +536,7 @@ function DashboardInner() {
               </button>
             )}
             {isAdmin && (
-              <span style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0f766e', backgroundColor: '#ccfbf1', padding: '4px 10px', borderRadius: 999 }}>
+              <span className="admin-badge" style={{ fontSize: '0.8125rem', fontWeight: 600, color: '#0f766e', backgroundColor: '#ccfbf1', padding: '4px 10px', borderRadius: 999 }}>
                 👑 Admin
               </span>
             )}
