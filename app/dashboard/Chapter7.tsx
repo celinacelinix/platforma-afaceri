@@ -20,19 +20,21 @@ import { createClient } from '@/lib/supabase';
 
 
 import { ACCENT, CashPoint, CheltuialaItem, MenuItem, StocItem, fmt } from './shared';
-import { CheltuieliTable, MenuTable, StocuriTable } from './Tables';
+import { CheltuieliTable, MenuTable, ProduseTable, StocuriTable } from './Tables';
+import Calculator from './Calculator';
 import { Alert, Card, CashFlowChart, Slider } from './Widgets';
 import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
 import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { GrupInvestitie, LinieInvestitie, PostPersonal } from '@/lib/financiar';
+import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu } from '@/lib/financiar';
 
 
-export type Ch7Tab = 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
+export type Ch7Tab = 'calculator' | 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
 
 export const CH7_TABS: { id: Ch7Tab; label: string }[] = [
+  { id: 'calculator', label: 'Calculator' },
   { id: 'meniu',      label: 'Meniu' },
   { id: 'cheltuieli', label: 'Cheltuieli' },
   { id: 'personal',   label: 'Personal' },
@@ -99,7 +101,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -109,6 +111,7 @@ export function Chapter7({
   rez: Record<string, unknown>;
   alerte: { id: string; nivel: string; mesaj: string }[];
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
+  produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
   cheltuieli: CheltuialaItem[]; setCheltuieli: (c: CheltuialaItem[]) => void;
   stocuri: StocItem[]; setStocuri: (s: StocItem[]) => void;
   clientiZi: number; setClientiZi: (v: number) => void;
@@ -127,7 +130,7 @@ export function Chapter7({
   
   
 }) {
-  const [activeTab, setActiveTab] = useState<Ch7Tab>('meniu');
+  const [activeTab, setActiveTab] = useState<Ch7Tab>('calculator');
 
   const pretMediu    = (rez.meniu as { pretMediu: number }).pretMediu;
   const foodCostPct  = (rez.meniu as { foodCostPct: number }).foodCostPct;
@@ -177,13 +180,37 @@ export function Chapter7({
         ))}
       </div>
 
+      {/* ── Tab: Calculator ── */}
+      {activeTab === 'calculator' && (
+        <Calculator
+          rez={rez} buget={buget} locuri={locuri}
+          clientiZi={clientiZi} setClientiZi={setClientiZi}
+          pierderiPct={pierderiPct} setPierderiPct={setPierderiPct}
+          rampaMuni={rampaMuni} setRampaMuni={setRampaMuni}
+          preDeschidereMuni={preDeschidereMuni} setPreDeschidereMuni={setPreDeschidereMuni}
+          angajati={angajati} salariuMediu={salariuMediu}
+          missionStatus={missionStatus} onConfirmMission={onConfirmMission}
+        />
+      )}
+
       {/* ── Tab: Meniu ── */}
       {activeTab === 'meniu' && (
         <section style={ch7.panelFull}>
-          <h2 style={ch7.panelTitle}>Meniu și structura venitului</h2>
+          <h2 style={ch7.panelTitle}>Meniu</h2>
           {renderBlurred(
             <>
-              <MenuTable meniu={meniu} onChange={setMeniu} />
+              {produse.length > 0 && (
+                <>
+                  <h3 style={{ fontSize: '0.9375rem', margin: '0 0 8px' }}>1. Produsele tale</h3>
+                  <ProduseTable produse={produse} onChange={setProduse} />
+                  <h3 style={{ fontSize: '0.9375rem', margin: '24px 0 4px' }}>2. Ce cumpără de obicei un client (coșuri)</h3>
+                  <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
+                    Un client comandă de obicei câteva produse împreună. „Mix %” arată ce procent din clienți cumpără acel coș (suma ar trebui să fie 100%).
+                    Calculul folosește aceste coșuri, nu produsele luate separat. Dacă modifici manual prețul sau costul unui coș, el nu se mai recalculează din produse.
+                  </p>
+                </>
+              )}
+              <MenuTable meniu={meniu} onChange={setMeniu} produse={produse} />
               {meniu.length > 0 && (
                 <div style={ch7.menuStats}>
                   <span>Preț mediu ponderat: <strong>{pretMediu.toFixed(2)} lei</strong></span>
@@ -193,58 +220,11 @@ export function Chapter7({
               <div style={{ marginTop: 16 }}>
                 <MissionCard fieldKey="pret_mediu" status={missionStatus.pret_mediu as any} value={Math.round(pretMediu)} onConfirm={(v) => onConfirmMission('pret_mediu', v)} />
               </div>
+              <p style={{ ...ch7.hint, marginTop: 16 }}>
+                Numărul de clienți pe zi, pierderile și perioada de lansare se setează în fila „Calculator”.
+              </p>
             </>
           )}
-
-          {/* Parametri + Rezultate */}
-          <div style={{ ...ch7.grid, marginTop: 24 }}>
-            <section style={ch7.panel}>
-              <h2 style={ch7.panelTitle}>Parametri operaționali</h2>
-              <Slider id="clienti-zi" label="Clienți pe zi" min={10} max={250} step={5} value={clientiZi} unit="clienți" onChange={setClientiZi} />
-              <MissionCard fieldKey="clienti_zi" status={missionStatus.clienti_zi as any} value={clientiZi} onConfirm={(v) => onConfirmMission('clienti_zi', v)} />
-              <div style={{ marginTop: 24 }} />
-              
-              {renderBlurred(
-                <>
-                  <Slider id="pierderi" label="Pierderi / perisabilitate" min={0} max={20} step={0.5} value={pierderiPct} unit="%" onChange={setPierderiPct} />
-                  <Slider id="rampa" label="Rampă la capacitate" min={1} max={12} step={1} value={rampaMuni} unit="luni" onChange={setRampaMuni} />
-                  <Slider id="pre-deschidere" label="Perioadă pre-deschidere" min={0} max={6} step={1} value={preDeschidereMuni} unit="luni" onChange={setPreDeschidereMuni} />
-                  <p style={ch7.hint}>Personal: {angajati} angajați, salariu mediu brut {fmt(salariuMediu)} lei. Se editează în fila „Personal”.</p>
-                  <MissionCard fieldKey="salarii" status={missionStatus.salarii as any} value={salariuMediu} onConfirm={(v) => onConfirmMission('salarii', v)} />
-                </>
-              )}
-              <div style={{ marginTop: 24 }} />
-
-              <p style={ch7.hint}>Modificările se reflectă instant în rezultate.</p>
-            </section>
-
-            <section style={ch7.panel}>
-              <h2 style={ch7.panelTitle}>Rezultate la capacitate</h2>
-              <div style={ch7.cards}>
-                <Card label="Venit lunar"          value={`${fmt(venitLunar)} lei`} />
-                {renderBlurred(
-                  <>
-                    <Card label="Profit net"           value={`${fmt(profitNet)} lei`} accent={profitNet > 0} />
-                    <Card label="Prag de rupere"       value={pragRupere !== null ? `${pragRupere} clienți/zi` : 'imposibil'} />
-                    <Card label="Cash minim proiectat" value={`${fmt(rez.cashMinim as number)} lei`} />
-                  </>
-                )}
-              </div>
-
-              {renderBlurred(
-                <div style={ch7.marjaRow}>
-                  <span style={ch7.marjaLabel}>Marjă netă</span>
-                  <span style={{
-                    ...ch7.marjaBadge,
-                    backgroundColor: marjaNetaPct >= 3 && marjaNetaPct <= 8 ? '#f0fdf4' : marjaNetaPct > 8 ? '#fffbeb' : '#fef2f2',
-                    color:           marjaNetaPct >= 3 && marjaNetaPct <= 8 ? '#166534' : marjaNetaPct > 8 ? '#92400e' : '#b91c1c',
-                  }}>
-                    {marjaNetaPct.toFixed(1)}%
-                  </span>
-                </div>
-              )}
-            </section>
-          </div>
         </section>
       )}
 

@@ -1,0 +1,168 @@
+{
+  "_meta": {
+    "nota": "Liste de pornire pentru meniu, pe concepte. TOATE prețurile și costurile de aici sunt ESTIMĂRI orientative (nu liste de prețuri verificate); singurul reper cu sursă este bonul mediu de 44 lei din configul principal. Coșurile (ce cumpără de obicei un client) se calculează din produse; mixul = ce procent din clienți cumpără acel coș.",
+    "ultima_verificare": "2026-12-23"
+  },
+  "categorii": { "ap": "Aperitive și supe", "fp": "Feluri principale", "ds": "Deserturi", "bt": "Băuturi" },
+  "concepte": {
+    "bistro": {
+      "produse": [
+        { "id": "ciorba", "cat": "ap", "nume": "Ciorbă / supă cremă", "pret": 20, "cost": 5 },
+        { "id": "salata", "cat": "ap", "nume": "Salată", "pret": 28, "cost": 7.5 },
+        { "id": "aperitiv", "cat": "ap", "nume": "Platou aperitiv / bruschete", "pret": 26, "cost": 7.5 },
+        { "id": "pui", "cat": "fp", "nume": "Piept de pui cu garnitură", "pret": 44, "cost": 13 },
+        { "id": "vita", "cat": "fp", "nume": "Vită / porc, preparat principal", "pret": 58, "cost": 19 },
+        { "id": "paste", "cat": "fp", "nume": "Paste", "pret": 40, "cost": 10 },
+        { "id": "burger", "cat": "fp", "nume": "Burger cu cartofi", "pret": 42, "cost": 12.5 },
+        { "id": "desert", "cat": "ds", "nume": "Desert (prăjitură / înghețată)", "pret": 20, "cost": 5.5 },
+        { "id": "limonada", "cat": "bt", "nume": "Limonadă / suc natural", "pret": 14, "cost": 2.6 },
+        { "id": "bere", "cat": "bt", "nume": "Bere", "pret": 12, "cost": 4.2 },
+        { "id": "cafea", "cat": "bt", "nume": "Cafea", "pret": 10, "cost": 1.8 },
+        { "id": "suc", "cat": "bt", "nume": "Apă / suc la sticlă", "pret": 9, "cost": 2.2 },
+        { "id": "vin", "cat": "bt", "nume": "Vin la pahar", "pret": 16, "cost": 5 }
+      ],
+      "cosuri": [
+        { "nume": "Fel principal (pui) + limonadă", "compo": ["pui", "limonada"], "mix": 20 },
+        { "nume": "Paste + bere", "compo": ["paste", "bere"], "mix": 12 },
+        { "nume": "Burger + suc", "compo": ["burger", "suc"], "mix": 12 },
+        { "nume": "Vită / porc + vin", "compo": ["vita", "vin"], "mix": 6 },
+        { "nume": "Fel principal (pui) + desert + cafea", "compo": ["pui", "desert", "cafea"], "mix": 14 },
+        { "nume": "Ciorbă + paste + limonadă", "compo": ["ciorba", "paste", "limonada"], "mix": 6 },
+        { "nume": "Salată + desert", "compo": ["salata", "desert"], "mix": 4 },
+        { "nume": "Cafea + desert", "compo": ["cafea", "desert"], "mix": 16 },
+        { "nume": "Doar băutură", "compo": ["bere"], "mix": 10 }
+      ]
+    },
+    "fast_casual": {
+      "produse": [
+        { "id": "burger", "cat": "fp", "nume": "Burger", "pret": 28, "cost": 8.5 },
+        { "id": "shaorma", "cat": "fp", "nume": "Shaorma / wrap", "pret": 26, "cost": 7.5 },
+        { "id": "bowl", "cat": "fp", "nume": "Bowl cu pui / legume", "pret": 32, "cost": 9.5 },
+        { "id": "hotdog", "cat": "fp", "nume": "Hot-dog / sandviș", "pret": 20, "cost": 6 },
+        { "id": "cartofi", "cat": "ap", "nume": "Cartofi prăjiți", "pret": 12, "cost": 2.8 },
+        { "id": "nuggets", "cat": "ap", "nume": "Aripioare / nuggets", "pret": 18, "cost": 5.5 },
+        { "id": "desert", "cat": "ds", "nume": "Desert / clătite", "pret": 14, "cost": 3.5 },
+        { "id": "suc", "cat": "bt", "nume": "Suc la doză / sticlă", "pret": 9, "cost": 2.4 },
+        { "id": "limonada", "cat": "bt", "nume": "Limonadă", "pret": 12, "cost": 2.4 },
+        { "id": "cafea", "cat": "bt", "nume": "Cafea", "pret": 9, "cost": 1.6 }
+      ],
+      "cosuri": [
+        { "nume": "Burger + cartofi + suc", "compo": ["burger", "cartofi", "suc"], "mix": 30 },
+        { "nume": "Shaorma + suc", "compo": ["shaorma", "suc"], "mix": 18 },
+        { "nume": "Bowl + limonadă", "compo": ["bowl", "limonada"], "mix": 12 },
+        { "nume": "Doar burger / sandviș", "compo": ["hotdog", "cartofi"], "mix": 15 },
+        { "nume": "Aripioare + cartofi + suc", "compo": ["nuggets", "cartofi", "suc"], "mix": 10 },
+        { "nume": "Desert + cafea", "compo": ["desert", "cafea"], "mix": 8 },
+        { "nume": "Doar băutură", "compo": ["limonada"], "mix": 7 }
+      ]
+    },
+    "cafenea": {
+      "produse": [
+        { "id": "brunch", "cat": "fp", "nume": "Brunch (ouă, avocado toast)", "pret": 38, "cost": 11.5 },
+        { "id": "sandvis", "cat": "fp", "nume": "Sandviș / croissant sărat", "pret": 26, "cost": 7.5 },
+        { "id": "salata", "cat": "fp", "nume": "Salată / bowl", "pret": 30, "cost": 8.5 },
+        { "id": "desert", "cat": "ds", "nume": "Desert / prăjitură", "pret": 18, "cost": 5 },
+        { "id": "croissant", "cat": "ds", "nume": "Croissant / patiserie dulce", "pret": 14, "cost": 3.5 },
+        { "id": "espresso", "cat": "bt", "nume": "Espresso", "pret": 9, "cost": 1.5 },
+        { "id": "cappuccino", "cat": "bt", "nume": "Cappuccino / latte", "pret": 14, "cost": 2.8 },
+        { "id": "ceai", "cat": "bt", "nume": "Ceai / limonadă", "pret": 13, "cost": 2.2 },
+        { "id": "smoothie", "cat": "bt", "nume": "Smoothie / suc proaspăt", "pret": 18, "cost": 4.8 }
+      ],
+      "cosuri": [
+        { "nume": "Brunch + cappuccino", "compo": ["brunch", "cappuccino"], "mix": 15 },
+        { "nume": "Sandviș + cafea + patiserie", "compo": ["sandvis", "espresso", "croissant"], "mix": 10 },
+        { "nume": "Cappuccino + desert", "compo": ["cappuccino", "desert"], "mix": 25 },
+        { "nume": "Espresso + croissant", "compo": ["espresso", "croissant"], "mix": 10 },
+        { "nume": "Doar cappuccino / latte", "compo": ["cappuccino"], "mix": 22 },
+        { "nume": "Doar espresso", "compo": ["espresso"], "mix": 10 },
+        { "nume": "Ceai sau smoothie", "compo": ["ceai"], "mix": 8 }
+      ]
+    },
+    "fine_dining": {
+      "produse": [
+        { "id": "amuse", "cat": "ap", "nume": "Amuse-bouche și aperitiv", "pret": 55, "cost": 16 },
+        { "id": "principal", "cat": "fp", "nume": "Fel principal de autor", "pret": 95, "cost": 29 },
+        { "id": "peste", "cat": "fp", "nume": "Pește / fructe de mare", "pret": 105, "cost": 34 },
+        { "id": "desert", "cat": "ds", "nume": "Desert de autor", "pret": 40, "cost": 11 },
+        { "id": "vin", "cat": "bt", "nume": "Vin la pahar (selecție)", "pret": 35, "cost": 11 },
+        { "id": "pairing", "cat": "bt", "nume": "Pairing vinuri (3 pahare)", "pret": 100, "cost": 30 },
+        { "id": "apa", "cat": "bt", "nume": "Apă și cafea", "pret": 20, "cost": 3 }
+      ],
+      "cosuri": [
+        { "nume": "Meniu 3 feluri", "compo": ["amuse", "principal", "desert", "apa"], "mix": 35 },
+        { "nume": "Meniu 3 feluri + pairing", "compo": ["amuse", "peste", "desert", "pairing"], "mix": 25 },
+        { "nume": "Fel principal + vin", "compo": ["principal", "vin"], "mix": 25 },
+        { "nume": "Pește + vin + desert", "compo": ["peste", "vin", "desert"], "mix": 15 }
+      ]
+    },
+    "pizzerie": {
+      "produse": [
+        { "id": "pizza", "cat": "fp", "nume": "Pizza (medie)", "pret": 38, "cost": 8.5 },
+        { "id": "pizza_spec", "cat": "fp", "nume": "Pizza specială / calzone", "pret": 46, "cost": 11.5 },
+        { "id": "paste", "cat": "fp", "nume": "Paste (carbonara, bolognese)", "pret": 38, "cost": 9 },
+        { "id": "lasagna", "cat": "fp", "nume": "Lasagna / risotto", "pret": 42, "cost": 11 },
+        { "id": "antreu", "cat": "ap", "nume": "Antreu (bruschete, focaccia)", "pret": 22, "cost": 5.5 },
+        { "id": "salata", "cat": "ap", "nume": "Salată caprese / cezar", "pret": 28, "cost": 8 },
+        { "id": "desert", "cat": "ds", "nume": "Tiramisu / panna cotta", "pret": 18, "cost": 4.5 },
+        { "id": "suc", "cat": "bt", "nume": "Suc / limonadă", "pret": 12, "cost": 2.8 },
+        { "id": "bere", "cat": "bt", "nume": "Bere", "pret": 12, "cost": 4.2 },
+        { "id": "vin", "cat": "bt", "nume": "Vin la pahar", "pret": 15, "cost": 4.8 }
+      ],
+      "cosuri": [
+        { "nume": "Pizza + suc", "compo": ["pizza", "suc"], "mix": 25 },
+        { "nume": "Pizza + bere", "compo": ["pizza", "bere"], "mix": 14 },
+        { "nume": "Paste + suc", "compo": ["paste", "suc"], "mix": 12 },
+        { "nume": "Pizza specială + antreu + bere", "compo": ["pizza_spec", "antreu", "bere"], "mix": 10 },
+        { "nume": "Lasagna + vin", "compo": ["lasagna", "vin"], "mix": 6 },
+        { "nume": "Pizza + desert + suc", "compo": ["pizza", "desert", "suc"], "mix": 8 },
+        { "nume": "Salată + desert", "compo": ["salata", "desert"], "mix": 5 },
+        { "nume": "Doar băutură / desert", "compo": ["desert", "suc"], "mix": 20 }
+      ]
+    },
+    "traditional": {
+      "produse": [
+        { "id": "ciorba", "cat": "ap", "nume": "Ciorbă (burtă, perișoare, rădăuțeană)", "pret": 20, "cost": 5 },
+        { "id": "salata", "cat": "ap", "nume": "Salată de vinete / murături", "pret": 18, "cost": 5 },
+        { "id": "sarmale", "cat": "fp", "nume": "Sarmale cu mămăligă", "pret": 42, "cost": 13 },
+        { "id": "mici", "cat": "fp", "nume": "Mici / grătar cu garnitură", "pret": 46, "cost": 15 },
+        { "id": "ciolan", "cat": "fp", "nume": "Ciolan / friptură de porc", "pret": 58, "cost": 18.5 },
+        { "id": "pui", "cat": "fp", "nume": "Pui la tavă / șnițel", "pret": 40, "cost": 12 },
+        { "id": "papanasi", "cat": "ds", "nume": "Papanași", "pret": 24, "cost": 6.5 },
+        { "id": "placinta", "cat": "ds", "nume": "Plăcintă / clătite", "pret": 16, "cost": 4 },
+        { "id": "bere", "cat": "bt", "nume": "Bere", "pret": 12, "cost": 4.2 },
+        { "id": "vin", "cat": "bt", "nume": "Vin la pahar / țuică", "pret": 14, "cost": 4.5 },
+        { "id": "suc", "cat": "bt", "nume": "Apă / suc / compot", "pret": 9, "cost": 2 }
+      ],
+      "cosuri": [
+        { "nume": "Sarmale + bere", "compo": ["sarmale", "bere"], "mix": 14 },
+        { "nume": "Mici / grătar + bere", "compo": ["mici", "bere"], "mix": 16 },
+        { "nume": "Pui / șnițel + suc", "compo": ["pui", "suc"], "mix": 12 },
+        { "nume": "Ciorbă + fel principal + bere", "compo": ["ciorba", "sarmale", "bere"], "mix": 14 },
+        { "nume": "Ciorbă + ciolan + vin", "compo": ["ciorba", "ciolan", "vin"], "mix": 8 },
+        { "nume": "Fel principal + papanași + suc", "compo": ["pui", "papanasi", "suc"], "mix": 14 },
+        { "nume": "Salată + grătar + vin", "compo": ["salata", "mici", "vin"], "mix": 5 },
+        { "nume": "Doar băutură / desert", "compo": ["placinta", "suc"], "mix": 17 }
+      ]
+    },
+    "livrari": {
+      "produse": [
+        { "id": "burger", "cat": "fp", "nume": "Burger", "pret": 36, "cost": 11 },
+        { "id": "pizza", "cat": "fp", "nume": "Pizza", "pret": 40, "cost": 9.5 },
+        { "id": "paste", "cat": "fp", "nume": "Paste / wok", "pret": 38, "cost": 10.5 },
+        { "id": "fel", "cat": "fp", "nume": "Fel principal cu garnitură", "pret": 42, "cost": 13 },
+        { "id": "salata", "cat": "ap", "nume": "Salată", "pret": 26, "cost": 7.5 },
+        { "id": "cartofi", "cat": "ap", "nume": "Cartofi / aripioare", "pret": 16, "cost": 4 },
+        { "id": "desert", "cat": "ds", "nume": "Desert", "pret": 16, "cost": 4 },
+        { "id": "suc", "cat": "bt", "nume": "Băutură la sticlă", "pret": 10, "cost": 2.6 }
+      ],
+      "cosuri": [
+        { "nume": "Comandă 1 persoană: fel principal + băutură", "compo": ["fel", "suc"], "mix": 30 },
+        { "nume": "Comandă 1 persoană: burger + cartofi", "compo": ["burger", "cartofi"], "mix": 15 },
+        { "nume": "Comandă 1 persoană: pizza", "compo": ["pizza"], "mix": 15 },
+        { "nume": "Comandă 2+ (per persoană): paste + băutură", "compo": ["paste", "suc"], "mix": 20 },
+        { "nume": "Comandă 2+ (per persoană): salată + desert", "compo": ["salata", "desert"], "mix": 5 },
+        { "nume": "Extra / băutură", "compo": ["suc"], "mix": 15 }
+      ]
+    }
+  }
+}

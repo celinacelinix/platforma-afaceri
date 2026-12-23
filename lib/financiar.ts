@@ -1,5 +1,6 @@
 import cfgRestaurant from '@/configs/restaurant.financiar.json';
 import cfgDet from '@/configs/restaurant.detaliat.json';
+import cfgMeniu from '@/configs/restaurant.meniu.json';
 
 // Valori implicite pentru planul financiar, calculate din oras, zona, suprafata si concept.
 // Toate valorile pot fi editate de utilizator in dashboard.
@@ -13,7 +14,20 @@ export type LinieInvestitie = {
   id: string; nume: string; valoare: number; origine: Origine; nota?: string;
   grup?: string; cant?: number; pu?: number; unitate?: string; sursaId?: string;
 };
-export type MeniuDefault = { id: number; nume: string; pret: number; cost: number; mix_pct: number };
+export type ProdusMeniu = { id: string; cat: string; nume: string; pret: number; cost: number };
+export type MeniuDefault = { id: number; nume: string; pret: number; cost: number; mix_pct: number; compo?: string[] };
+export const CATEGORII_MENIU = cfgMeniu.categorii as Record<string, string>;
+
+// Pretul si costul unui cos = suma produselor din el (daca are compozitie)
+export function recalculeazaCosuri<T extends { pret: number; cost: number; compo?: string[] }>(produse: ProdusMeniu[], cosuri: T[]): T[] {
+  const m = new Map(produse.map(p => [p.id, p]));
+  return cosuri.map(c => {
+    if (!c.compo || c.compo.length === 0) return c;
+    const ps = c.compo.map(i => m.get(i)).filter(Boolean) as ProdusMeniu[];
+    if (ps.length === 0) return c;
+    return { ...c, pret: Math.round(ps.reduce((a, p) => a + (Number(p.pret) || 0), 0) * 100) / 100, cost: Math.round(ps.reduce((a, p) => a + (Number(p.cost) || 0), 0) * 100) / 100 };
+  });
+}
 export type CheltuialaDefault = {
   id: number; nume: string; categorie: string; valoare: number; tip: 'fix' | 'pct_venit';
   origine?: Origine; nota?: string; sursaId?: string;
@@ -31,6 +45,7 @@ export type DateRestaurant = {
   chirieLunara: number;
   clientiZi: number;
   meniu: MeniuDefault[];
+  produse: ProdusMeniu[];
   cheltuieli: CheltuialaDefault[];
   personal: PostPersonal[];
   investitie: LinieInvestitie[];
@@ -115,9 +130,11 @@ export function derivaRestaurant(input: {
   const fZona = (cfgRestaurant.factor_clienti_zona as Record<string, number>)[zona] ?? 1;
   const clientiZi = Math.max(5, Math.round(locuri * concept.rotatii_zi * fTier * fZona));
 
-  const meniu: MeniuDefault[] = concept.meniu.map((m, i) => ({
-    id: i + 1, nume: String(m[0]), pret: Number(m[1]), cost: Number(m[2]), mix_pct: Number(m[3]),
-  }));
+  const mc = (cfgMeniu.concepte as Record<string, { produse: ProdusMeniu[]; cosuri: { nume: string; compo: string[]; mix: number }[] }>)[ck];
+  const produse: ProdusMeniu[] = mc.produse.map(p => ({ ...p }));
+  const meniu: MeniuDefault[] = recalculeazaCosuri(produse, mc.cosuri.map((c, i) => ({
+    id: i + 1, nume: c.nume, pret: 0, cost: 0, mix_pct: c.mix, compo: c.compo,
+  })));
 
   const ucmr = mp <= 50 ? 81 : mp <= 100 ? 109 : mp <= 200 ? 136 : mp <= 300 ? 184 : mp <= 400 ? 204 : 273;
   const ddd = ck === 'cafenea' ? 350 : mp <= 100 ? 500 : 800;
@@ -183,7 +200,7 @@ export function derivaRestaurant(input: {
 
   return {
     tier, zona, conceptKey: ck, conceptLabel: concept.label, locuri,
-    chirieEurMp, chirieOrigine, chirieLunara, clientiZi, meniu, cheltuieli,
+    chirieEurMp, chirieOrigine, chirieLunara, clientiZi, meniu, produse, cheltuieli,
     personal, investitie, grupuri, rezervaRecomandata, curs,
   };
 }

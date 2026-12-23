@@ -29,7 +29,7 @@ import { Slider } from './Widgets';
 // Layout styles
 // ---------------------------------------------------------------------------
 
-export const KPI_H  = 52;   // px — height of the fixed KPI bar
+export const KPI_H  = 0;   // px — height of the fixed KPI bar
 export const HDR_H  = 60;   // px — page header height
 export const SIDE_W = 224;  // px — sidebar width
 

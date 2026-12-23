@@ -19,7 +19,7 @@ import {
 import { createClient } from '@/lib/supabase';
 
 
-import { sursaPentru } from '@/lib/financiar';
+import { sursaPentru, CATEGORII_MENIU, ProdusMeniu } from '@/lib/financiar';
 import { ACCENT, CAT_LABELS, CAT_ORDER, CheltuialaItem, MenuItem, StocItem, TipCheltuiala, fmt } from './shared';
 import { Slider } from './Widgets';
 import { Chapter7 } from './Chapter7';
@@ -29,16 +29,17 @@ import { cc, sk, t } from './styles';
 let nextMenuId        = 3;
 let nextCheltuialaId  = 10;
 let nextStocId        = 10;
-export function MenuTable({ meniu, onChange }: { meniu: MenuItem[]; onChange: (m: MenuItem[]) => void }) {
+export function MenuTable({ meniu, onChange, produse = [] }: { meniu: MenuItem[]; onChange: (m: MenuItem[]) => void; produse?: ProdusMeniu[] }) {
+  const numeProdus = new Map(produse.map(p => [p.id, p.nume]));
   const mixTotal = meniu.reduce((s, r) => s + (Number(r.mix_pct) || 0), 0);
   function updateRow(id: number, field: keyof MenuItem, raw: string) {
     onChange(meniu.map(r =>
-      r.id === id ? { ...r, [field]: field === 'nume' ? raw : raw === '' ? 0 : Number(raw) } : r,
+      r.id === id ? { ...r, [field]: field === 'nume' ? raw : raw === '' ? 0 : Number(raw), ...((field === 'pret' || field === 'cost') ? { compo: undefined } : {}) } : r,
     ));
   }
   function deleteRow(id: number) { onChange(meniu.filter(r => r.id !== id)); }
   function addRow() {
-    onChange([...meniu, { id: nextMenuId++, nume: 'Produs nou', pret: 0, cost: 0, mix_pct: 0 }]);
+    onChange([...meniu, { id: nextMenuId++, nume: 'Coș nou', pret: 0, cost: 0, mix_pct: 0 }]);
   }
   return (
     <div>
@@ -46,7 +47,7 @@ export function MenuTable({ meniu, onChange }: { meniu: MenuItem[]; onChange: (m
         <table style={t.table}>
           <thead>
             <tr>
-              <th style={t.thLeft}>Produs</th>
+              <th style={t.thLeft}>Coș (ce cumpără un client)</th>
               <th style={t.thRight}>Preț (lei)</th>
               <th style={t.thRight}>Cost (lei)</th>
               <th style={t.thRight}>Mix %</th>
@@ -63,6 +64,11 @@ export function MenuTable({ meniu, onChange }: { meniu: MenuItem[]; onChange: (m
                 <tr key={row.id} style={t.tr}>
                   <td style={t.tdLeft}>
                     <input value={row.nume} onChange={e => updateRow(row.id, 'nume', e.target.value)} style={t.inputText} />
+                    {row.compo && row.compo.length > 0 && (
+                      <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
+                        Include: {row.compo.map(i => numeProdus.get(i) ?? i).join(' + ')}
+                      </div>
+                    )}
                   </td>
                   <td style={t.tdRight}>
                     <input type="number" value={row.pret || ''} onChange={e => updateRow(row.id, 'pret', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
@@ -86,7 +92,54 @@ export function MenuTable({ meniu, onChange }: { meniu: MenuItem[]; onChange: (m
       {meniu.length > 0 && Math.abs(mixTotal - 100) > 0.5 && (
         <p style={t.mixWarn}>Mixul însumează {mixTotal.toFixed(0)}% — se normalizează automat.</p>
       )}
-      <button onClick={addRow} className="btn-accent-ghost" style={t.addBtn}>+ Adaugă produs</button>
+      <button onClick={addRow} className="btn-accent-ghost" style={t.addBtn}>+ Adaugă coș</button>
+    </div>
+  );
+}
+
+
+let nextProdusId = 1;
+export function ProduseTable({ produse, onChange }: { produse: ProdusMeniu[]; onChange: (p: ProdusMeniu[]) => void }) {
+  function upd(id: string, field: 'nume' | 'pret' | 'cost', raw: string) {
+    onChange(produse.map(p => p.id === id ? { ...p, [field]: field === 'nume' ? raw : raw === '' ? 0 : Number(raw) } : p));
+  }
+  const cats = Object.keys(CATEGORII_MENIU);
+  const grupuri = [...cats, ...Array.from(new Set(produse.map(p => p.cat).filter(c => !cats.includes(c))))]
+    .map(c => ({ c, rows: produse.filter(p => p.cat === c) })).filter(g => g.rows.length > 0);
+  return (
+    <div>
+      <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
+        Lista de produse de pornire pentru conceptul tău. Prețurile și costurile sunt estimări orientative, nu liste verificate: înlocuiește-le cu ale tale.
+        Costul = cât te costă ingredientele pentru o porție. Prețul și costul coșurilor de mai jos se recalculează din produse.
+      </p>
+      <div style={t.tableWrap}>
+        <table style={t.table}>
+          <thead>
+            <tr>
+              <th style={t.thLeft}>Produs</th>
+              <th style={t.thRight}>Preț (lei)</th>
+              <th style={t.thRight}>Cost (lei)</th>
+              <th style={t.thRight}>Cost %</th>
+              <th style={t.thDel} />
+            </tr>
+          </thead>
+          <tbody>
+            {grupuri.map(({ c, rows }) => [
+              <tr key={'h' + c}><td colSpan={5} style={{ padding: '8px 8px 4px', fontWeight: 600, fontSize: '0.8125rem', background: '#f9fafb' }}>{CATEGORII_MENIU[c] ?? c}</td></tr>,
+              ...rows.map(p => (
+                <tr key={p.id} style={t.tr}>
+                  <td style={t.tdLeft}><input value={p.nume} onChange={e => upd(p.id, 'nume', e.target.value)} style={t.inputText} /></td>
+                  <td style={t.tdRight}><input type="number" value={p.pret || ''} onChange={e => upd(p.id, 'pret', e.target.value)} style={t.inputNum} min={0} placeholder="0" /></td>
+                  <td style={t.tdRight}><input type="number" value={p.cost || ''} onChange={e => upd(p.id, 'cost', e.target.value)} style={t.inputNum} min={0} placeholder="0" /></td>
+                  <td style={{ ...t.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>{p.pret > 0 ? ((p.cost / p.pret) * 100).toFixed(0) + '%' : '—'}</td>
+                  <td style={t.tdDel}><button onClick={() => onChange(produse.filter(x => x.id !== p.id))} style={t.delBtn} title="Șterge">×</button></td>
+                </tr>
+              )),
+            ])}
+          </tbody>
+        </table>
+      </div>
+      <button onClick={() => onChange([...produse, { id: 'nou_' + nextProdusId++, cat: 'fp', nume: 'Produs nou', pret: 0, cost: 0 }])} className="btn-accent-ghost" style={t.addBtn}>+ Adaugă produs</button>
     </div>
   );
 }

@@ -68,7 +68,7 @@ export const ACCENT = '#0f766e';
 // Types
 // ---------------------------------------------------------------------------
 
-export type MenuItem      = { id: number; nume: string; pret: number; cost: number; mix_pct: number };
+export type MenuItem      = { id: number; nume: string; pret: number; cost: number; mix_pct: number; compo?: string[] };
 export type CashPoint     = { luna: number; cash: number; preDeschidere: boolean };
 export type TipCheltuiala = 'fix' | 'pct_venit';
 export type CheltuialaItem = {
