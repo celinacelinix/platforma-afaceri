@@ -802,6 +802,227 @@
       "Probleme cu autorizațiile sanitare",
       "Concurență nouă deschisă în zonă",
       "Pene de curent sau defecțiuni echipamente"
+    ],
+    "blocuri": [
+      {
+        "id": "program",
+        "tip": "alege_una",
+        "label": "Cum vrei să funcționeze localul?",
+        "ajutor": "Alege programul obișnuit. Îl poți schimba mai târziu.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "pranz",
+            "eticheta": "Luni–Vineri, doar la prânz",
+            "text": "de luni până vineri, în pauza de prânz"
+          },
+          {
+            "id": "zilnic",
+            "eticheta": "Zilnic, 10:00–22:00",
+            "text": "zilnic, între 10:00 și 22:00"
+          },
+          {
+            "id": "noapte",
+            "eticheta": "Zilnic, până noaptea",
+            "text": "zilnic, până târziu în noapte"
+          },
+          {
+            "id": "seara",
+            "eticheta": "Seara și în weekend",
+            "text": "seara și în weekend"
+          }
+        ]
+      },
+      {
+        "id": "conducere",
+        "tip": "alege_una",
+        "label": "Cine conduce localul zi de zi?",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "eu",
+            "eticheta": "Eu",
+            "text": "de proprietar"
+          },
+          {
+            "id": "manager",
+            "eticheta": "Un manager angajat",
+            "text": "de un manager angajat"
+          },
+          {
+            "id": "parteneri",
+            "eticheta": "Eu și un partener",
+            "text": "de proprietar împreună cu un partener"
+          }
+        ]
+      },
+      {
+        "id": "servire",
+        "tip": "alege_multi",
+        "label": "Cum își primesc clienții comanda?",
+        "optiuni": [
+          {
+            "id": "masa",
+            "eticheta": "La masă",
+            "text": "servire la masă"
+          },
+          {
+            "id": "pachet",
+            "eticheta": "La pachet",
+            "text": "comenzi la pachet"
+          },
+          {
+            "id": "livrare_proprie",
+            "eticheta": "Livrare proprie",
+            "text": "livrare proprie"
+          },
+          {
+            "id": "livrare_app",
+            "eticheta": "Livrare prin aplicații",
+            "text": "livrare prin aplicații"
+          }
+        ]
+      },
+      {
+        "id": "furnizori",
+        "tip": "alege_multi",
+        "label": "De unde iei marfa?",
+        "ajutor": "Poți alege mai multe. Dacă nu ai decis, sari peste.",
+        "optiuni": [
+          {
+            "id": "piata",
+            "eticheta": "Piață / producători locali",
+            "text": "piață și producători locali"
+          },
+          {
+            "id": "angro",
+            "eticheta": "Angrosist (magazin cash & carry)",
+            "text": "angrosist"
+          },
+          {
+            "id": "directi",
+            "eticheta": "Furnizori direcți (carne, lactate, legume)",
+            "text": "furnizori direcți pentru produse proaspete"
+          },
+          {
+            "id": "online",
+            "eticheta": "Comenzi online",
+            "text": "comenzi online"
+          }
+        ]
+      },
+      {
+        "id": "riscuri",
+        "tip": "alege_multi",
+        "label": "Ce te îngrijorează cel mai mult?",
+        "ajutor": "Alege 1–3. Îți arătăm și ce poți face.",
+        "optiuni": [
+          {
+            "id": "furnizor",
+            "eticheta": "Depind de un singur furnizor",
+            "text": "dependența de un singur furnizor",
+            "masura": "ai cel puțin un al doilea furnizor pentru produsele cheie"
+          },
+          {
+            "id": "personal",
+            "eticheta": "Angajații pleacă des",
+            "text": "fluctuația personalului",
+            "masura": "program stabil, instruire și o persoană de rezervă"
+          },
+          {
+            "id": "preturi",
+            "eticheta": "Cresc prețurile la marfă",
+            "text": "variația prețurilor la materii prime",
+            "masura": "meniu revizuit periodic și prețuri negociate pe termen scurt"
+          },
+          {
+            "id": "sezon",
+            "eticheta": "Vara vs. iarna",
+            "text": "sezonalitatea",
+            "masura": "oferte de sezon și o rezervă de bani pentru lunile slabe"
+          },
+          {
+            "id": "autorizatii",
+            "eticheta": "Autorizațiile sanitare",
+            "text": "obținerea autorizațiilor sanitare",
+            "masura": "începi dosarele din timp și ții evidențele HACCP la zi"
+          },
+          {
+            "id": "concurenta",
+            "eticheta": "Se deschide un concurent",
+            "text": "apariția unui concurent nou în zonă",
+            "masura": "fidelizare și un diferențiator clar"
+          },
+          {
+            "id": "avarii",
+            "eticheta": "Se strică echipamente",
+            "text": "defecțiunile de echipamente",
+            "masura": "mentenanță periodică și rezervă pentru echipamentele critice"
+          }
+        ]
+      },
+      {
+        "id": "misiune_oferte",
+        "tip": "misiune",
+        "icon": "📞",
+        "titlu": "Cere oferte de la 2 furnizori",
+        "instructiune": "Sună sau scrie la 2 furnizori de carne și legume și cere lista de prețuri. Compară-le cu costul marfei din fila Meniu.",
+        "input": "bifa",
+        "eticheta": "Am cerut oferte"
+      }
+    ],
+    "sabloane": [
+      {
+        "titlu": "Program și organizare",
+        "propozitii": [
+          {
+            "necesita": [
+              "program"
+            ],
+            "text": "Localul funcționează {program}."
+          },
+          {
+            "necesita": [
+              "conducere"
+            ],
+            "text": "Activitatea zilnică este condusă {conducere}."
+          },
+          {
+            "necesita": [
+              "servire"
+            ],
+            "text": "Clienții sunt serviți prin: {servire}."
+          }
+        ]
+      },
+      {
+        "titlu": "Aprovizionare",
+        "propozitii": [
+          {
+            "necesita": [
+              "furnizori"
+            ],
+            "text": "Aprovizionarea se face din: {furnizori}."
+          },
+          {
+            "necesita": [
+              "misiune_oferte_bifat"
+            ],
+            "text": "Am solicitat oferte de la mai mulți furnizori pentru a compara prețurile."
+          }
+        ]
+      },
+      {
+        "titlu": "Riscuri operaționale și măsuri",
+        "propozitii": [
+          {
+            "necesita": [
+              "riscuri_masuri"
+            ],
+            "text": "Riscurile identificate și măsurile de reducere: {riscuri_masuri}."
+          }
+        ]
+      }
     ]
   },
   "capitol6_autorizatii": [
@@ -885,6 +1106,241 @@
       "Meniu de degustare pentru recenzori și jurnaliști locali",
       "Promoție: aduce un prieten, mâncați cu 50% reducere",
       "Postează zilnic pe Instagram în prima lună de funcționare"
+    ]
+  },
+  "surse_autorizatii": {
+    "incasez": {
+      "titlu": "Autorizații deschidere restaurant, ghid 2026 (incasez.ro, 20 feb 2026)",
+      "url": "https://incasez.ro/blog/autorizatii-deschidere-restaurant-fast-food-ghid-complet"
+    },
+    "isu": {
+      "titlu": "Preț autorizare ISU restaurant (vreauestimare.ro)",
+      "url": "https://vreauestimare.ro/preturi/autorizare-isu/pret-autorizare-isu-restaurant/"
+    },
+    "immexpert": {
+      "titlu": "Ce avize îți trebuie pentru un restaurant (immexpert.ro, ghid 2026)",
+      "url": "https://immexpert.ro/blog/avize-deschidere-restaurant-sau-cafenea-ghid-complet-2026"
+    }
+  },
+  "capitol6": {
+    "blocuri": [
+      {
+        "id": "luni_deschidere",
+        "tip": "alege_una",
+        "label": "Când vrei să deschizi localul?",
+        "ajutor": "Din data asta calculăm până când trebuie să începi fiecare dosar.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "1",
+            "eticheta": "Peste 1 lună",
+            "text": "peste o lună"
+          },
+          {
+            "id": "2",
+            "eticheta": "Peste 2 luni",
+            "text": "peste 2 luni"
+          },
+          {
+            "id": "3",
+            "eticheta": "Peste 3 luni",
+            "text": "peste 3 luni"
+          },
+          {
+            "id": "6",
+            "eticheta": "Peste 6 luni",
+            "text": "peste 6 luni"
+          },
+          {
+            "id": "12",
+            "eticheta": "Peste un an",
+            "text": "peste un an"
+          }
+        ]
+      },
+      {
+        "id": "autorizatii",
+        "tip": "autorizatii",
+        "label": "Ce ai deja? Marchează fiecare document",
+        "ajutor": "Începi cu „Nu am”. Dacă un document nu se aplică la tine, alege „Nu se aplică”. Costurile sunt orientative.",
+        "elemente": [
+          {
+            "id": "firma",
+            "nume": "Înregistrare firmă și cod CAEN 5610",
+            "emitent": "ONRC",
+            "obligatoriu": "da",
+            "cost_min": 300,
+            "cost_max": 2000,
+            "cost_tipic": 800,
+            "durata_zile": 5,
+            "nota": "Taxe oficiale 100–500 lei + consultanță/notar 200–1.500 lei.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "urbanism",
+            "nume": "Certificat de urbanism",
+            "emitent": "Primăria",
+            "obligatoriu": "da",
+            "cost_min": 50,
+            "cost_max": 200,
+            "cost_tipic": 120,
+            "durata_zile": 30,
+            "nota": "Sursa recomandă verificarea cu primăria.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "isu",
+            "nume": "Aviz / autorizație de securitate la incendiu",
+            "emitent": "ISU județean",
+            "obligatoriu": "depinde",
+            "conditie": "spațiu peste 200 mp în bloc sau peste 600 mp în general, sală aglomerată, subsol/mansardă sau schimbare de destinație",
+            "cost_min": 300,
+            "cost_max": 10000,
+            "cost_tipic": 1000,
+            "durata_zile": 30,
+            "nota": "ISU nu percepe taxă. Costul e al firmei care face documentația: 300–500 lei dacă e simplă, 700–1.300 lei cu scenariu, 2.000–10.000 lei dacă cere proiect. Plus dotări (stingătoare etc.). Cere ofertă.",
+            "sursa": "isu"
+          },
+          {
+            "id": "dsp",
+            "nume": "Autorizație sanitară",
+            "emitent": "DSP",
+            "obligatoriu": "da",
+            "cost_min": 0,
+            "cost_max": 20,
+            "cost_tipic": 20,
+            "durata_zile": 30,
+            "nota": "Gratuită, cu taxă de timbru de aproximativ 20 lei. Termen 30 de zile de la dosar complet.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "dsvsa",
+            "nume": "Înregistrare sanitar-veterinară",
+            "emitent": "DSVSA",
+            "obligatoriu": "da",
+            "cost_min": 0,
+            "cost_max": 0,
+            "cost_tipic": 0,
+            "durata_zile": 30,
+            "nota": "Înregistrare gratuită. Autorizarea completă e doar pentru producție livrată altor unități.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "haccp",
+            "nume": "Plan HACCP (siguranța alimentelor)",
+            "emitent": "Se elaborează, nu se emite",
+            "obligatoriu": "da",
+            "cost_min": 1500,
+            "cost_max": 5000,
+            "cost_tipic": 2500,
+            "durata_zile": 15,
+            "nota": "Cerut de Reg. CE 852/2004. Îl face un specialist.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "functionare",
+            "nume": "Autorizație sau notificare de funcționare",
+            "emitent": "Primăria",
+            "obligatoriu": "da",
+            "cost_min": 0,
+            "cost_max": 500,
+            "cost_tipic": 250,
+            "durata_zile": 30,
+            "nota": "Unele primării cer doar notificare. Se obține ultima, după celelalte.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "casa_marcat",
+            "nume": "Casă de marcat fiscalizată",
+            "emitent": "Tehnician autorizat, conectare ANAF",
+            "obligatoriu": "da",
+            "cost_min": 1500,
+            "cost_max": 4000,
+            "cost_tipic": 2500,
+            "durata_zile": 7,
+            "nota": "Plus 200–500 lei pe an mentenanță.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "mediu",
+            "nume": "Autorizație de mediu",
+            "emitent": "APM",
+            "obligatoriu": "depinde",
+            "conditie": "doar dacă activitatea produce emisii, zgomot sau deșeuri speciale",
+            "cost_min": 0,
+            "cost_max": 500,
+            "cost_tipic": 0,
+            "durata_zile": 45,
+            "nota": "Plus documentație, dacă e cazul.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "vecini",
+            "nume": "Acordul vecinilor",
+            "emitent": "Asociația de proprietari",
+            "obligatoriu": "depinde",
+            "conditie": "zone rezidențiale sau parter de bloc, mai ales cu program de noapte",
+            "nota": "Costul și termenul nu apar în surse consultate.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "program_noapte",
+            "nume": "Aviz pentru program de noapte",
+            "emitent": "Primăria",
+            "obligatoriu": "depinde",
+            "conditie": "doar dacă lucrezi noaptea (22:00–08:00)",
+            "nota": "Costul și termenul nu apar în surse consultate.",
+            "sursa": "immexpert"
+          },
+          {
+            "id": "muzica",
+            "nume": "Licență pentru muzică (UCMR-ADA / UPFR)",
+            "emitent": "UCMR-ADA, UPFR",
+            "obligatoriu": "depinde",
+            "conditie": "doar dacă pui muzică în local",
+            "nota": "Costul nu apare în surse consultate. Cere o ofertă.",
+            "sursa": "incasez"
+          },
+          {
+            "id": "salubrizare",
+            "nume": "Contracte de salubrizare și colectare ulei uzat",
+            "emitent": "Furnizori privați",
+            "obligatoriu": "da",
+            "nota": "Costul nu apare în surse consultate. Cere oferte.",
+            "sursa": "incasez"
+          }
+        ],
+        "surse": [
+          "incasez",
+          "isu",
+          "immexpert"
+        ]
+      }
+    ],
+    "sabloane": [
+      {
+        "titlu": "Autorizații și avize",
+        "propozitii": [
+          {
+            "necesita": [
+              "luni_deschidere"
+            ],
+            "text": "Deschiderea este planificată {luni_deschidere}."
+          },
+          {
+            "necesita": [
+              "aut_total"
+            ],
+            "text": "Pentru funcționare am identificat {aut_total} documente aplicabile: {aut_obtinut} obținute, {aut_lucru} în lucru și {aut_neinceput} neîncepute."
+          },
+          {
+            "necesita": [
+              "aut_cost_ramas"
+            ],
+            "text": "Costul estimat pentru documentele rămase este de aproximativ {aut_cost_ramas} lei."
+          }
+        ]
+      }
     ]
   }
 }
