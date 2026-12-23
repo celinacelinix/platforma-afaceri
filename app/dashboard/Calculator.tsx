@@ -4,6 +4,8 @@ import React from 'react';
 import { fmt } from './shared';
 import { Slider } from './Widgets';
 import { MissionCard } from './Scenariu';
+import { ResponsiveContainer, ComposedChart, Bar, Line, XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell } from 'recharts';
+import { Canale, LUNI, aplicaCanale } from '@/lib/canale';
 import { ACCENT } from './shared';
 
 export type ModSim = { clienti?: number; pret?: number; marfa?: number; chirie?: number; personalMinus?: boolean; scen?: 'pesimist' | 'realist' | 'optimist' };
@@ -29,6 +31,8 @@ type Props = {
   investitie?: { origine?: string }[];
   produse?: unknown[];
   scenariu?: string;
+  costLivrari?: number;
+  canale?: Canale;
 };
 
 const card: React.CSSProperties = {
@@ -182,7 +186,7 @@ export default function Calculator(p: Props) {
   const ch = p.cheltuieli ?? [];
   const chirie = ch.filter(c => c.tip !== 'pct_venit' && /^chirie/i.test(c.nume.trim())).reduce((s, c) => s + (Number(c.valoare) || 0), 0);
   const lista = (c: { valoare: number; tip: string }) => (c.tip === 'pct_venit' ? (venit * (Number(c.valoare) || 0)) / 100 : Number(c.valoare) || 0);
-  const alteTotal = ch.reduce((s, c) => s + lista(c), 0) - chirie;
+  const alteTotal = ch.reduce((s, c) => s + lista(c), 0) - chirie + (p.costLivrari ?? 0);
   const totalCheltuieli = marfa + personalCost + chirie + alteTotal;
   const dinSut = venit > 0 ? (profit / venit) * 100 : 0;
   const bugetOk = cashMinim >= 0;
@@ -248,6 +252,41 @@ export default function Calculator(p: Props) {
     { nume: profit >= 0 ? 'Ce rămâne (profit)' : 'Pierdere', v: Math.abs(profit), c: profit >= 0 ? '#22c55e' : '#ef4444' },
   ].filter(x => x.v > 0);
   const totSeg = segmente.reduce((s, x) => s + x.v, 0) || 1;
+
+  // Prime cost = marfa + personal, ca % din venit
+  const pctPrime = pctMarfa + pctPersonal;
+  const pctChirie = venit > 0 ? (chirie / venit) * 100 : 0;
+
+  // Evolutie lunara in primul an (rampa + sezon). Pana la impozit.
+  const fixeLuna = Number(rez.cheltuieliFixe) || 0;
+  const contrib = (Number(rez.profitOperational) || 0) + fixeLuna; // venit - marfa - cheltuieli variabile
+  const canaleEf = p.canale ? aplicaCanale(p.canale, p.clientiZi) : null;
+  const luni12 = Array.from({ length: 12 }, (_, m) => {
+    const r = p.rampaMuni > 0 ? Math.min(1, (m + 1) / p.rampaMuni) : 1;
+    const idx = ((canaleEf ? canaleEf.lunaStart : 0) + m) % 12;
+    const f = r * (canaleEf ? canaleEf.sezonalitate[idx] : 1);
+    const v = venit * f;
+    const prof = contrib * f - fixeLuna;
+    return { luna: LUNI[idx], venit: Math.round(v), cheltuieli: Math.round(v - prof), profit: Math.round(prof) };
+  });
+  const lunirosii = luni12.filter(x => x.profit < 0).map(x => x.luna);
+  const pctLivrari = (Number(rez.venitBrut) || 0) > 0 && p.canale?.delivery.activ ? ((p.canale.delivery.comenzi * p.canale.delivery.bon) / (Number(rez.venitBrut) || 1)) * 100 : 0;
+
+  type Dg = { nivel: 'rosu' | 'galben' | 'verde'; titlu: string; text: string };
+  const dg: Dg[] = [];
+  if (venit > 0) {
+    dg.push(pctPrime > 65
+      ? { nivel: 'rosu', titlu: 'Marfa și personalul consumă prea mult', text: `Marfa și personalul iau ${pctPrime.toFixed(0)}% din venit. Un reper general: sub 60% e bine, peste 65% rămâne prea puțin pentru chirie și restul.` }
+      : pctPrime > 60
+        ? { nivel: 'galben', titlu: 'Marfă plus personal, la limită', text: `${pctPrime.toFixed(0)}% din venit se duce pe marfă și personal. Peste 65% devine riscant.` }
+        : { nivel: 'verde', titlu: 'Marfă plus personal, în limite', text: `${pctPrime.toFixed(0)}% din venit (reper general: sub 60%).` });
+    dg.push(pctChirie > 10
+      ? { nivel: 'rosu', titlu: 'Chiria e mare față de venit', text: `Chiria e ${pctChirie.toFixed(0)}% din venit. Un reper general e sub 10%.` }
+      : { nivel: 'verde', titlu: 'Chiria se încadrează', text: `Chiria e ${pctChirie.toFixed(1).replace('.', ',')}% din venit (reper general: sub 10%).` });
+    if (pctLivrari > 30) dg.push({ nivel: 'galben', titlu: 'Depinzi mult de livrări', text: `Livrările aduc circa ${pctLivrari.toFixed(0)}% din venit, iar platformele iau comision mare.` });
+    if (lunirosii.length > 0) dg.push({ nivel: 'galben', titlu: 'Luni cu pierdere', text: `În primul an ai pierdere în: ${lunirosii.join(', ')}. Ține bani de rezervă pentru ele.` });
+  }
+  const dgCul = { rosu: ['#fef2f2', '#fca5a5', '#b91c1c'], galben: ['#fffbeb', '#fcd34d', '#92400e'], verde: ['#f0fdf4', '#86efac', '#166534'] };
 
   return (
     <div>
@@ -317,6 +356,65 @@ export default function Calculator(p: Props) {
               {x.nume}: {Math.round((x.v / totSeg) * 100)} bani din 100
             </span>
           ))}
+        </div>
+      </div>
+
+      {dg.length > 0 && (
+        <div style={card}>
+          <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Verificări automate</h3>
+          <p style={qHelp}>Comparăm planul tău cu repere generale pentru restaurante (orientative, nu reguli).</p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: 10 }}>
+            {dg.map(x => (
+              <div key={x.titlu} style={{ background: dgCul[x.nivel][0], border: `1px solid ${dgCul[x.nivel][1]}`, borderRadius: 10, padding: '10px 12px' }}>
+                <div style={{ fontWeight: 600, fontSize: '0.875rem', color: dgCul[x.nivel][2] }}>{x.titlu}</div>
+                <div style={{ fontSize: '0.8125rem', color: '#374151', marginTop: 2, lineHeight: 1.45 }}>{x.text}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Primul an, lună de lună</h3>
+        <p style={qHelp}>Încasări, cheltuieli și profit înainte de impozit, ținând cont de umplerea treptată a localului și de sezon. Linia neagră e profitul: sub zero înseamnă pierdere în luna respectivă.</p>
+        <div style={{ width: '100%', height: 260 }}>
+          <ResponsiveContainer>
+            <ComposedChart data={luni12} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+              <XAxis dataKey="luna" tick={{ fontSize: 12 }} />
+              <YAxis tick={{ fontSize: 11 }} width={52} tickFormatter={(v: number) => `${Math.round(v / 1000)}k`} />
+              <Tooltip formatter={(v: unknown, n: unknown) => [`${fmt(Number(v))} lei`, String(n)]} />
+              <Bar dataKey="venit" name="Încasări" fill="#0f766e" radius={[3, 3, 0, 0]} />
+              <Bar dataKey="cheltuieli" name="Cheltuieli" fill="#99f6e4" radius={[3, 3, 0, 0]} />
+              <Line dataKey="profit" name="Profit" stroke="#111827" strokeWidth={2} dot={{ r: 3 }} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 16px', fontSize: '0.8125rem', marginTop: 6 }}>
+          <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#0f766e', marginRight: 6 }} />Încasări</span>
+          <span><span style={{ display: 'inline-block', width: 10, height: 10, background: '#99f6e4', marginRight: 6 }} />Cheltuieli</span>
+          <span><span style={{ display: 'inline-block', width: 10, height: 2, background: '#111827', marginRight: 6, verticalAlign: 'middle' }} />Profit</span>
+        </div>
+      </div>
+
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Din ce sunt făcute cheltuielile</h3>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 16 }}>
+          <div style={{ width: 200, height: 200 }}>
+            <ResponsiveContainer>
+              <PieChart>
+                <Pie data={[{ n: 'Marfă', v: marfa }, { n: 'Personal', v: personalCost }, { n: 'Chirie', v: chirie }, { n: 'Alte cheltuieli', v: alteTotal }].filter(x => x.v > 0)} dataKey="v" nameKey="n" innerRadius={50} outerRadius={90} paddingAngle={2}>
+                  {['#0f766e', '#14b8a6', '#5eead4', '#99f6e4'].map(c => <Cell key={c} fill={c} />)}
+                </Pie>
+                <Tooltip formatter={(v: unknown, n: unknown) => [`${fmt(Number(v))} lei pe lună`, String(n)]} />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+          <div style={{ fontSize: '0.875rem', lineHeight: 1.9 }}>
+            {[['Marfă', marfa, '#0f766e'], ['Personal', personalCost, '#14b8a6'], ['Chirie', chirie, '#5eead4'], ['Alte cheltuieli', alteTotal, '#99f6e4']].map(([n, v, c]) => (
+              <div key={String(n)}><span style={{ display: 'inline-block', width: 10, height: 10, background: String(c), marginRight: 8, borderRadius: 2 }} />{String(n)}: <strong>{fmt(Number(v))} lei</strong> pe lună</div>
+            ))}
+          </div>
         </div>
       </div>
 

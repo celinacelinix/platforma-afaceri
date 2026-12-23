@@ -28,6 +28,8 @@ import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
 import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
+import type { Canale } from '@/lib/canale';
+import { CanaleCards } from './Canale';
 import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
 
 
@@ -101,7 +103,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -112,6 +114,7 @@ export function Chapter7({
   alerte: { id: string; nivel: string; mesaj: string }[];
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
+  canale: Canale; setCanale: (c: Canale) => void; costLivrari: number;
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
   calcCu: (m: ModSim) => Record<string, unknown>; aplicaActiune: (id: string) => void; anuleazaActiune: () => void;
   poateAnula: boolean; personalMinusPosibil: boolean; scenariu: string;
@@ -140,7 +143,7 @@ export function Chapter7({
     clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
     preDeschidereMuni, setPreDeschidereMuni, angajati, salariuMediu, missionStatus, onConfirmMission,
     calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu,
-    cheltuieli, personal, investitie, produse,
+    cheltuieli, personal, investitie, produse, costLivrari, canale,
   };
   const pretMediu    = (rez.meniu as { pretMediu: number }).pretMediu;
   const foodCostPct  = (rez.meniu as { foodCostPct: number }).foodCostPct;
@@ -225,6 +228,7 @@ export function Chapter7({
                 <MissionCard fieldKey="pret_mediu" status={missionStatus.pret_mediu as any} value={Math.round(pretMediu)} onConfirm={(v) => onConfirmMission('pret_mediu', v)} />
               </div>
               <div style={{ marginTop: 24 }}><RampaCard {...calcProps} /></div>
+              <div style={{ marginTop: 16 }}><CanaleCards canale={canale} setCanale={setCanale} clientiZi={clientiZi} /></div>
             </>
           )}
         </section>

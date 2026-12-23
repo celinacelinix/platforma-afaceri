@@ -1,6 +1,7 @@
 'use client';
 
 import { useSearchParams, useRouter } from 'next/navigation';
+import { Canale, normalizeazaCanale, aplicaCanale, livrari } from '@/lib/canale';
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
 import {
   BarChart, Bar, Cell, XAxis, YAxis, Tooltip,
@@ -144,8 +145,12 @@ export function buildState(
   scenariu: 'pesimist' | 'realist' | 'optimist' = 'realist',
   investitie?: { nume: string; valoare: number }[],
   taxe?: { platitorTva: boolean; cotaTva: number; regim: 'micro' | 'profit'; cotaImpozit: number },
-  zileLucrate?: number
+  zileLucrate?: number,
+  canale?: Canale
 ) {
+  const cn = normalizeazaCanale(canale);
+  const ap = aplicaCanale(cn, clientiZi);
+  const lv = livrari(cn, taxe ? taxe.cotaTva : 0, taxe ? taxe.platitorTva : false);
   // Chiria o calculează motorul separat (chirie_per_mp); o scoatem din lista de cheltuieli ca să nu fie dublată.
   // Dacă nu există linie de chirie, folosim o zonă inexistentă în config, ca motorul să nu adauge o chirie din configul de test.
   const idxChirie = cheltuieli.findIndex(c => c.tip !== 'pct_venit' && /^chirie/i.test((c.nume || '').trim()));
@@ -155,10 +160,13 @@ export function buildState(
   return {
     domeniu: 'restaurant', tip_zona: 'fara_config', tier: 'tier_3',
     meniu: meniu.map(({ nume, pret, cost, mix_pct }) => ({ nume, pret, cost, mix_pct })),
-    clienti_zi: clientiZi, zile_lucrate_luna: zileLucrate && zileLucrate > 0 ? zileLucrate : 28, pierderi_pct: pierderiPct,
+    clienti_zi: ap.clientiZi, sezonalitate_luni: ap.sezonalitate, luna_start: ap.lunaStart, zile_lucrate_luna: zileLucrate && zileLucrate > 0 ? zileLucrate : 28, pierderi_pct: pierderiPct,
     rampa_luni: rampaMuni, pre_deschidere_luni: preDeschidereMuni,
     angajati, salariu_mediu_brut: salariuMediu,
-    cheltuieli: cheltuieliFaraChirie.map(({ nume, categorie, valoare, tip }) => ({ nume, categorie, valoare, tip })),
+    cheltuieli: [
+      ...cheltuieliFaraChirie.map(({ nume, categorie, valoare, tip }) => ({ nume, categorie, valoare, tip })),
+      ...(lv.cost > 0 ? [{ nume: 'Livrări: comision, ambalaje, marfă', categorie: 'operational', valoare: lv.cost, tip: 'fix' }] : []),
+    ],
     stocuri: stocuri.map(({ categorie, pct_din_marfa, zile_stoc, pierderi_pct, termen_plata_zile }) =>
       ({ categorie, pct_din_marfa, zile_stoc, pierderi_pct: undefined, termen_plata_zile })),
     investitie: investitie && investitie.length > 0
@@ -166,7 +174,7 @@ export function buildState(
       : [{ nume: 'echipament', valoare: buget * 0.7 }],
     capital_initial: buget, suprafata_mp: mpEf, chirie_per_mp: chirieLunara / mpEf,
     scenariu, mod_flux: 'medie', platitor_tva: taxe ? taxe.platitorTva : false, cota_tva: taxe ? taxe.cotaTva : 0,
-    cota_impozit: taxe ? taxe.cotaImpozit : 16, regim_impozit: taxe ? taxe.regim : 'profit', venituri_extra: [], surse: {},
+    cota_impozit: taxe ? taxe.cotaImpozit : 16, regim_impozit: taxe ? taxe.regim : 'profit', venituri_extra: lv.venitBrut > 0 ? [{ nume: 'Livrări', unitati: cn.delivery.comenzi, pret_unitar: cn.delivery.bon }] : [], surse: {},
   };
 }
 
