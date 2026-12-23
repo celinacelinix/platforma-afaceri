@@ -19,7 +19,7 @@ import {
 import { createClient } from '@/lib/supabase';
 
 
-import { sursaPentru, CATEGORII_MENIU, ProdusMeniu } from '@/lib/financiar';
+import { sursaPentru, CATEGORII_MENIU, ProdusMeniu, BENCHMARK, SURSE_FINANCIAR } from '@/lib/financiar';
 import { ACCENT, CAT_LABELS, CAT_ORDER, CheltuialaItem, MenuItem, StocItem, TipCheltuiala, fmt } from './shared';
 import { Slider } from './Widgets';
 import { Chapter7 } from './Chapter7';
@@ -111,6 +111,10 @@ export function ProduseTable({ produse, onChange }: { produse: ProdusMeniu[]; on
       <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
         Lista de produse de pornire pentru conceptul tău. Prețurile și costurile sunt estimări orientative, nu liste verificate: înlocuiește-le cu ale tale.
         Costul = cât te costă ingredientele pentru o porție. Prețul și costul coșurilor de mai jos se recalculează din produse.
+      </p>
+      <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '0 0 12px' }}>
+        Sursă: toate prețurile și costurile din această listă sunt estimări ale platformei (nu liste verificate). Singurul reper cu sursă e bonul mediu de aproximativ 44 lei:{' '}
+        <a href={SURSE_FINANCIAR.bon_mediu.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.bon_mediu.titlu}</a>.
       </p>
       <div style={t.tableWrap}>
         <table style={t.table}>
@@ -289,10 +293,10 @@ export function CheltuieliTable({
 // ---------------------------------------------------------------------------
 
 export function StocuriTable({
-  stocuri, consumLunar, capitalBlocat, creditFurnizor, onChange,
+  stocuri, consumLunar, capitalBlocat, creditFurnizor, onChange, foodCostPct, venitLunar,
 }: {
   stocuri: StocItem[]; consumLunar: number; capitalBlocat: number;
-  creditFurnizor: number; onChange: (s: StocItem[]) => void;
+  creditFurnizor: number; onChange: (s: StocItem[]) => void; foodCostPct: number; venitLunar: number;
 }) {
   function updateRow(id: number, field: keyof StocItem, raw: string) {
     onChange(stocuri.map(r =>
@@ -312,75 +316,98 @@ export function StocuriTable({
     return (consumCat / 30) * (Number(row.zile_stoc) || 0);
   }
   const totalPct = stocuri.reduce((s, r) => s + (Number(r.pct_din_marfa) || 0), 0);
-  const pierderiPonderate = totalPct > 0
-    ? stocuri.reduce((s, r) => s + ((Number(r.pct_din_marfa) || 0) / totalPct) * (Number(r.pierderi_pct) || 0), 0)
-    : 0;
+  const [fcLo, fcHi] = BENCHMARK.food_cost_pct;
+  const fcSursa = SURSE_FINANCIAR.food_cost;
+  const fcOk = foodCostPct >= fcLo - 3 && foodCostPct <= fcHi + 3;
   return (
     <div>
-      <p style={sk.explainer}>
-        Zile stoc = cât capital blochezi în marfă. Pierderi % = cât din marfă arunci. Sunt lucruri diferite.
-      </p>
-      <div style={sk.tableWrap}>
-        <table style={sk.table}>
-          <thead>
-            <tr>
-              <th style={sk.thLeft}>Categorie</th>
-              <th style={sk.thRight}>% din marfă</th>
-              <th style={sk.thRight}>Zile stoc</th>
-              <th style={sk.thRight}>Pierderi %</th>
-              <th style={sk.thRight}>Termen plată (zile)</th>
-              <th style={sk.thRight}>Capital blocat</th>
-              <th style={sk.thDel} />
-            </tr>
-          </thead>
-          <tbody>
-            {stocuri.map(row => (
-              <tr key={row.id} style={sk.tr}>
-                <td style={sk.tdLeft}>
-                  <input value={row.categorie} onChange={e => updateRow(row.id, 'categorie', e.target.value)} style={sk.inputText} />
-                </td>
-                <td style={sk.tdRight}>
-                  <input type="number" value={row.pct_din_marfa || ''} onChange={e => updateRow(row.id, 'pct_din_marfa', e.target.value)} style={sk.inputNum} min={0} max={100} placeholder="0" />
-                  <span style={sk.unit}>%</span>
-                </td>
-                <td style={sk.tdRight}>
-                  <input type="number" value={row.zile_stoc || ''} onChange={e => updateRow(row.id, 'zile_stoc', e.target.value)} style={sk.inputNum} min={0} placeholder="0" />
-                  <span style={sk.unit}>z</span>
-                </td>
-                <td style={sk.tdRight}>
-                  <input type="number" value={row.pierderi_pct || ''} onChange={e => updateRow(row.id, 'pierderi_pct', e.target.value)} style={sk.inputNum} min={0} max={100} placeholder="0" />
-                  <span style={sk.unit}>%</span>
-                </td>
-                <td style={sk.tdRight}>
-                  <input type="number" value={row.termen_plata_zile || ''} onChange={e => updateRow(row.id, 'termen_plata_zile', e.target.value)} style={sk.inputNum} min={0} placeholder="0" />
-                  <span style={sk.unit}>z</span>
-                </td>
-                <td style={{ ...sk.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>
-                  {fmt(capitalBlocatRand(row))} lei
-                </td>
-                <td style={sk.tdDel}>
-                  <button onClick={() => deleteRow(row.id)} style={sk.delBtn} title="Șterge">×</button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div style={{ background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: 10, padding: 16, marginBottom: 16, fontSize: '0.875rem', lineHeight: 1.6 }}>
+        <strong>Ce e pe această pagină?</strong> Marfa (ingredientele și băuturile) e cel mai mare cost al unui restaurant. Aici vezi trei lucruri:
+        <ol style={{ margin: '8px 0 0 18px', padding: 0 }}>
+          <li><strong>Cât te costă marfa</strong> din fiecare leu vândut (food cost). Se calculează singur din costurile produselor din meniu.</li>
+          <li><strong>Cât din ea se pierde</strong> (se strică, se aruncă). Se setează mai sus.</li>
+          <li><strong>Cât capital îți stă „în rafturi”</strong> înainte să vinzi marfa, minus cât primești credit de la furnizori (plătești după câteva zile). Se calculează din categoriile de mai jos.</li>
+        </ol>
+        Nu trebuie să modifici nimic aici dacă nu știi: valorile de pornire sunt estimări generale.
       </div>
-      <button onClick={addRow} className="btn-accent-ghost" style={sk.addBtn}>+ Adaugă categorie</button>
+
       <div style={sk.summary}>
         <div style={sk.summaryItem}>
-          <span style={sk.summaryLabel}>Pierderi medii ponderate</span>
-          <span style={sk.summaryValue}>{pierderiPonderate.toFixed(1)}%</span>
+          <span style={sk.summaryLabel}>Food cost estimat (din meniu)</span>
+          <span style={{ ...sk.summaryValue, color: fcOk ? '#166534' : '#b91c1c' }}>{foodCostPct.toFixed(0)}%</span>
         </div>
         <div style={sk.summaryItem}>
-          <span style={sk.summaryLabel}>Capital blocat total</span>
+          <span style={sk.summaryLabel}>Marfă consumată pe lună</span>
+          <span style={sk.summaryValue}>{fmt(consumLunar)} lei</span>
+        </div>
+        <div style={sk.summaryItem}>
+          <span style={sk.summaryLabel}>Din venit, merge pe marfă</span>
+          <span style={sk.summaryValue}>{venitLunar > 0 ? ((consumLunar / venitLunar) * 100).toFixed(0) : '—'}%</span>
+        </div>
+        <div style={sk.summaryItem}>
+          <span style={sk.summaryLabel}>Capital blocat în stoc</span>
           <span style={sk.summaryValue}>{fmt(capitalBlocat)} lei</span>
         </div>
         <div style={sk.summaryItem}>
-          <span style={sk.summaryLabel}>Credit furnizor</span>
+          <span style={sk.summaryLabel}>Credit de la furnizori</span>
           <span style={{ ...sk.summaryValue, color: ACCENT }}>{fmt(creditFurnizor)} lei</span>
         </div>
       </div>
+      <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '8px 0 16px' }}>
+        Repere generale pentru food cost: {fcLo}–{fcHi}% (
+        <a href={fcSursa.url} target="_blank" rel="noreferrer">{fcSursa.titlu}</a>
+        ; sursa include material publicitar, deci e orientativ). Food cost-ul tău depinde de prețurile și costurile din fila „4. Venituri”.
+        {!fcOk && <span style={{ color: '#b91c1c' }}> Al tău e în afara acestui interval: verifică costurile și prețurile produselor.</span>}
+      </p>
+
+      <details>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.875rem', marginBottom: 12 }}>Setări avansate: categorii de marfă, zile de stoc, termene de plată</summary>
+        <p style={{ fontSize: '0.8125rem', color: '#4b5563', lineHeight: 1.5 }}>
+          Împărțim marfa în două categorii, cu valori de pornire estimate (nu surse publice): perisabile (carne, lactate, legume: se cumpără des, stau puțin) și produse uscate/băuturi (se cumpără rar, stau mai mult).
+          „% din marfă” = ce parte din cumpărături e în categoria respectivă. „Zile stoc” = pentru câte zile ții marfă în depozit. „Termen plată” = după câte zile plătești furnizorul.
+          Totalul „% din marfă” trebuie să fie 100% (acum: {totalPct.toFixed(0)}%).
+        </p>
+        <div style={sk.tableWrap}>
+          <table style={sk.table}>
+            <thead>
+              <tr>
+                <th style={sk.thLeft}>Categorie</th>
+                <th style={sk.thRight}>% din marfă</th>
+                <th style={sk.thRight}>Zile stoc</th>
+                <th style={sk.thRight}>Termen plată (zile)</th>
+                <th style={sk.thRight}>Capital blocat</th>
+                <th style={sk.thDel} />
+              </tr>
+            </thead>
+            <tbody>
+              {stocuri.map(row => (
+                <tr key={row.id} style={sk.tr}>
+                  <td style={sk.tdLeft}>
+                    <input value={row.categorie} onChange={e => updateRow(row.id, 'categorie', e.target.value)} style={sk.inputText} />
+                  </td>
+                  <td style={sk.tdRight}>
+                    <input type="number" value={row.pct_din_marfa || ''} onChange={e => updateRow(row.id, 'pct_din_marfa', e.target.value)} style={sk.inputNum} min={0} max={100} placeholder="0" />
+                    <span style={sk.unit}>%</span>
+                  </td>
+                  <td style={sk.tdRight}>
+                    <input type="number" value={row.zile_stoc || ''} onChange={e => updateRow(row.id, 'zile_stoc', e.target.value)} style={sk.inputNum} min={0} placeholder="0" />
+                    <span style={sk.unit}>z</span>
+                  </td>
+                  <td style={sk.tdRight}>
+                    <input type="number" value={row.termen_plata_zile || ''} onChange={e => updateRow(row.id, 'termen_plata_zile', e.target.value)} style={sk.inputNum} min={0} placeholder="0" />
+                    <span style={sk.unit}>z</span>
+                  </td>
+                  <td style={{ ...sk.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>{fmt(capitalBlocatRand(row))} lei</td>
+                  <td style={sk.tdDel}>
+                    <button onClick={() => deleteRow(row.id)} style={sk.delBtn} title="Șterge">×</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <button onClick={addRow} className="btn-accent-ghost" style={sk.addBtn}>+ Adaugă categorie</button>
+      </details>
     </div>
   );
 }

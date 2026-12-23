@@ -27,8 +27,9 @@ import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
 import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
+import { TAXE_COMUN } from '@/lib/taxe';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
+import { SURSE_FINANCIAR, SURSE_DETALIAT, GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
 
 
 export type Ch7Tab = 'calculator' | 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
@@ -133,6 +134,11 @@ export function Chapter7({
 }) {
   const [activeTab, setActiveTab] = useState<Ch7Tab>('investitie');
 
+  const surseFin = [
+    ...Object.values(SURSE_FINANCIAR as unknown as Record<string, { titlu: string; url: string }>),
+    ...Object.values(SURSE_DETALIAT),
+    ...Object.values(TAXE_COMUN.surse as Record<string, { titlu: string; url: string }>),
+  ].filter((x, i, arr) => x && x.url && arr.findIndex(y => y.url === x.url) === i);
   const calcProps = {
     rez, buget, locuri,
     clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
@@ -287,6 +293,8 @@ export function Chapter7({
               capitalBlocat={Number(rez.capitalBlocatStoc) || 0}
               creditFurnizor={Number(rez.creditFurnizor) || 0}
               onChange={setStocuri}
+              foodCostPct={foodCostPct}
+              venitLunar={venitLunar}
             /></>
           )}
         </section>
@@ -310,6 +318,18 @@ export function Chapter7({
         </div>
       )}
 
+      <details style={{ marginTop: 32, background: '#fff', border: '1px solid #e5e7eb', borderRadius: 10, padding: '12px 16px' }}>
+        <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.875rem' }}>Surse și cum au fost calculate cifrele ({surseFin.length} surse)</summary>
+        <p style={{ fontSize: '0.8125rem', color: '#4b5563', lineHeight: 1.5 }}>
+          Fiecare rând din tabele arată dacă valoarea e „din sursă” sau „estimat”, cu nota și linkul sursei dedesubt. Valorile „estimat” sunt estimări ale platformei, nu prețuri verificate: înlocuiește-le cu oferte reale.
+          Sursele sunt pagini publice (unele cu material de promovare al furnizorilor); prețurile și regulile se schimbă și diferă între localități.
+        </p>
+        <ul style={{ fontSize: '0.8125rem', lineHeight: 1.7, paddingLeft: 18, margin: 0 }}>
+          {surseFin.map(x => (
+            <li key={x.url}><a href={x.url} target="_blank" rel="noreferrer">{x.titlu}</a></li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }
