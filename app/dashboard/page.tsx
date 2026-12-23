@@ -407,6 +407,45 @@ function DashboardInner() {
   );
   const params_op = [...params_baza, taxeState, zileLuna] as const;
 
+  // ── Simulări "ce-ar fi dacă" (pentru fila Rezultate) ──
+  const personalMinusUnu = (pp: PostPersonal[]): PostPersonal[] | null => {
+    const candidati = pp.filter(x => x.zona !== 'conducere' && (Number(x.nr) || 0) > 1);
+    if (candidati.length === 0) return null;
+    const tinta = candidati.find(x => x.id === 'ospatar') ?? candidati.sort((a, b) => b.nr - a.nr)[0];
+    return pp.map(x => x.id === tinta.id ? { ...x, nr: x.nr - 1 } : x);
+  };
+  const calcCu = (m: { clienti?: number; pret?: number; marfa?: number; chirie?: number; personalMinus?: boolean; scen?: 'pesimist' | 'realist' | 'optimist' }) => {
+    const meniuM = meniu.map(r => ({ ...r, pret: r.pret * (m.pret ?? 1), cost: r.cost * (m.marfa ?? 1) }));
+    const chM = m.chirie ? cheltuieli.map(c => (c.tip === 'fix' && /^chirie/i.test(c.nume.trim())) ? { ...c, valoare: c.valoare * m.chirie! } : c) : cheltuieli;
+    let ang = angajati, sal = salariuMediu;
+    if (m.personalMinus) {
+      const pp = personalMinusUnu(personal);
+      if (pp) { const a = agregaPersonal(pp); ang = a.angajati; sal = a.salariuMediu; }
+    }
+    const st = buildState(buget, suprafata, meniuM, chM, stocuri, clientiZi * (m.clienti ?? 1), pierderiPct, rampaMuni, preDeschidereMuni, ang, sal, m.scen ?? scenariu, investitie, taxeState, zileLuna);
+    return calculeaza(st, config, TAXE, []) as unknown as Record<string, unknown>;
+  };
+  const [snapshot, setSnapshot] = useState<{ produse: ProdusMeniu[]; meniu: MenuItem[]; personal: PostPersonal[]; clientiZi: number } | null>(null);
+  const aplicaActiune = (id: string) => {
+    setSnapshot({ produse, meniu, personal, clientiZi });
+    if (id === 'pret' || id === 'marfa') {
+      const camp = id === 'pret' ? 'pret' : 'cost';
+      const f = id === 'pret' ? 1.05 : 0.95;
+      if (produse.length > 0) setProduse(produse.map(x => ({ ...x, [camp]: Math.round(x[camp] * f * 100) / 100 })));
+      else setMeniu(meniu.map(x => ({ ...x, [camp]: Math.round(x[camp] * f * 100) / 100 })));
+    } else if (id === 'clienti') {
+      setClientiZi(Math.round(clientiZi * 1.1));
+    } else if (id === 'personal') {
+      const pp = personalMinusUnu(personal);
+      if (pp) setPersonal(pp);
+    }
+  };
+  const anuleazaActiune = () => {
+    if (!snapshot) return;
+    setProduseRaw(snapshot.produse); setMeniu(snapshot.meniu); setPersonal(snapshot.personal); setClientiZi(snapshot.clientiZi);
+    setSnapshot(null);
+  };
+
   const aplicaAutorizatii = (valoare: number, nota: string) => {
     const linie: LinieInvestitie = { id: 'autorizatii', nume: 'Autorizații, avize și casă de marcat', valoare, origine: 'estimat', nota };
     setInvestitie([...investitie.filter(l => l.id !== 'sisteme' && l.id !== 'autorizatii'), linie]);
@@ -530,6 +569,7 @@ function DashboardInner() {
               rez={rez as Record<string, unknown>}
               alerte={alerte as { id: string; nivel: string; mesaj: string }[]}
               meniu={meniu} setMeniu={setMeniu} produse={produse} setProduse={setProduse} program={program} setProgram={setProgram}
+              calcCu={calcCu} aplicaActiune={aplicaActiune} anuleazaActiune={anuleazaActiune} poateAnula={!!snapshot} personalMinusPosibil={personalMinusUnu(personal) !== null} scenariu={scenariu}
               propuneEchipa={() => setPersonal(derivaRestaurant({ concept, localitate, tipZona, suprafata, program }).personal)} locuri={Math.round((suprafata * 0.65) / 1.6)}
               cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
               stocuri={stocuri} setStocuri={setStocuri}

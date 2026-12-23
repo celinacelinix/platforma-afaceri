@@ -6,6 +6,8 @@ import { Slider } from './Widgets';
 import { MissionCard } from './Scenariu';
 import { ACCENT } from './shared';
 
+export type ModSim = { clienti?: number; pret?: number; marfa?: number; chirie?: number; personalMinus?: boolean; scen?: 'pesimist' | 'realist' | 'optimist' };
+
 type Props = {
   rez: Record<string, unknown>;
   buget: number;
@@ -17,6 +19,16 @@ type Props = {
   angajati: number; salariuMediu: number;
   missionStatus: Record<string, string>;
   onConfirmMission: (key: string, val: number) => void;
+  calcCu?: (m: ModSim) => Record<string, unknown>;
+  aplicaActiune?: (id: string) => void;
+  anuleazaActiune?: () => void;
+  poateAnula?: boolean;
+  personalMinusPosibil?: boolean;
+  cheltuieli?: { nume: string; categorie: string; valoare: number; tip: string; origine?: string }[];
+  personal?: { nr: number; brut: number; origine?: string }[];
+  investitie?: { origine?: string }[];
+  produse?: unknown[];
+  scenariu?: string;
 };
 
 const card: React.CSSProperties = {
@@ -139,6 +151,20 @@ export function PreCard(p: Props) {
   );
 }
 
+const CAM = 1.0225;
+const lei = (n: number) => `${fmt(n)} lei`;
+
+function Rand({ nume, lunar, venit, bold, indent }: { nume: string; lunar: number; venit: number; bold?: boolean; indent?: boolean }) {
+  return (
+    <tr style={{ borderTop: bold ? '2px solid #e5e7eb' : '1px solid #f3f4f6' }}>
+      <td style={{ padding: '8px 6px', fontWeight: bold ? 700 : 400, paddingLeft: indent ? 18 : 6 }}>{nume}</td>
+      <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: bold ? 700 : 400, whiteSpace: 'nowrap' }}>{lei(lunar)}</td>
+      <td style={{ padding: '8px 6px', textAlign: 'right', fontWeight: bold ? 700 : 400, whiteSpace: 'nowrap' }}>{lei(lunar * 12)}</td>
+      <td style={{ padding: '8px 6px', textAlign: 'right', color: '#6b7280', whiteSpace: 'nowrap' }}>{venit > 0 ? ((lunar / venit) * 100).toFixed(0) : '—'}%</td>
+    </tr>
+  );
+}
+
 export default function Calculator(p: Props) {
   const { rez } = p;
   const venit = Number(rez.venitLunar) || 0;
@@ -149,55 +175,226 @@ export default function Calculator(p: Props) {
   const lunaBe = rez.lunaBreakeven as number | null;
   const lunaRec = rez.lunaRecuperare as number | null;
   const invTot = Number(rez.investitieTotala) || 0;
-  const pretMediu = (rez.meniu as { pretMediu: number }).pretMediu || 0;
-  const foodCost = (rez.meniu as { foodCostPct: number }).foodCostPct || 0;
-  const plafon = rez.plafonFizic as number | undefined;
-
-  const rotatii = p.locuri > 0 ? p.clientiZi / p.locuri : 0;
-  const incasariZi = p.clientiZi * pretMediu;
+  const marfa = Number(rez.consumLunar) || 0;
+  const tva = Number(rez.tvaPlataLunar) || 0;
+  const impozit = Math.max(0, (Number(rez.profitOperational) || 0) - profit);
+  const personalCost = (p.personal ?? []).reduce((s, x) => s + (Number(x.nr) || 0) * (Number(x.brut) || 0) * CAM, 0);
+  const ch = p.cheltuieli ?? [];
+  const chirie = ch.filter(c => c.tip !== 'pct_venit' && /^chirie/i.test(c.nume.trim())).reduce((s, c) => s + (Number(c.valoare) || 0), 0);
+  const lista = (c: { valoare: number; tip: string }) => (c.tip === 'pct_venit' ? (venit * (Number(c.valoare) || 0)) / 100 : Number(c.valoare) || 0);
+  const alteTotal = ch.reduce((s, c) => s + lista(c), 0) - chirie;
+  const totalCheltuieli = marfa + personalCost + chirie + alteTotal;
   const dinSut = venit > 0 ? (profit / venit) * 100 : 0;
-  const buna = profit > 0;
   const bugetOk = cashMinim >= 0;
   const lipsa = cashMinim < 0 ? -cashMinim : 0;
+  const pctPersonal = venit > 0 ? (personalCost / venit) * 100 : 0;
+  const pctMarfa = venit > 0 ? (marfa / venit) * 100 : 0;
+
+  // Semafor
+  let stare: 'verde' | 'galben' | 'rosu' = 'rosu';
+  let titlu = 'Planul nu iese pe plus';
+  if (profit > 0) {
+    if (bugetOk && dinSut >= 3 && lunaRec !== null && lunaRec <= 36) { stare = 'verde'; titlu = 'Planul iese pe plus'; }
+    else { stare = 'galben'; titlu = 'Planul iese pe plus, dar cu riscuri'; }
+  }
+  const culori = { verde: ['#f0fdf4', '#86efac', '#166534'], galben: ['#fffbeb', '#fcd34d', '#92400e'], rosu: ['#fef2f2', '#fca5a5', '#b91c1c'] }[stare];
+  const probleme: string[] = [];
+  if (profit <= 0) probleme.push(`Cheltuielile depășesc încasările cu ${fmt(Math.abs(profit))} lei pe lună.`);
+  if (!bugetOk) probleme.push(`Bugetul nu ajunge: în cel mai greu moment lipsesc ${fmt(lipsa)} lei.`);
+  if (pctPersonal > 35) probleme.push(`Personalul costă ${pctPersonal.toFixed(0)}% din venit (un reper general e 25–32%).`);
+  if (pctMarfa > 38) probleme.push(`Marfa costă ${pctMarfa.toFixed(0)}% din venit.`);
+  if (profit > 0 && lunaRec === null) probleme.push('Investiția nu se recuperează în perioada calculată.');
+
+  // Ce-ar fi dacă
+  const calc = p.calcCu;
+  const dif = (m: ModSim) => {
+    if (!calc) return 0;
+    const r = calc(m);
+    return (Number(r.profitNet) || 0) - profit;
+  };
+  const actiuni = [
+    { id: 'pret', text: 'Crești prețurile din meniu cu 5%', mod: { pret: 1.05 }, ok: true },
+    { id: 'marfa', text: 'Reduci costul mărfii cu 5% (furnizori, porții, mai puține pierderi)', mod: { marfa: 0.95 }, ok: true },
+    { id: 'clienti', text: 'Aduci 10% mai mulți clienți (marketing, livrări, program prelungit)', mod: { clienti: 1.1 }, ok: true },
+    { id: 'personal', text: 'Ai un angajat mai puțin (de ex. un ospătar)', mod: { personalMinus: true }, ok: !!p.personalMinusPosibil },
+  ].map(x => ({ ...x, delta: x.ok ? dif(x.mod as ModSim) : 0 }));
+  const stres = [
+    { text: 'Vin cu 20% mai puțini clienți', mod: { clienti: 0.8 } },
+    { text: 'Chiria crește cu 20%', mod: { chirie: 1.2 } },
+    { text: 'Marfa se scumpește cu 10%', mod: { marfa: 1.1 } },
+    { text: 'Scazi prețurile cu 5% ca să atragi clienți', mod: { pret: 0.95 } },
+  ].map(x => ({ ...x, profit: calc ? Number(calc(x.mod as ModSim).profitNet) || 0 : 0 }));
+  const scenarii = (['pesimist', 'realist', 'optimist'] as const).map(sc => {
+    const r = calc ? calc({ scen: sc }) : rez;
+    return {
+      sc, eticheta: sc === 'pesimist' ? 'Dacă merge prost' : sc === 'realist' ? 'Estimarea de bază' : 'Dacă merge bine',
+      nota: sc === 'pesimist' ? 'cu 32% mai puțini clienți' : sc === 'realist' ? 'clienții estimați de tine' : 'cu 25% mai mulți clienți',
+      venit: Number(r.venitLunar) || 0, profit: Number(r.profitNet) || 0,
+      rec: r.lunaRecuperare as number | null, cash: Number(r.cashMinim) || 0,
+    };
+  });
+
+  // Cât din cifre sunt estimate
+  const toate = [...(p.investitie ?? []), ...(p.personal ?? []), ...ch, ...(p.produse ?? []).map(() => ({ origine: 'estimat' }))];
+  const nrEst = toate.filter(x => x.origine === 'estimat').length;
+  const pctEst = toate.length > 0 ? Math.round((nrEst / toate.length) * 100) : 0;
+
+  const segmente = [
+    { nume: 'Marfă', v: marfa, c: '#0f766e' },
+    { nume: 'Personal', v: personalCost, c: '#14b8a6' },
+    { nume: 'Chirie', v: chirie, c: '#5eead4' },
+    { nume: 'Alte cheltuieli', v: alteTotal, c: '#99f6e4' },
+    { nume: 'Impozit pe profit/venit', v: impozit, c: '#fbbf24' },
+    { nume: profit >= 0 ? 'Ce rămâne (profit)' : 'Pierdere', v: Math.abs(profit), c: profit >= 0 ? '#22c55e' : '#ef4444' },
+  ].filter(x => x.v > 0);
+  const totSeg = segmente.reduce((s, x) => s + x.v, 0) || 1;
 
   return (
     <div>
-      <div style={{ ...card, borderColor: buna ? '#86efac' : '#fca5a5' }}>
-        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Ce iese din asta</h3>
-        <p style={qHelp}>Într-o lună obișnuită, după ce ai ajuns la clientela dorită, fără TVA, după toate costurile și taxele.</p>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-          <Big label="Încasezi pe lună" value={`${fmt(venit)} lei`} />
-          <Big label="Îți rămân (profit net)" value={`${fmt(profit)} lei`} tone={buna ? 'ok' : 'bad'} />
-          <Big label="Din 100 lei încasați rămân" value={`${dinSut.toFixed(1).replace('.', ',')} lei`} tone={buna ? 'ok' : 'bad'} />
+      <div style={{ ...card, background: culori[0], borderColor: culori[1] }}>
+        <div style={{ fontSize: '0.75rem', fontWeight: 700, color: culori[2], letterSpacing: '0.04em' }}>
+          {stare === 'verde' ? '● VERDE' : stare === 'galben' ? '● GALBEN' : '● ROȘU'}
         </div>
+        <h2 style={{ fontSize: '1.25rem', margin: '4px 0 8px', color: culori[2] }}>{titlu}</h2>
+        <p style={{ margin: 0, fontSize: '0.9375rem', lineHeight: 1.6, color: '#111' }}>
+          Cu {Math.round(p.clientiZi)} clienți pe zi, încasezi <strong>{lei(venit)}</strong> pe lună, cheltuiești <strong>{lei(totalCheltuieli + impozit)}</strong> (cu taxe)
+          și {profit >= 0 ? <>îți rămân <strong>{lei(profit)}</strong></> : <>pierzi <strong>{lei(Math.abs(profit))}</strong></>}.
+          {' '}Pe an: <strong>{lei(profit * 12)}</strong>.
+        </p>
+        {probleme.length > 0 && (
+          <ul style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8125rem', lineHeight: 1.6 }}>
+            {probleme.map(x => <li key={x}>{x}</li>)}
+          </ul>
+        )}
+      </div>
 
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Estimările tale, pe lună și pe an</h3>
+        <p style={qHelp}>La capacitate (după ce localul se umple), fără TVA. Cifrele vin din filele 1–6.</p>
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', minWidth: 460, borderCollapse: 'collapse', fontSize: '0.875rem' }}>
+            <thead>
+              <tr style={{ color: '#6b7280', fontSize: '0.75rem' }}>
+                <th style={{ textAlign: 'left', padding: '4px 6px' }} />
+                <th style={{ textAlign: 'right', padding: '4px 6px' }}>Pe lună</th>
+                <th style={{ textAlign: 'right', padding: '4px 6px' }}>Pe an</th>
+                <th style={{ textAlign: 'right', padding: '4px 6px' }}>% din venit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <Rand nume="Venituri (încasări fără TVA)" lunar={venit} venit={venit} bold />
+              <Rand nume="Marfă (ingrediente, băuturi, inclusiv pierderi)" lunar={marfa} venit={venit} indent />
+              <Rand nume="Personal (salarii + contribuții angajator)" lunar={personalCost} venit={venit} indent />
+              <Rand nume="Chirie" lunar={chirie} venit={venit} indent />
+              <Rand nume="Alte cheltuieli (utilități, comisioane, contabilitate etc.)" lunar={alteTotal} venit={venit} indent />
+              <Rand nume="Total cheltuieli" lunar={totalCheltuieli} venit={venit} bold />
+              <Rand nume="Profit înainte de impozit" lunar={venit - totalCheltuieli} venit={venit} />
+              <Rand nume="Impozit (pe profit sau pe venit, vezi fila 5)" lunar={impozit} venit={venit} indent />
+              <Rand nume="Profit net (ce rămâne)" lunar={profit} venit={venit} bold />
+            </tbody>
+          </table>
+        </div>
+        {tva > 0 && (
+          <div style={note}>
+            TVA de plătit statului: aproximativ <strong>{lei(tva)}</strong> pe lună. Nu e cost al tău (o încasezi de la clienți), dar trebuie să ai banii pentru ea.
+          </div>
+        )}
         <div style={note}>
-          {buna
-            ? <>Cu {p.clientiZi} clienți pe zi, localul face profit. Ca să nu pierzi bani ai nevoie de minim{' '}
-                <strong>{prag !== null ? prag : '—'} clienți pe zi</strong>
-                {prag !== null && p.clientiZi > 0 && <> (adică {Math.max(0, Math.round((1 - prag / p.clientiZi) * 100))}% mai puțini decât ai estimat)</>}.</>
-            : <>Cu {p.clientiZi} clienți pe zi, localul nu iese pe plus. {prag !== null
-                ? <>Ai avea nevoie de minim <strong>{prag} clienți pe zi</strong> ca să nu pierzi bani. Verifică ce se poate reduce în fila Cheltuieli sau Personal, sau ce preț poți cere în Meniu.</>
-                : <>Nici cu toate locurile pline nu ajungi pe plus cu costurile actuale. Verifică Cheltuieli, Personal și prețurile din Meniu.</>}</>}
+          Din fiecare 100 lei încasați, îți rămân <strong>{dinSut.toFixed(1).replace('.', ',')} lei</strong>. Pentru restaurante, un reper general e 3–8% marjă netă (sursă orientativă, vezi „Surse” jos).
         </div>
+      </div>
 
-        <h4 style={{ fontSize: '0.9375rem', margin: '18px 0 8px' }}>Cât de repede și cât de sigur</h4>
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Unde se duc banii</h3>
+        <p style={qHelp}>Un leu încasat, împărțit pe categorii.</p>
+        <div style={{ display: 'flex', height: 22, borderRadius: 6, overflow: 'hidden' }}>
+          {segmente.map(x => <div key={x.nume} title={x.nume} style={{ width: `${(x.v / totSeg) * 100}%`, background: x.c }} />)}
+        </div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', marginTop: 10, fontSize: '0.8125rem' }}>
+          {segmente.map(x => (
+            <span key={x.nume} style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <span style={{ width: 10, height: 10, borderRadius: 2, background: x.c, display: 'inline-block' }} />
+              {x.nume}: {Math.round((x.v / totSeg) * 100)} bani din 100
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Ce poți face ca să iasă mai bine</h3>
+        <p style={qHelp}>Fiecare variantă arată cât s-ar schimba profitul lunar. Apeși „Aplică” ca să o pui în plan; o poți anula.</p>
+        <div style={{ display: 'grid', gap: 8 }}>
+          {actiuni.map(x => (
+            <div key={x.id} style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap', background: '#f9fafb', borderRadius: 8, padding: '10px 12px' }}>
+              <div style={{ flex: '1 1 220px', fontSize: '0.875rem' }}>{x.text}</div>
+              <div style={{ fontWeight: 700, color: x.delta >= 0 ? '#166534' : '#b91c1c', whiteSpace: 'nowrap', fontSize: '0.875rem' }}>
+                {x.ok ? `${x.delta >= 0 ? '+' : '−'}${fmt(Math.abs(x.delta))} lei / lună` : 'nu se poate aplica'}
+              </div>
+              <button disabled={!x.ok || !p.aplicaActiune} onClick={() => p.aplicaActiune?.(x.id)}
+                className="btn-accent-ghost" style={{ padding: '6px 12px', fontSize: '0.8125rem', cursor: x.ok ? 'pointer' : 'not-allowed' }}>Aplică</button>
+            </div>
+          ))}
+        </div>
+        {p.poateAnula && (
+          <button onClick={p.anuleazaActiune} style={{ marginTop: 10, background: 'none', border: 'none', color: '#0f766e', cursor: 'pointer', fontSize: '0.8125rem', fontWeight: 600, padding: 0 }}>
+            ↶ Anulează ultima modificare
+          </button>
+        )}
+        <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '10px 0 0' }}>
+          Efectele sunt calculate cu aceleași formule ca restul planului; nu garantează că rezultatul real va fi la fel (de exemplu, la prețuri mai mari pot veni mai puțini clienți).
+        </p>
+      </div>
+
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Trei scenarii</h3>
+        <p style={qHelp}>Aceleași costuri, dar clientelă diferită. Procentele (−32% / +25%) sunt ipoteze ale platformei, nu date măsurate.</p>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+          {scenarii.map(x => (
+            <div key={x.sc} style={{ flex: '1 1 180px', border: x.sc === (p.scenariu ?? 'realist') ? '2px solid #0f766e' : '1px solid #e5e7eb', borderRadius: 10, padding: 12 }}>
+              <div style={{ fontWeight: 700, fontSize: '0.875rem' }}>{x.eticheta}</div>
+              <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: 8 }}>{x.nota}</div>
+              <div style={{ fontSize: '0.8125rem', lineHeight: 1.7 }}>
+                Încasări: <strong>{lei(x.venit)}</strong><br />
+                Profit net: <strong style={{ color: x.profit > 0 ? '#166534' : '#b91c1c' }}>{lei(x.profit)}</strong> / lună<br />
+                Recuperare investiție: <strong>{x.rec !== null ? `luna ${x.rec + 1}` : 'nu în perioada calculată'}</strong>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Ce se întâmplă dacă merge mai prost (test de stres)</h3>
+        <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>
+          {stres.map(x => (
+            <div key={x.text} style={{ display: 'flex', justifyContent: 'space-between', gap: 12, fontSize: '0.875rem', borderBottom: '1px solid #f3f4f6', padding: '6px 0' }}>
+              <span>{x.text}</span>
+              <strong style={{ color: x.profit > 0 ? '#166534' : '#b91c1c', whiteSpace: 'nowrap' }}>profit {lei(x.profit)} / lună</strong>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div style={card}>
+        <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Cât de repede și cât de sigur</h3>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
           <Big label="Încep să câștig lunar din luna" value={lunaBe !== null ? String(lunaBe + 1) : 'nu în perioada calculată'} tone={lunaBe !== null ? 'neutral' : 'bad'} />
           <Big label="Investiția se recuperează în luna" value={lunaRec !== null ? String(lunaRec + 1) : 'nu în perioada calculată'} tone={lunaRec !== null ? 'neutral' : 'bad'} />
+          <Big label="Clienți minimi pe zi, ca să nu pierzi" value={prag !== null ? String(prag) : 'imposibil'} tone={prag !== null && prag <= p.clientiZi ? 'ok' : 'bad'} />
         </div>
         <div style={{ ...note, background: bugetOk ? '#f0fdf4' : '#fef2f2' }}>
-          Investiția de pornire e de <strong>{fmt(invTot)} lei</strong>, iar bugetul tău e de <strong>{fmt(p.buget)} lei</strong>.{' '}
+          Investiția de pornire e de <strong>{lei(invTot)}</strong>, iar bugetul tău e de <strong>{lei(p.buget)}</strong>.{' '}
           {bugetOk
-            ? <>Cel mai puțin cash îl ai {lunaCashMinim !== null && lunaCashMinim >= 0 ? <>în luna {lunaCashMinim + 1} de la deschidere</> : <>în perioada de pregătire</>}: <strong>{fmt(cashMinim)} lei</strong>. Bugetul tău acoperă planul.</>
-            : <>În cel mai greu moment ({lunaCashMinim !== null && lunaCashMinim >= 0 ? <>luna {lunaCashMinim + 1} de la deschidere</> : <>perioada de pregătire</>}) ai nevoie de încă <strong>{fmt(lipsa)} lei</strong> peste bugetul tău. Fie crești bugetul, fie reduci investiția, fie accepți un plan mai lent.</>}
+            ? <>Cel mai puțin cash îl ai {lunaCashMinim !== null && lunaCashMinim >= 0 ? <>în luna {lunaCashMinim + 1} de la deschidere</> : <>în perioada de pregătire</>}: <strong>{lei(cashMinim)}</strong>. Bugetul tău acoperă planul.</>
+            : <>În cel mai greu moment ({lunaCashMinim !== null && lunaCashMinim >= 0 ? <>luna {lunaCashMinim + 1} de la deschidere</> : <>perioada de pregătire</>}) ai nevoie de încă <strong>{lei(lipsa)}</strong> peste bugetul tău. Fie crești bugetul, fie reduci investiția, fie accepți un plan mai lent.</>}
         </div>
-
-        <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '14px 0 0' }}>
-          Calculul ia în considerare {p.angajati} angajați (salariu mediu brut {fmt(p.salariuMediu)} lei), cheltuielile lunare, taxele alese și investiția din filele de lângă.
-          Sunt estimări, nu garanții: cu cât verifici mai multe date din plan, cu atât rezultatul e mai apropiat de realitate.
-        </p>
       </div>
+
+      <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '0 0 8px', lineHeight: 1.6 }}>
+        <strong>Cât de sigure sunt cifrele:</strong> aproximativ {pctEst}% din valorile din listele tale ({nrEst} din {toate.length}) sunt estimări ale platformei, nu prețuri verificate.
+        Rezultatul e orientativ: înlocuiește estimările cu oferte reale (în ordinea impactului) și verifică planul cu un contabil înainte de a investi.
+        Sursele sunt listate la finalul paginii.
+      </p>
     </div>
   );
 }

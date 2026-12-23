@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase';
 
 import { ACCENT, CashPoint, CheltuialaItem, MenuItem, StocItem, fmt } from './shared';
 import { CheltuieliTable, MenuTable, ProduseTable, StocuriTable } from './Tables';
-import Calculator, { ClientiCard, PierderiCard, RampaCard, PreCard } from './Calculator';
+import Calculator, { ModSim, ClientiCard, PierderiCard, RampaCard, PreCard } from './Calculator';
 import { Alert, Card, CashFlowChart, Slider } from './Widgets';
 import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
@@ -102,7 +102,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, propuneEchipa, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -114,6 +114,8 @@ export function Chapter7({
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
+  calcCu: (m: ModSim) => Record<string, unknown>; aplicaActiune: (id: string) => void; anuleazaActiune: () => void;
+  poateAnula: boolean; personalMinusPosibil: boolean; scenariu: string;
   cheltuieli: CheltuialaItem[]; setCheltuieli: (c: CheltuialaItem[]) => void;
   stocuri: StocItem[]; setStocuri: (s: StocItem[]) => void;
   clientiZi: number; setClientiZi: (v: number) => void;
@@ -143,6 +145,8 @@ export function Chapter7({
     rez, buget, locuri,
     clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
     preDeschidereMuni, setPreDeschidereMuni, angajati, salariuMediu, missionStatus, onConfirmMission,
+    calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu,
+    cheltuieli, personal, investitie, produse,
   };
   const pretMediu    = (rez.meniu as { pretMediu: number }).pretMediu;
   const foodCostPct  = (rez.meniu as { foodCostPct: number }).foodCostPct;
