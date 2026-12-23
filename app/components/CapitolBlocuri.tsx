@@ -12,7 +12,7 @@ type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone
 type Coloana = { id: string; eticheta: string; tip: 'text' | 'numar'; scurt?: boolean };
 export type Bloc = {
   id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel';
-  label?: string; obligatoriu?: boolean; optiuni?: Optiune[];
+  label?: string; ajutor?: string; nu_stiu?: boolean; obligatoriu?: boolean; optiuni?: Optiune[];
   icon?: string; titlu?: string; instructiune?: string; input?: 'bifa' | 'numar';
   eticheta?: string; unitate?: string; compara_pret?: boolean;
   coloane?: Coloana[]; max?: number; max_label?: string; randuri_initiale?: number;
@@ -175,7 +175,8 @@ export default function CapitolBlocuri({
       const imp = implicit(b);
       return (
         <div key={b.id}>
-          <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 8 }}>{b.label}</div>
+          <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: b.ajutor ? 2 : 8 }}>{b.label}</div>
+          {b.ajutor && <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 8 }}>{b.ajutor}</div>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {b.optiuni?.map(o => {
               const ales = formData[b.id] === o.id;
@@ -186,7 +187,17 @@ export default function CapitolBlocuri({
                 </button>
               );
             })}
+            {b.nu_stiu && (
+              <button type="button" style={chip(formData[b.id] === 'nu_stiu')} onClick={() => set(b.id, 'nu_stiu')}>
+                🤷 Nu știu încă
+              </button>
+            )}
           </div>
+          {formData[b.id] === 'nu_stiu' && (
+            <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 8 }}>
+              Nicio problemă. Rămâne estimat și îl poți verifica mai târziu, cu misiunile de pe teren.
+            </div>
+          )}
         </div>
       );
     }
@@ -194,9 +205,10 @@ export default function CapitolBlocuri({
       const sel = (Array.isArray(val) ? val : []) as string[];
       return (
         <div key={b.id}>
-          <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 8 }}>
+          <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: b.ajutor ? 2 : 8 }}>
             {b.label} <span style={{ fontWeight: 400, color: '#6b7280', fontSize: '0.8125rem' }}>(poți alege mai multe)</span>
           </div>
+          {b.ajutor && <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 8 }}>{b.ajutor}</div>}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
             {b.optiuni?.map(o => {
               const ales = sel.includes(o.id);
@@ -253,9 +265,10 @@ export default function CapitolBlocuri({
       set(b.id, rows.map((r, k) => (k === i ? { ...r, [col]: v } : r)));
     return (
       <div key={b.id}>
-        <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 8 }}>
+        <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: b.ajutor ? 2 : 8 }}>
           {b.label} <span style={{ fontWeight: 400, color: '#6b7280', fontSize: '0.8125rem' }}>(opțional)</span>
         </div>
+        {b.ajutor && <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 8 }}>{b.ajutor}</div>}
         <div style={{ display: 'grid', gap: 8 }}>
           {rows.map((r, i) => (
             <div key={i} style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>

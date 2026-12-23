@@ -134,13 +134,13 @@
         "id": "profil_zona",
         "tip": "alege_una",
         "obligatoriu": true,
-        "label": "Cum arată zona?",
+        "label": "Ce e în jurul localului tău?",
         "optiuni": [
           {
             "id": "centru",
             "icon": "🏛️",
-            "eticheta": "Centru pietonal",
-            "text": "într-o zonă pietonală centrală, cu vad mare",
+            "eticheta": "Centrul orașului",
+            "text": "în centrul orașului, într-o zonă cu vad mare",
             "zone": [
               "centru"
             ]
@@ -148,8 +148,8 @@
           {
             "id": "rezidential",
             "icon": "🏘️",
-            "eticheta": "Cartier rezidențial",
-            "text": "într-un cartier rezidențial, cu densitate mare de blocuri",
+            "eticheta": "Blocuri de locuit",
+            "text": "într-un cartier de blocuri de locuit",
             "zone": [
               "rezidential"
             ]
@@ -157,84 +157,97 @@
           {
             "id": "birouri",
             "icon": "🏢",
-            "eticheta": "Zonă de birouri",
-            "text": "într-o zonă de birouri, cu clienți corporate",
+            "eticheta": "Birouri",
+            "text": "într-o zonă cu multe birouri",
             "zone": []
           },
           {
             "id": "comercial",
             "icon": "🛍️",
-            "eticheta": "Zonă comercială / tranzit",
-            "text": "într-o zonă comercială, cu trafic de tranzit",
+            "eticheta": "Magazine sau mall",
+            "text": "lângă magazine sau un mall",
             "zone": []
           },
           {
-            "id": "periferie",
-            "icon": "🚗",
-            "eticheta": "Periferie, cu parcare",
-            "text": "la periferie, ca destinație cu parcare",
+            "id": "scoala",
+            "icon": "🎓",
+            "eticheta": "Facultate sau școală",
+            "text": "lângă o facultate sau o școală",
+            "zone": []
+          },
+          {
+            "id": "special",
+            "icon": "🛣️",
+            "eticheta": "Nimic special, o stradă obișnuită",
+            "text": "pe o stradă obișnuită, fără repere speciale",
             "zone": [
               "periferie",
               "industrial"
             ]
           }
-        ]
+        ],
+        "ajutor": "Gândește-te la ce vezi pe stradă, în jur de 5 minute de mers pe jos.",
+        "nu_stiu": true
       },
       {
         "id": "trafic_nivel",
         "tip": "alege_una",
-        "label": "Cât de aglomerată e zona?",
+        "label": "Câți oameni trec pe lângă local într-o zi obișnuită?",
         "optiuni": [
           {
             "id": "mic",
             "icon": "🔹",
-            "eticheta": "Puțin trafic",
-            "text": "cu trafic pietonal redus"
+            "eticheta": "Puțini (stradă liniștită)",
+            "text": "cu puțini trecători"
           },
           {
             "id": "mediu",
             "icon": "🔷",
-            "eticheta": "Trafic mediu",
-            "text": "cu trafic pietonal moderat"
+            "eticheta": "Destul de mulți (stradă normală)",
+            "text": "cu un număr moderat de trecători"
           },
           {
             "id": "mare",
             "icon": "🟦",
-            "eticheta": "Trafic intens",
-            "text": "cu trafic pietonal intens"
+            "eticheta": "Foarte mulți (stradă aglomerată, lângă stație sau magazin mare)",
+            "text": "cu foarte mulți trecători"
           }
-        ]
+        ],
+        "ajutor": "Stai 10 minute în fața locului și vezi. Dacă nu poți, alege „Nu știu încă”.",
+        "nu_stiu": true
       },
       {
         "id": "putere_cumparare",
         "tip": "alege_una",
         "obligatoriu": true,
-        "label": "Cum stau oamenii cu banii?",
+        "label": "Cum arată zona ca nivel de trai?",
         "optiuni": [
           {
             "id": "sensibili",
             "icon": "💸",
-            "eticheta": "Atenți la preț",
+            "eticheta": "Modest (blocuri vechi, mașini vechi)",
             "text": "sensibilă la preț, interesată de oferte"
           },
           {
             "id": "medie",
             "icon": "⚖️",
-            "eticheta": "Medie",
+            "eticheta": "Obișnuit (bloc normal, mașini mixte)",
             "text": "medie, cu așteptări de raport bun preț/calitate"
           },
           {
             "id": "premium",
             "icon": "💎",
-            "eticheta": "Peste medie",
+            "eticheta": "Bun (clădiri noi, mașini scumpe)",
             "text": "peste medie, deschisă către experiențe premium"
           }
-        ]
+        ],
+        "ajutor": "Uită-te la clădiri și la mașinile parcate pe stradă.",
+        "nu_stiu": true
       },
       {
         "id": "zile_aglomerate",
         "tip": "alege_multi",
-        "label": "Care sunt zilele cele mai aglomerate?",
+        "label": "În ce zile crezi că vin cei mai mulți clienți?",
         "optiuni": [
           {
             "id": "luni",
@@ -271,12 +284,13 @@
             "eticheta": "Duminică",
             "text": "duminică"
           }
-        ]
+        ],
+        "ajutor": "Alege ce crezi. În general, weekendul e mai aglomerat la restaurante."
       },
       {
         "id": "ore_varf",
         "tip": "alege_multi",
-        "label": "Când vin cei mai mulți clienți?",
+        "label": "La ce oră crezi că vin cei mai mulți?",
         "optiuni": [
           {
             "id": "dimineata",
@@ -303,7 +317,8 @@
             "eticheta": "Noaptea",
             "text": "noaptea"
           }
-        ]
+        ],
+        "ajutor": "Prânz (12–14) și seara (18–21) sunt cele mai frecvente la restaurante."
       },
       {
         "id": "misiune_vizita",
@@ -319,7 +334,7 @@
         "tip": "misiune",
         "icon": "🚶",
         "titlu": "Numără trecătorii",
-        "instructiune": "Stai 15 minute în fața spațiului și numără trecătorii. Înmulțește cu 4 pentru fluxul pe oră.",
+        "instructiune": "Stai 15 minute în fața spațiului și numără câți oameni trec. Înmulțește cu 4 și obții numărul pe oră.",
         "input": "numar",
         "eticheta": "Pietoni",
         "unitate": "pietoni/oră"
@@ -329,7 +344,7 @@
         "tip": "misiune",
         "icon": "📍",
         "titlu": "Numără concurenții din zonă",
-        "instructiune": "În Google Maps caută localuri similare pe o rază de 1 km și numără-le.",
+        "instructiune": "Deschide Google Maps, caută „restaurant” în zona ta și numără localurile similare pe o rază de 1 km (cam 10–15 minute de mers pe jos).",
         "input": "numar",
         "eticheta": "Concurenți găsiți",
         "unitate": "concurenți"
@@ -518,28 +533,29 @@
       {
         "id": "concurenti",
         "tip": "tabel",
-        "label": "Concurenții tăi principali",
+        "label": "Care sunt cele mai apropiate localuri de al tău?",
         "max": 5,
         "max_label": "Adaugă concurent",
         "coloane": [
           {
             "id": "nume",
-            "eticheta": "Nume",
+            "eticheta": "Numele localului",
             "tip": "text",
             "scurt": true
           },
           {
             "id": "pret",
-            "eticheta": "Preț mediu (lei)",
+            "eticheta": "Cât costă o masă (lei)",
             "tip": "numar"
           }
         ],
-        "randuri_initiale": 3
+        "randuri_initiale": 3,
+        "ajutor": "Caută pe Google Maps. Nu e nevoie de toate, ajung 2–3. Prețul mediu: cât costă un fel principal plus o băutură."
       },
       {
         "id": "puncte_slabe",
         "tip": "alege_multi",
-        "label": "Ce fac prost concurenții?",
+        "label": "Ce nu merge bine la ele?",
         "optiuni": [
           {
             "id": "lent",
@@ -581,13 +597,14 @@
             "eticheta": "Ambient neîngrijit",
             "text": "ambient neîngrijit"
           }
-        ]
+        ],
+        "ajutor": "Uită-te pe Google la recenziile de 1–3 stele. Dacă nu știi, sari peste."
       },
       {
         "id": "diferentiatori",
         "tip": "alege_multi",
         "obligatoriu": true,
-        "label": "Cu ce ești mai bun tu?",
+        "label": "Cu ce vrei să fii mai bun decât celelalte localuri?",
         "optiuni": [
           {
             "id": "rapid",
@@ -629,14 +646,15 @@
             "eticheta": "Rezervări online",
             "text": "rezervări online"
           }
-        ]
+        ],
+        "ajutor": "Alege 1–3 lucruri pe care chiar vrei să le faci bine."
       },
       {
         "id": "misiune_preturi",
         "tip": "misiune",
         "icon": "💰",
         "titlu": "Verifică prețurile concurenței",
-        "instructiune": "Uită-te la meniul a 3 concurenți și calculează prețul mediu la 5 produse principale.",
+        "instructiune": "Uită-te în meniul a 3 localuri apropiate și vezi cât costă un fel principal obișnuit. Fă media.",
         "input": "numar",
         "eticheta": "Preț mediu concurență",
         "unitate": "lei",
@@ -655,7 +673,7 @@
       {
         "id": "recenzii",
         "tip": "alege_multi",
-        "label": "Ce reproșează clienții concurenței în recenziile de 1–3 stele?",
+        "label": "Ce reproșează clienții în recenziile de 1–3 stele?",
         "optiuni": [
           {
             "id": "asteptare",
@@ -682,7 +700,8 @@
             "eticheta": "Preț prea mare pentru calitate",
             "text": "raportul slab preț/calitate"
           }
-        ]
+        ],
+        "ajutor": "Deschide Google Maps, la un concurent, și citește câteva recenzii proaste. Dacă nu ai timp, sari peste."
       }
     ],
     "sabloane": [
