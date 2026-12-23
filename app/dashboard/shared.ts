@@ -73,6 +73,7 @@ export type CashPoint     = { luna: number; cash: number; preDeschidere: boolean
 export type TipCheltuiala = 'fix' | 'pct_venit';
 export type CheltuialaItem = {
   id: number; nume: string; categorie: string; valoare: number; tip: TipCheltuiala;
+  origine?: 'sursa' | 'estimat'; nota?: string; sursaId?: string;
 };
 export type StocItem = {
   id: number; categorie: string; pct_din_marfa: number;

@@ -1,0 +1,90 @@
+{
+  "_meta": {
+    "nota": "Liste detaliate de pornire pentru restaurant. Prețurile marcate 'sursa' au o sursă publică (vezi câmpul sursa și nota); cele marcate 'estimat' sunt estimări orientative, NU prețuri verificate. Toate valorile sunt în lei fără ajustări de curs (conversiile din EUR au folosit cursul BNR 5,3493 din configul principal). Utilizatorul le editează.",
+    "ultima_verificare": "2026-12-23"
+  },
+  "surse": {
+    "echipro": { "titlu": "echipro.ro – echipamente HoReCa (prețuri „de la”, EUR, fără TVA, 15 nov 2026)", "url": "https://echipro.ro" },
+    "horeca_bucuresti": { "titlu": "horeca-bucuresti.ro – echipamente de gătit (EUR, TVA nespecificat)", "url": "https://horeca-bucuresti.ro" },
+    "delivcore": { "titlu": "delivcore.ro – prețuri soluții POS (2026, material de promovare al furnizorului)", "url": "https://delivcore.ro" },
+    "financiarul_frig": { "titlu": "financiarul.ro – dulapuri frigorifice (articol publicitar din 2023, TVA nespecificat)", "url": "https://financiarul.ro/lifestyle/ce-efort-financiar-presupune-investitia-intr-un-dulap-frigorific-de-top/" },
+    "bursadehoreca": { "titlu": "bursadehoreca.ro – anunțuri mobilier HoReCa (anunțuri, inclusiv second-hand)", "url": "https://bursadehoreca.ro" },
+    "srl": { "titlu": "financiarul.ro / capital.ro – costuri înființare SRL 2026 (intervale orientative)", "url": "https://financiarul.ro/companii/costul-real-al-unui-srl-in-2026-ajunge-la-3-000-de-lei-inca-de-la-start/" },
+    "ambientera": { "titlu": "ambientera.ro – tarife UCMR-ADA 2026 (Decizia ORDA 31/2026, fără TVA)", "url": "https://ambientera.ro" },
+    "brig": { "titlu": "brig.ro – tarife DDD (orientative, TVA nespecificat)", "url": "https://brig.ro" },
+    "tarifecontabilitate": { "titlu": "tarifecontabilitate.ro – contabilitate restaurante („de la 500 lei/lună”)", "url": "https://tarifecontabilitate.ro" }
+  },
+  "grupuri_investitie": [
+    { "id": "amenajare", "nume": "Amenajare, instalații și finisaje", "reper_eur": [8000, 15000], "mult": true },
+    { "id": "bucatarie", "nume": "Echipamente bucătărie", "reper_eur": [15000, 25000], "mult": true },
+    { "id": "refrigerare", "nume": "Refrigerare", "reper_eur": [2000, 5000], "mult": false },
+    { "id": "mobilier", "nume": "Mobilier sală și bar", "reper_eur": [5000, 8000], "mult": true },
+    { "id": "vesela", "nume": "Veselă, vase de gătit și ustensile", "reper_eur": [2000, 4000], "mult": false },
+    { "id": "sisteme", "nume": "Sisteme, acte și lansare", "reper_eur": null, "mult": false }
+  ],
+  "investitie": [
+    { "id": "i_finisaje", "grup": "amenajare", "nume": "Finisaje pereți și tavane (lei/mp)", "cant": { "x_mp": 1 }, "unitate": "mp", "pu": 80, "origine": "estimat", "nota": "Estimare orientativă; cere oferte de la 2–3 constructori." },
+    { "id": "i_pardoseala", "grup": "amenajare", "nume": "Pardoseală (gresie antiderapantă) (lei/mp)", "cant": { "x_mp": 1 }, "unitate": "mp", "pu": 100, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_electric", "grup": "amenajare", "nume": "Instalație electrică și iluminat tehnic (lei/mp)", "cant": { "x_mp": 1 }, "unitate": "mp", "pu": 120, "origine": "estimat", "nota": "Estimare orientativă; depinde de puterea cerută de echipamente." },
+    { "id": "i_sanitar", "grup": "amenajare", "nume": "Instalații sanitare, apă și canalizare (lei/mp)", "cant": { "x_mp": 1 }, "unitate": "mp", "pu": 90, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_ventilatie", "grup": "amenajare", "nume": "Ventilație și evacuare aer (lei/mp)", "cant": { "x_mp": 1 }, "unitate": "mp", "pu": 80, "origine": "estimat", "nota": "Estimare orientativă; ventilația corectă e cerută la autorizare." },
+    { "id": "i_toalete", "grup": "amenajare", "nume": "Amenajare toalete clienți", "cant": { "fix": 1 }, "unitate": "buc", "pu": 6000, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_decor", "grup": "amenajare", "nume": "Decor și iluminat ambiental (lei/mp)", "cant": { "x_mp": 1 }, "unitate": "mp", "pu": 60, "origine": "estimat", "nota": "Estimare orientativă; depinde mult de concept." },
+    { "id": "i_proiect", "grup": "amenajare", "nume": "Proiect, arhitect și avize", "cant": { "fix": 1 }, "unitate": "buc", "pu": 4000, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_firma", "grup": "amenajare", "nume": "Firmă luminoasă și semnalistică exterioară", "cant": { "fix": 1 }, "unitate": "buc", "pu": 4000, "origine": "estimat", "nota": "Estimare orientativă; poate necesita taxă/aviz de la primărie." },
+
+    { "id": "i_aragaz", "grup": "bucatarie", "nume": "Aragaz profesional 4–6 ochiuri", "cant": { "per_locuri": 40, "min": 1 }, "unitate": "buc", "pu": 5200, "origine": "sursa", "sursa": "horeca_bucuresti", "nota": "Interval din sursă 964–1.592 € (aprox. 5.150–8.500 lei); am pus valoarea de jos. TVA nespecificat în sursă." },
+    { "id": "i_cuptor", "grup": "bucatarie", "nume": "Cuptor cu convecție (3 tăvi)", "cant": { "fix": 1 }, "unitate": "buc", "pu": 3500, "origine": "sursa", "sursa": "echipro", "nota": "Preț „de la” 650 € fără TVA (aprox. 3.480 lei); modelele mai mari costă mai mult (sursa horeca-bucuresti: 1.150–1.300 € pentru GN 1/1)." },
+    { "id": "i_friteuza", "grup": "bucatarie", "nume": "Friteuză", "cant": { "fix": 1 }, "unitate": "buc", "pu": 3500, "origine": "sursa", "sursa": "horeca_bucuresti", "nota": "Interval din sursă 658–1.426 € (aprox. 3.500–7.600 lei); am pus valoarea de jos. Nu toate conceptele au nevoie de friteuză." },
+    { "id": "i_gratar", "grup": "bucatarie", "nume": "Grătar / plită / fry-top", "cant": { "fix": 1 }, "unitate": "buc", "pu": 2700, "origine": "sursa", "sursa": "horeca_bucuresti", "nota": "Interval din sursă 510–1.229 € (aprox. 2.700–6.600 lei); am pus valoarea de jos." },
+    { "id": "i_hota", "grup": "bucatarie", "nume": "Hotă inox cu filtre", "cant": { "fix": 1 }, "unitate": "buc", "pu": 6000, "origine": "estimat", "nota": "Nu am găsit un preț verificat; estimare orientativă (include montaj simplu)." },
+    { "id": "i_masa_lucru", "grup": "bucatarie", "nume": "Mese de lucru inox", "cant": { "per_locuri": 12, "min": 2 }, "unitate": "buc", "pu": 1200, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_chiuveta", "grup": "bucatarie", "nume": "Chiuvete inox (spălător + mâini)", "cant": { "fix": 2 }, "unitate": "buc", "pu": 1500, "origine": "estimat", "nota": "Estimare orientativă; lavoarul pentru spălat mâinile e cerut la autorizare." },
+    { "id": "i_spalat_vase", "grup": "bucatarie", "nume": "Mașină de spălat vase (frontală)", "cant": { "fix": 1 }, "unitate": "buc", "pu": 14900, "origine": "sursa", "sursa": "echipro", "nota": "Preț „de la” 2.784,60 € fără TVA (aprox. 14.900 lei)." },
+    { "id": "i_rafturi", "grup": "bucatarie", "nume": "Rafturi inox depozitare", "cant": { "per_locuri": 15, "min": 2 }, "unitate": "buc", "pu": 900, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_roboti", "grup": "bucatarie", "nume": "Roboți de bucătărie (feliator, blender, mixer mic)", "cant": { "fix": 1 }, "unitate": "set", "pu": 3000, "origine": "estimat", "nota": "Estimare orientativă; un mixer planetar de 20 l pornește de la 2.579,50 € (sursa echipro) și nu e necesar tuturor conceptelor." },
+
+    { "id": "i_frigider", "grup": "refrigerare", "nume": "Dulap frigorific inox (2 uși)", "cant": { "per_locuri": 40, "min": 1 }, "unitate": "buc", "pu": 6000, "origine": "estimat", "nota": "Nu am găsit un preț verificat pentru acest tip; estimare orientativă." },
+    { "id": "i_congelator", "grup": "refrigerare", "nume": "Dulap congelare (2 uși)", "cant": { "fix": 1 }, "unitate": "buc", "pu": 10525, "origine": "sursa", "sursa": "financiarul_frig", "nota": "Sursă: articol publicitar din 2023 (preț posibil depășit, TVA nespecificat). Verifică ofertele actuale." },
+    { "id": "i_masa_frig", "grup": "refrigerare", "nume": "Masă frigorifică / vitrină preparare", "cant": { "fix": 1 }, "unitate": "buc", "pu": 4500, "origine": "estimat", "nota": "Estimare orientativă." },
+
+    { "id": "i_scaune", "grup": "mobilier", "nume": "Scaune", "cant": { "x_locuri": 1 }, "unitate": "buc", "pu": 150, "origine": "estimat", "nota": "În anunțurile consultate (bursadehoreca.ro) scaunele costau 70–180 lei, inclusiv second-hand; am pus o valoare orientativă pentru scaune noi." },
+    { "id": "i_mese", "grup": "mobilier", "nume": "Mese", "cant": { "x_locuri": 0.33 }, "unitate": "buc", "pu": 450, "origine": "estimat", "nota": "Un anunț consultat avea o masă la 240 lei; valoarea de aici e orientativă pentru mese noi." },
+    { "id": "i_banci", "grup": "mobilier", "nume": "Canapele / bănci tapițate", "cant": { "per_locuri": 12, "min": 1 }, "unitate": "buc", "pu": 3600, "origine": "estimat", "nota": "Anunțurile consultate aveau 3.600–7.500 lei; am pus valoarea de jos, ca estimare." },
+    { "id": "i_bar", "grup": "mobilier", "nume": "Bar / tejghea servire", "cant": { "fix": 1 }, "unitate": "buc", "pu": 8000, "origine": "estimat", "nota": "Estimare orientativă; un anunț consultat avea un bar de cafenea la 30.000 lei (ofertă izolată, nu reper)." },
+
+    { "id": "i_vesela", "grup": "vesela", "nume": "Veselă, tacâmuri și pahare (seturi pe loc)", "cant": { "x_locuri": 1.5 }, "unitate": "set", "pu": 120, "origine": "estimat", "nota": "Estimare orientativă: 1,5 seturi pe loc, pentru a acoperi rotația prin spălat." },
+    { "id": "i_vase_gatit", "grup": "vesela", "nume": "Oale, tigăi, tăvi GN", "cant": { "fix": 1 }, "unitate": "set", "pu": 4000, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_ustensile", "grup": "vesela", "nume": "Cuțite, ustensile, recipiente alimentare", "cant": { "fix": 1 }, "unitate": "set", "pu": 2000, "origine": "estimat", "nota": "Estimare orientativă." },
+
+    { "id": "i_pos_tableta", "grup": "sisteme", "nume": "POS – tabletă / terminal comenzi", "cant": { "per_locuri": 40, "min": 1 }, "unitate": "buc", "pu": 1100, "origine": "sursa", "sursa": "delivcore", "nota": "Interval din sursă 700–1.500 lei (material de promovare al furnizorului); am pus mijlocul." },
+    { "id": "i_amef", "grup": "sisteme", "nume": "Casă de marcat fiscală (AMEF)", "cant": { "fix": 1 }, "unitate": "buc", "pu": 1800, "origine": "sursa", "sursa": "delivcore", "nota": "Interval din sursă 1.000–2.500 lei; am pus mijlocul. Necesită înregistrare la ANAF." },
+    { "id": "i_imprimanta", "grup": "sisteme", "nume": "Imprimantă bonuri bucătărie", "cant": { "fix": 1 }, "unitate": "buc", "pu": 600, "origine": "sursa", "sursa": "delivcore", "nota": "Interval din sursă 400–800 lei (opțional); am pus mijlocul." },
+    { "id": "i_supraveghere", "grup": "sisteme", "nume": "Supraveghere video și alarmă", "cant": { "fix": 1 }, "unitate": "set", "pu": 2500, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": "i_srl", "grup": "sisteme", "nume": "Înființare firmă (SRL), acte și consultanță", "cant": { "fix": 1 }, "unitate": "buc", "pu": 1500, "origine": "sursa", "sursa": "srl", "nota": "Sursele dau 500–1.000 lei pentru acte și 1.000–3.000 lei „cost real de lansare”; am pus o valoare din intervalul de jos. Sari peste dacă ai deja firmă." },
+    { "id": "i_autorizatii", "grup": "sisteme", "nume": "Taxe și avize pentru autorizații (ISU, DSP, DSVSA etc.)", "cant": { "fix": 1 }, "unitate": "set", "pu": 2500, "origine": "estimat", "nota": "Estimare orientativă; diferă de la județ la județ. Vezi capitolul 6." },
+    { "id": "i_uniforme", "grup": "sisteme", "nume": "Uniforme și echipament protecție", "cant": { "x_locuri": 0.2 }, "unitate": "set", "pu": 250, "origine": "estimat", "nota": "Estimare orientativă: aproximativ un set la 5 locuri." },
+    { "id": "i_marketing", "grup": "sisteme", "nume": "Marketing de lansare", "cant": { "fix": 1 }, "unitate": "buc", "pu": 5350, "origine": "sursa", "sursa": "investitie", "nota": "Aprox. 1.000 € din exemplul de investiție folosit anterior. Strategia de marketing detaliată se alege în capitolul 8." }
+  ],
+  "cheltuieli": [
+    { "id": 1, "nume": "Chirie", "categorie": "spatiu", "calc": "chirie", "origine": "sursa", "nota": "Din tabelul de chirii pe oraș și zonă; vezi sursele de la început." },
+    { "id": 2, "nume": "Electricitate", "categorie": "spatiu", "calc": "per_mp", "pu": 14, "origine": "estimat", "nota": "Estimare: lei/mp/lună. Nu am găsit prețuri verificate pentru consumatori non-casnici; cere oferte." },
+    { "id": 3, "nume": "Gaz", "categorie": "spatiu", "calc": "per_mp", "pu": 8, "origine": "estimat", "nota": "Estimare: lei/mp/lună. Depinde de câte echipamente merg pe gaz." },
+    { "id": 4, "nume": "Apă și canalizare", "categorie": "spatiu", "calc": "per_mp", "pu": 5, "origine": "estimat", "nota": "Estimare: lei/mp/lună." },
+    { "id": 5, "nume": "Salubritate și ulei uzat", "categorie": "spatiu", "calc": "per_mp", "pu": 3, "origine": "estimat", "nota": "Estimare: lei/mp/lună." },
+    { "id": 6, "nume": "Internet și telefon", "categorie": "operational", "calc": "fix", "valoare": 150, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": 7, "nume": "Software POS / gestiune", "categorie": "operational", "calc": "fix", "valoare": 530, "origine": "sursa", "sursa": "delivcore", "nota": "Pachet Basic 99 € / lună (aprox. 530 lei), din materialul furnizorului; alte pachete: 20–199 €." },
+    { "id": 8, "nume": "Comision card", "categorie": "operational", "calc": "pct", "valoare": 1.5, "origine": "sursa", "nota": "Valoarea implicită din configul principal." },
+    { "id": 9, "nume": "UCMR-ADA (muzică în locație)", "categorie": "operational", "calc": "ucmr", "origine": "sursa", "sursa": "ambientera", "nota": "Tarif 2026 pe suprafață, fără TVA: 1–50 mp 81 lei, 51–100 mp 109 lei, 101–200 mp 136 lei, 201–300 mp 184 lei. Pot exista taxe suplimentare (UPFR, CREDIDAM)." },
+    { "id": 10, "nume": "Dezinsecție și deratizare (DDD)", "categorie": "operational", "calc": "ddd", "origine": "sursa", "sursa": "brig", "nota": "Intervale orientative din sursă: cafenea 300–400, restaurant 50–100 mp 400–600, restaurant mare 600–1.000 lei/lună; am pus mijlocul intervalului." },
+    { "id": 11, "nume": "Contabilitate", "categorie": "financiar", "calc": "fix", "valoare": 800, "origine": "estimat", "nota": "Sursa consultată dă doar „de la 500 lei/lună” pentru restaurante; 800 lei e estimarea noastră." },
+    { "id": 12, "nume": "Comisioane bancare", "categorie": "financiar", "calc": "fix", "valoare": 50, "origine": "estimat", "nota": "Sursa SRL dă 20–100 lei/lună pentru o firmă mică." },
+    { "id": 13, "nume": "Asigurări (clădire, răspundere civilă)", "categorie": "operational", "calc": "fix", "valoare": 150, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": 14, "nume": "Taxe locale (publicitate, ocupare domeniu public)", "categorie": "operational", "calc": "fix", "valoare": 150, "origine": "estimat", "nota": "Estimare orientativă; diferă mult între primării." },
+    { "id": 15, "nume": "Service PSI / verificări echipamente", "categorie": "operational", "calc": "fix", "valoare": 100, "origine": "estimat", "nota": "Estimare orientativă (sumă anuală împărțită pe 12)." },
+    { "id": 16, "nume": "Uniforme și spălătorie", "categorie": "operational", "calc": "fix", "valoare": 200, "origine": "estimat", "nota": "Estimare orientativă." },
+    { "id": 17, "nume": "Marketing", "categorie": "marketing", "calc": "marketing", "origine": "estimat", "nota": "Valoarea implicită din configul principal; se înlocuiește când alegi canalele în capitolul 8." },
+    { "id": 18, "nume": "Consumabile curățenie și bucătărie", "categorie": "operational", "calc": "pct", "valoare": 1.5, "origine": "estimat", "nota": "Estimare: % din venit." },
+    { "id": 19, "nume": "Reparații și întreținere", "categorie": "operational", "calc": "pct", "valoare": 1.5, "origine": "estimat", "nota": "Estimare: % din venit." }
+  ]
+}

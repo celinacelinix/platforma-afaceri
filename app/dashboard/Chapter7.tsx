@@ -27,7 +27,7 @@ import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
 import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { LinieInvestitie, PostPersonal } from '@/lib/financiar';
+import { GrupInvestitie, LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
 
 export type Ch7Tab = 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
@@ -103,7 +103,7 @@ export function Chapter7({
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
-  personal, setPersonal, investitie, setInvestitie, buget, rezervaRecomandata, taxe, taxeSetari, setTaxeSetari,
+  personal, setPersonal, investitie, setInvestitie, buget, rezervaRecomandata, grupuriInv, taxe, taxeSetari, setTaxeSetari,
   missionStatus, onConfirmMission, renderBlurred
 }: {
   rez: Record<string, unknown>;
@@ -119,7 +119,7 @@ export function Chapter7({
   salariuMediu: number; setSalariuMediu: (v: number) => void;
   personal: PostPersonal[]; setPersonal: (p: PostPersonal[]) => void;
   investitie: LinieInvestitie[]; setInvestitie: (i: LinieInvestitie[]) => void;
-  buget: number; rezervaRecomandata: number;
+  buget: number; rezervaRecomandata: number; grupuriInv: GrupInvestitie[];
   taxe: TaxeEfective; taxeSetari: SetariTaxe; setTaxeSetari: (s: SetariTaxe) => void;
   missionStatus: Record<string, string>;
   onConfirmMission: (key: string, val: number) => void;
@@ -289,7 +289,7 @@ export function Chapter7({
       {activeTab === 'investitie' && (
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Investiție inițială</h2>
-          {renderBlurred(<InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} />)}
+          {renderBlurred(<InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} grupuri={grupuriInv} />)}
         </section>
       )}
 

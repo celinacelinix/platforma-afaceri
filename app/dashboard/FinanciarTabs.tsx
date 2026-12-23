@@ -4,7 +4,7 @@ import React from 'react';
 import { fmt } from './shared';
 import { t } from './styles';
 import { TAXE_COMUN, cotaTvaMedie, SetariTaxe, TaxeEfective } from '@/lib/taxe';
-import { BENCHMARK, SURSE_FINANCIAR, LinieInvestitie, PostPersonal, Origine } from '@/lib/financiar';
+import { BENCHMARK, SURSE_FINANCIAR, GrupInvestitie, LinieInvestitie, PostPersonal, Origine, sursaPentru } from '@/lib/financiar';
 
 const CAM = 1.0225;
 
@@ -28,47 +28,101 @@ let nextInvId = 1000;
 let nextPostId = 1000;
 
 export function InvestitieTable({
-  investitie, onChange, buget, rezervaRecomandata,
+  investitie, onChange, buget, rezervaRecomandata, grupuri,
 }: {
   investitie: LinieInvestitie[]; onChange: (i: LinieInvestitie[]) => void;
-  buget: number; rezervaRecomandata: number;
+  buget: number; rezervaRecomandata: number; grupuri: GrupInvestitie[];
 }) {
   const total = investitie.reduce((s, l) => s + (Number(l.valoare) || 0), 0);
   const ramas = buget - total;
 
-  function update(id: string, field: 'nume' | 'valoare', raw: string) {
-    onChange(investitie.map(l => l.id === id
-      ? { ...l, [field]: field === 'nume' ? raw : raw === '' ? 0 : Number(raw), origine: field === 'valoare' ? 'estimat' : l.origine }
-      : l));
+  function update(id: string, field: 'nume' | 'valoare' | 'cant' | 'pu', raw: string) {
+    onChange(investitie.map(l => {
+      if (l.id !== id) return l;
+      if (field === 'nume') return { ...l, nume: raw };
+      const n = raw === '' ? 0 : Number(raw);
+      if (field === 'valoare') return { ...l, valoare: n, cant: undefined, pu: undefined, origine: 'estimat' as Origine };
+      const cant = field === 'cant' ? n : (l.cant ?? 1);
+      const pu = field === 'pu' ? n : (l.pu ?? 0);
+      return { ...l, cant, pu, valoare: Math.round(cant * pu), origine: field === 'pu' ? 'estimat' as Origine : l.origine };
+    }));
   }
+
+  const idsGrup = grupuri.map(g => g.id);
+  const sectiuni = [
+    ...grupuri.map(g => ({ g, rows: investitie.filter(l => l.grup === g.id) })),
+    { g: { id: 'altele', nume: 'Alte elemente (adăugate de tine)', reperLei: null } as GrupInvestitie,
+      rows: investitie.filter(l => !l.grup || !idsGrup.includes(l.grup)) },
+  ].filter(x => x.rows.length > 0);
 
   return (
     <div>
+      <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
+        Lista de mai jos e completată dinainte cu elementele tipice unui restaurant. Cantitățile sunt calculate după numărul de locuri și suprafață;
+        modifici cantitatea sau prețul unitar, ștergi ce nu ai nevoie sau adaugi ce lipsește. Etichetele „estimat” înseamnă că nu avem un preț verificat.
+      </p>
       <div style={t.tableWrap}>
         <table style={t.table}>
           <thead>
             <tr>
-              <th style={t.thLeft}>Element investiție</th>
-              <th style={t.thRight}>Valoare (lei)</th>
+              <th style={t.thLeft}>Element</th>
+              <th style={t.thRight}>Cant.</th>
+              <th style={t.thRight}>Preț unitar (lei)</th>
+              <th style={t.thRight}>Total (lei)</th>
               <th style={t.thRight}>Origine</th>
               <th style={t.thDel} />
             </tr>
           </thead>
           <tbody>
-            {investitie.map(l => (
-              <tr key={l.id} style={t.tr}>
-                <td style={t.tdLeft}>
-                  <input value={l.nume} onChange={e => update(l.id, 'nume', e.target.value)} style={t.inputText} />
-                </td>
-                <td style={t.tdRight}>
-                  <input type="number" value={l.valoare || ''} onChange={e => update(l.id, 'valoare', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
-                </td>
-                <td style={t.tdRight}><Badge origine={l.origine} nota={l.nota} /></td>
-                <td style={t.tdDel}>
-                  <button onClick={() => onChange(investitie.filter(x => x.id !== l.id))} style={t.delBtn} title="Șterge">×</button>
-                </td>
-              </tr>
-            ))}
+            {sectiuni.map(({ g, rows }) => {
+              const sub = rows.reduce((s, l) => s + (Number(l.valoare) || 0), 0);
+              return [
+                <tr key={'h' + g.id}>
+                  <td colSpan={6} style={{ padding: '10px 8px 4px', fontWeight: 600, fontSize: '0.8125rem', background: '#f9fafb' }}>
+                    {g.nume} · {fmt(sub)} lei
+                    {g.reperLei && (
+                      <span style={{ fontWeight: 400, color: '#6b7280' }}> (reper din sursă pentru acest grup: {fmt(g.reperLei[0])}–{fmt(g.reperLei[1])} lei)</span>
+                    )}
+                  </td>
+                </tr>,
+                ...rows.map(l => {
+                  const sursa = sursaPentru(l.sursaId);
+                  const detaliat = l.cant != null && l.pu != null;
+                  return (
+                    <tr key={l.id} style={t.tr}>
+                      <td style={t.tdLeft}>
+                        <input value={l.nume} onChange={e => update(l.id, 'nume', e.target.value)} style={t.inputText} />
+                        {(l.nota || sursa) && (
+                          <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
+                            {l.nota}{' '}
+                            {sursa && <a href={sursa.url} target="_blank" rel="noreferrer">{sursa.titlu}</a>}
+                          </div>
+                        )}
+                      </td>
+                      <td style={t.tdRight}>
+                        {detaliat ? (
+                          <input type="number" value={l.cant || ''} onChange={e => update(l.id, 'cant', e.target.value)} style={{ ...t.inputNum, width: 60 }} min={0} placeholder="0" />
+                        ) : <span style={{ color: '#9ca3af' }}>–</span>}
+                      </td>
+                      <td style={t.tdRight}>
+                        {detaliat ? (
+                          <input type="number" value={l.pu || ''} onChange={e => update(l.id, 'pu', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
+                        ) : <span style={{ color: '#9ca3af' }}>–</span>}
+                      </td>
+                      <td style={t.tdRight}>
+                        {detaliat ? <strong>{fmt(l.valoare)}</strong> : (
+                          <input type="number" value={l.valoare || ''} onChange={e => update(l.id, 'valoare', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
+                        )}
+                      </td>
+                      <td style={t.tdRight}><Badge origine={l.origine} nota={l.nota} /></td>
+                      <td style={t.tdDel}>
+                        <button onClick={() => onChange(investitie.filter(x => x.id !== l.id))} style={t.delBtn} title="Șterge">×</button>
+                      </td>
+                    </tr>
+                  );
+                }),
+              ];
+            })}
           </tbody>
         </table>
       </div>
@@ -87,7 +141,7 @@ export function InvestitieTable({
       </div>
       {ramas < 0 && (
         <p style={{ ...t.mixWarn, color: '#b91c1c' }}>
-          Investiția depășește bugetul cu {fmt(-ramas)} lei. Reduci elementele sau crești bugetul.
+          Investiția depășește bugetul cu {fmt(-ramas)} lei. Reduci elementele (ex.: echipamente second-hand, mai puține locuri) sau crești bugetul.
         </p>
       )}
       {ramas >= 0 && ramas < rezervaRecomandata && (
@@ -96,9 +150,10 @@ export function InvestitieTable({
         </p>
       )}
       <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 12, fontStyle: 'italic' }}>
-        * Valorile „din sursă” sunt scalate după numărul de locuri dintr-un exemplu public (
+        * Repere pe grupuri: din exemplul public{' '}
         <a href={SURSE_FINANCIAR.investitie.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.investitie.titlu}</a>
-        ). Stocul inițial e calculat separat. Cere oferte reale de la furnizori.
+        , scalate după numărul de locuri. Prețurile de echipamente „din sursă” sunt de obicei „de la” (modele de bază), fără TVA acolo unde sursa o spune.
+        Stocul inițial e calculat separat. Cere oferte reale de la furnizori.
       </p>
     </div>
   );

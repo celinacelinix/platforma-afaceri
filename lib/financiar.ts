@@ -1,4 +1,5 @@
 import cfgRestaurant from '@/configs/restaurant.financiar.json';
+import cfgDet from '@/configs/restaurant.detaliat.json';
 
 // Valori implicite pentru planul financiar, calculate din oras, zona, suprafata si concept.
 // Toate valorile pot fi editate de utilizator in dashboard.
@@ -10,11 +11,14 @@ export type PostPersonal = {
 };
 export type LinieInvestitie = {
   id: string; nume: string; valoare: number; origine: Origine; nota?: string;
+  grup?: string; cant?: number; pu?: number; unitate?: string; sursaId?: string;
 };
 export type MeniuDefault = { id: number; nume: string; pret: number; cost: number; mix_pct: number };
 export type CheltuialaDefault = {
   id: number; nume: string; categorie: string; valoare: number; tip: 'fix' | 'pct_venit';
+  origine?: Origine; nota?: string; sursaId?: string;
 };
+export type GrupInvestitie = { id: string; nume: string; reperLei: [number, number] | null };
 
 export type DateRestaurant = {
   tier: string;
@@ -30,11 +34,17 @@ export type DateRestaurant = {
   cheltuieli: CheltuialaDefault[];
   personal: PostPersonal[];
   investitie: LinieInvestitie[];
+  grupuri: GrupInvestitie[];
   rezervaRecomandata: number;
   curs: number;
 };
 
 export const SURSE_FINANCIAR = cfgRestaurant.surse;
+export const SURSE_DETALIAT = cfgDet.surse as Record<string, { titlu: string; url: string }>;
+export function sursaPentru(id?: string): { titlu: string; url: string } | null {
+  if (!id) return null;
+  return SURSE_DETALIAT[id] ?? ((SURSE_FINANCIAR as Record<string, { titlu: string; url: string }>)[id] ?? null);
+}
 export const CURS_EUR_RON = cfgRestaurant.general.curs_eur_ron.valoare;
 export const BENCHMARK = cfgRestaurant.general.benchmark;
 
@@ -109,15 +119,20 @@ export function derivaRestaurant(input: {
     id: i + 1, nume: String(m[0]), pret: Number(m[1]), cost: Number(m[2]), mix_pct: Number(m[3]),
   }));
 
-  const cheltuieli: CheltuialaDefault[] = [
-    { id: 1, nume: 'Chirie', categorie: 'spatiu', valoare: chirieLunara, tip: 'fix' },
-    { id: 2, nume: 'Utilități', categorie: 'spatiu', valoare: Math.round(mp * g.utilitati_lei_per_mp.valoare), tip: 'fix' },
-    { id: 3, nume: 'Comision card', categorie: 'operational', valoare: g.comision_card_pct.valoare, tip: 'pct_venit' },
-    { id: 4, nume: 'Contabilitate', categorie: 'financiar', valoare: g.contabilitate_lei.valoare, tip: 'fix' },
-    { id: 5, nume: 'Marketing', categorie: 'marketing', valoare: g.marketing_lei.valoare, tip: 'fix' },
-    { id: 6, nume: 'Asigurări, taxe locale, internet', categorie: 'operational', valoare: g.asigurari_taxe_lei.valoare, tip: 'fix' },
-    { id: 7, nume: 'Consumabile, întreținere, reparații', categorie: 'operational', valoare: g.consumabile_intretinere_pct.valoare, tip: 'pct_venit' },
-  ];
+  const ucmr = mp <= 50 ? 81 : mp <= 100 ? 109 : mp <= 200 ? 136 : mp <= 300 ? 184 : mp <= 400 ? 204 : 273;
+  const ddd = ck === 'cafenea' ? 350 : mp <= 100 ? 500 : 800;
+  type CheltCfg = { id: number; nume: string; categorie: string; calc: string; valoare?: number; pu?: number; origine: Origine; nota?: string; sursa?: string };
+  const cheltuieli: CheltuialaDefault[] = (cfgDet.cheltuieli as CheltCfg[]).map(c => {
+    let valoare = c.valoare ?? 0;
+    let tip: 'fix' | 'pct_venit' = 'fix';
+    if (c.calc === 'chirie') valoare = chirieLunara;
+    else if (c.calc === 'per_mp') valoare = Math.round(mp * (c.pu ?? 0));
+    else if (c.calc === 'pct') tip = 'pct_venit';
+    else if (c.calc === 'ucmr') valoare = ucmr;
+    else if (c.calc === 'ddd') valoare = ddd;
+    else if (c.calc === 'marketing') valoare = g.marketing_lei.valoare;
+    return { id: c.id, nume: c.nume, categorie: c.categorie, valoare, tip, origine: c.origine, nota: c.nota, sursaId: c.sursa };
+  });
 
   const salMin = g.salariu_minim_brut.valoare;
   const fNet = g.factor_net_din_brut.valoare;
@@ -140,29 +155,36 @@ export function derivaRestaurant(input: {
 
   const inv = cfgRestaurant.investitie_eur;
   const s = locuri / inv.locuri_referinta;
-  const investitie: LinieInvestitie[] = inv.linii.map(l => {
-    const f = l.scala === 'locuri' ? s : 1;
-    const mult = l.scala === 'locuri' ? concept.mult_investitie : 1;
+  type InvCfg = { id: string; grup: string; nume: string; cant: { fix?: number; x_mp?: number; x_locuri?: number; per_locuri?: number; min?: number }; unitate: string; pu: number; origine: Origine; nota?: string; sursa?: string };
+  const grupCfg = cfgDet.grupuri_investitie as { id: string; nume: string; reper_eur: number[] | null; mult: boolean }[];
+  const multGrup = new Map(grupCfg.map(x => [x.id, x.mult]));
+  const investitie: LinieInvestitie[] = (cfgDet.investitie as InvCfg[]).map(l => {
+    const c = l.cant;
+    let cant = c.fix ?? 1;
+    if (c.x_mp) cant = Math.max(1, Math.round(mp * c.x_mp));
+    else if (c.x_locuri) cant = Math.max(1, Math.round(locuri * c.x_locuri));
+    else if (c.per_locuri) cant = Math.max(c.min ?? 1, Math.ceil(locuri / c.per_locuri));
+    const pu = Math.round(l.pu * (multGrup.get(l.grup) ? concept.mult_investitie : 1));
     return {
-      id: l.id, nume: l.nume,
-      valoare: Math.round(l.valoare * f * mult * curs / 100) * 100,
-      origine: 'sursa' as Origine,
-      nota: `Exemplu din sursă: ${l.valoare} € la ${inv.locuri_referinta} locuri (interval ${l.min}–${l.max} €), scalat la ${locuri} locuri.`,
+      id: l.id, nume: l.nume, grup: l.grup, cant, pu, unitate: l.unitate,
+      valoare: cant * pu, origine: l.origine, nota: l.nota, sursaId: l.sursa,
     };
   });
-  investitie.push({
-    id: 'depozit_chirie', nume: 'Depozit / garanție chirie',
+  const grupuri: GrupInvestitie[] = grupCfg.map(x => ({
+    id: x.id, nume: x.nume,
+    reperLei: x.reper_eur ? [Math.round(x.reper_eur[0] * s * curs / 100) * 100, Math.round(x.reper_eur[1] * s * curs / 100) * 100] : null,
+  }));
+  investitie.push({ id: 'depozit_chirie', grup: 'sisteme', nume: 'Depozit / garanție chirie',
     valoare: Math.round(chirieLunara * cfgRestaurant.depozit_chirie_luni.valoare / 100) * 100,
     origine: 'estimat',
-    nota: `${cfgRestaurant.depozit_chirie_luni.valoare} chirii lunare (estimat; se recuperează la finalul contractului).`,
-  });
+    nota: `${cfgRestaurant.depozit_chirie_luni.valoare} chirii lunare (estimat; se recuperează la finalul contractului).` });
 
   const rezervaRecomandata = Math.round(inv.rezerva_recomandata.valoare * s * curs / 100) * 100;
 
   return {
     tier, zona, conceptKey: ck, conceptLabel: concept.label, locuri,
     chirieEurMp, chirieOrigine, chirieLunara, clientiZi, meniu, cheltuieli,
-    personal, investitie, rezervaRecomandata, curs,
+    personal, investitie, grupuri, rezervaRecomandata, curs,
   };
 }
 

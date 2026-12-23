@@ -383,6 +383,11 @@ function DashboardInner() {
     });
   };
 
+  const grupuriInv = useMemo(
+    () => derivaRestaurant({ concept, localitate, tipZona, suprafata }).grupuri,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [concept, localitate, tipZona, suprafata],
+  );
   const rezervaRecomandata = useMemo(
     () => derivaRestaurant({ concept, localitate, tipZona, suprafata }).rezervaRecomandata,
     [concept, localitate, tipZona, suprafata],
@@ -503,7 +508,7 @@ function DashboardInner() {
               personal={personal} setPersonal={setPersonal}
               taxe={taxeEf} taxeSetari={taxeSetari} setTaxeSetari={setTaxeSetari}
               investitie={investitie} setInvestitie={setInvestitie}
-              buget={buget} rezervaRecomandata={rezervaRecomandata}
+              buget={buget} rezervaRecomandata={rezervaRecomandata} grupuriInv={grupuriInv}
               missionStatus={missionStatus}
               onConfirmMission={onConfirmMission}
               renderBlurred={renderBlurred}

@@ -19,6 +19,7 @@ import {
 import { createClient } from '@/lib/supabase';
 
 
+import { sursaPentru } from '@/lib/financiar';
 import { ACCENT, CAT_LABELS, CAT_ORDER, CheltuialaItem, MenuItem, StocItem, TipCheltuiala, fmt } from './shared';
 import { Slider } from './Widgets';
 import { Chapter7 } from './Chapter7';
@@ -154,6 +155,12 @@ export function CheltuieliTable({
                     <td style={cc.tdCat} />
                     <td style={cc.tdLeft}>
                       <input value={row.nume} onChange={e => updateRow(row.id, 'nume', e.target.value)} style={cc.inputText} />
+                      {row.nota && (
+                        <div style={{ fontSize: '0.6875rem', color: '#6b7280', marginTop: 2 }}>
+                          {row.origine === 'sursa' ? 'Din sursă. ' : 'Estimat. '}{row.nota}{' '}
+                          {sursaPentru(row.sursaId) && <a href={sursaPentru(row.sursaId)!.url} target="_blank" rel="noreferrer">{sursaPentru(row.sursaId)!.titlu}</a>}
+                        </div>
+                      )}
                     </td>
                     <td style={cc.tdRight}>
                       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
