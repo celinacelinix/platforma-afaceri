@@ -1,0 +1,525 @@
+{
+  "_meta": {
+    "domeniu": "restaurant",
+    "valuta": "lei",
+    "versiune": "1.0",
+    "avertisment": "Valorile marcate 'estimat' NU provin dintr-o sursa verificata. Cele cu 'sursa' vin din paginile listate in 'surse'. Toate sunt editabile de utilizator si trebuie verificate inainte de decizii financiare.",
+    "data_colectarii": "2026-12-23",
+    "nota_personal": "Regulile de dotare cu personal (nr. angajati in functie de locuri) sunt ESTIMARI, calibrate sa se incadreze in reperul 25-32% cost de personal din venit; ajustati dupa programul real.",
+    "nota_clienti": "Clienti/zi = locuri x rotatii medii/zi (ESTIMAT, tine cont de zile slabe si weekend) x factor oras x factor zona. Reper: 3 rotatii/zi = capacitate maxima in config motor."
+  },
+  "surse": {
+    "curs_bnr": {
+      "titlu": "Curs BNR 21 decembrie 2026",
+      "url": "https://www.curs-valutar-bnr.ro/curs-valutar-21-decembrie-2026"
+    },
+    "salariu_minim": {
+      "titlu": "Salariul minim 2026 - FranchiseTech",
+      "url": "https://www.franchisetech.ro/blog/salariul-minim-2026-costuri-personal-horeca"
+    },
+    "salarii_horeca": {
+      "titlu": "Salarii in HoReCa si turism - salariile.ro",
+      "url": "https://salariile.ro/salarii/domeniu/horeca"
+    },
+    "salarii_anunturi": {
+      "titlu": "Statistici HOREO (medii din anunturi active)",
+      "url": "https://horeo.ro/statistici"
+    },
+    "investitie": {
+      "titlu": "Cat costa sa deschizi un restaurant mic in Romania in 2026 - AnunturiHoReCa",
+      "url": "https://anunturihoreca.ro/blog/cat-costa-sa-deschizi-un-restaurant-mic-in-romania-in-2026-buget-complet-de-la-20-000-la-100-000-euro-261"
+    },
+    "chirii_bucuresti": {
+      "titlu": "Spatii comerciale de inchiriat Bucuresti - VDI (20 anunturi, pagina 1)",
+      "url": "https://vdi.ro/spatii-comerciale-de-inchiriat/bucuresti"
+    },
+    "bon_mediu": {
+      "titlu": "Observator News, 10.12.2026 (date de la case de marcat)",
+      "url": "https://observatornews.ro/eveniment/romanii-au-iesit-mai-rar-la-restaurant-in-2026-dar-au-platit-in-medie-mai-mult-675190.html"
+    },
+    "food_cost": {
+      "titlu": "Food cost in restaurant - Vite un e table",
+      "url": "https://viteunetable.com/ro/food-cost-restaurant"
+    }
+  },
+  "general": {
+    "curs_eur_ron": {
+      "valoare": 5.3493,
+      "sursa": "curs_bnr"
+    },
+    "salariu_minim_brut": {
+      "valoare": 4325,
+      "sursa": "salariu_minim"
+    },
+    "factor_net_din_brut": {
+      "valoare": 0.585,
+      "estimat": true,
+      "nota": "CAS 25% + CASS 10% + impozit 10%, fara deduceri personale. De verificat cu un contabil."
+    },
+    "mp_per_loc": {
+      "valoare": 1.6,
+      "estimat": true,
+      "nota": "mp de sala (zona de mese) per loc"
+    },
+    "pondere_sala_din_suprafata": {
+      "valoare": 0.65,
+      "estimat": true
+    },
+    "utilitati_lei_per_mp": {
+      "valoare": 30,
+      "estimat": true
+    },
+    "contabilitate_lei": {
+      "valoare": 800,
+      "estimat": true
+    },
+    "marketing_lei": {
+      "valoare": 1500,
+      "estimat": true
+    },
+    "asigurari_taxe_lei": {
+      "valoare": 700,
+      "estimat": true,
+      "nota": "asigurari, taxe locale, salubrizare, internet, software casa"
+    },
+    "comision_card_pct": {
+      "valoare": 1.5,
+      "estimat": true
+    },
+    "zile_lucrate_luna": {
+      "valoare": 28,
+      "estimat": true
+    },
+    "benchmark": {
+      "food_cost_pct": [
+        28,
+        32
+      ],
+      "labor_pct": [
+        25,
+        32
+      ],
+      "marja_neta_pct": [
+        3,
+        8
+      ],
+      "sursa": "food_cost",
+      "nota": "Food cost 28-32% si labor 25-32% sunt intervale generale (sursa include material publicitar). Marja neta ~6% e citata din Barometrul HORA via viteunetable.com."
+    },
+    "consumabile_intretinere_pct": {
+      "valoare": 3,
+      "estimat": true,
+      "nota": "detergenti, ambalaje, reparatii mici, uniforme, pct din venit"
+    }
+  },
+  "orase": {
+    "Bucuresti": "tier_1",
+    "București": "tier_1",
+    "Cluj-Napoca": "tier_2",
+    "Timisoara": "tier_2",
+    "Timișoara": "tier_2",
+    "Iasi": "tier_2",
+    "Iași": "tier_2",
+    "Brasov": "tier_2",
+    "Brașov": "tier_2",
+    "Constanta": "tier_2",
+    "Constanța": "tier_2",
+    "Sibiu": "tier_2",
+    "Oradea": "tier_2",
+    "Alt oras": "tier_3",
+    "Alt oraș": "tier_3"
+  },
+  "tier_default": "tier_3",
+  "chirie_eur_per_mp": {
+    "tier_1": {
+      "centru": {
+        "valoare": 22,
+        "estimat": true
+      },
+      "rezidential": {
+        "valoare": 14,
+        "sursa": "chirii_bucuresti",
+        "nota": "mediana generala 15,1 EUR/mp din 20 anunturi, interval 7-45; pret cerut, nu tranzactionat"
+      },
+      "periferie": {
+        "valoare": 9,
+        "estimat": true
+      }
+    },
+    "tier_2": {
+      "centru": {
+        "valoare": 15,
+        "estimat": true
+      },
+      "rezidential": {
+        "valoare": 9,
+        "estimat": true
+      },
+      "periferie": {
+        "valoare": 6,
+        "estimat": true
+      }
+    },
+    "tier_3": {
+      "centru": {
+        "valoare": 9,
+        "estimat": true
+      },
+      "rezidential": {
+        "valoare": 6,
+        "estimat": true
+      },
+      "periferie": {
+        "valoare": 4,
+        "estimat": true
+      }
+    }
+  },
+  "factor_clienti_tier": {
+    "tier_1": 1.0,
+    "tier_2": 0.9,
+    "tier_3": 0.8
+  },
+  "factor_clienti_zona": {
+    "centru": 1.0,
+    "rezidential": 0.8,
+    "periferie": 0.65
+  },
+  "depozit_chirie_luni": {
+    "valoare": 2,
+    "estimat": true
+  },
+  "posturi": [
+    {
+      "id": "bucatar",
+      "nume": "Bucătar",
+      "net_reper": 4500,
+      "sursa": "salarii_horeca",
+      "nota": "reper net din anunturi verificate",
+      "regula": {
+        "baza": 1,
+        "per_locuri": 0,
+        "min_locuri_pt_2": 30
+      }
+    },
+    {
+      "id": "ajutor_bucatar",
+      "nume": "Ajutor bucătar",
+      "brut": 4800,
+      "estimat": true,
+      "regula": {
+        "per_locuri": 40,
+        "min": 1
+      }
+    },
+    {
+      "id": "ospatar",
+      "nume": "Ospătar / Chelner",
+      "net_reper": 3200,
+      "sursa": "salarii_horeca",
+      "nota": "reper declarat",
+      "regula": {
+        "per_locuri": 20,
+        "min": 1
+      }
+    },
+    {
+      "id": "barman",
+      "nume": "Barman",
+      "net_reper": 3000,
+      "sursa": "salarii_horeca",
+      "nota": "reper declarat",
+      "regula": {
+        "min_locuri": 45,
+        "baza": 1
+      }
+    },
+    {
+      "id": "spalator",
+      "nume": "Spălător vase / personal ajutător",
+      "brut": "minim",
+      "regula": {
+        "baza": 1
+      }
+    },
+    {
+      "id": "manager",
+      "nume": "Manager de sală",
+      "brut": 9000,
+      "estimat": true,
+      "regula": {
+        "min_locuri": 70,
+        "baza": 1
+      }
+    },
+    {
+      "id": "proprietar",
+      "nume": "Proprietar / administrator (salariu minim)",
+      "brut": "minim",
+      "estimat": true,
+      "nota": "Platesti-te si pe tine; poti reduce la 0 daca nu iti iei salariu.",
+      "regula": {
+        "baza": 1
+      }
+    }
+  ],
+  "concepte": {
+    "bistro": {
+      "label": "Bistro / Casual Dining",
+      "rotatii_zi": 2.0,
+      "mult_investitie": 1.0,
+      "meniu": [
+        [
+          "Fel principal + băutură",
+          58,
+          17.4,
+          50
+        ],
+        [
+          "Fel principal + desert + băutură",
+          78,
+          23.4,
+          20
+        ],
+        [
+          "Doar băutură / desert",
+          20,
+          5,
+          30
+        ]
+      ]
+    },
+    "fast_casual": {
+      "label": "Fast-Casual / Street Food",
+      "rotatii_zi": 3.5,
+      "mult_investitie": 0.8,
+      "meniu": [
+        [
+          "Meniu complet (produs + băutură)",
+          40,
+          12,
+          60
+        ],
+        [
+          "Doar produs principal",
+          30,
+          9,
+          25
+        ],
+        [
+          "Doar băutură / desert",
+          14,
+          3.5,
+          15
+        ]
+      ]
+    },
+    "cafenea": {
+      "label": "Cafenea & Brunch",
+      "rotatii_zi": 3.0,
+      "mult_investitie": 0.7,
+      "meniu": [
+        [
+          "Brunch + băutură",
+          52,
+          15.5,
+          25
+        ],
+        [
+          "Cafea + desert",
+          32,
+          8.5,
+          35
+        ],
+        [
+          "Doar băutură",
+          15,
+          3,
+          40
+        ]
+      ]
+    },
+    "fine_dining": {
+      "label": "Fine Dining",
+      "rotatii_zi": 1.0,
+      "mult_investitie": 1.7,
+      "meniu": [
+        [
+          "Meniu 3 feluri",
+          190,
+          57,
+          45
+        ],
+        [
+          "Meniu 3 feluri + vin",
+          290,
+          87,
+          30
+        ],
+        [
+          "Fel principal + băutură",
+          120,
+          36,
+          25
+        ]
+      ]
+    },
+    "pizzerie": {
+      "label": "Pizzerie / Trattoria",
+      "rotatii_zi": 2.3,
+      "mult_investitie": 1.1,
+      "meniu": [
+        [
+          "Pizza / paste + băutură",
+          50,
+          13.5,
+          55
+        ],
+        [
+          "Pizza + antreu + băutură",
+          70,
+          19,
+          20
+        ],
+        [
+          "Doar băutură / desert",
+          18,
+          4.5,
+          25
+        ]
+      ]
+    },
+    "traditional": {
+      "label": "Local tradițional românesc",
+      "rotatii_zi": 1.8,
+      "mult_investitie": 1.0,
+      "meniu": [
+        [
+          "Fel principal + băutură",
+          56,
+          17,
+          45
+        ],
+        [
+          "Ciorbă + fel principal + băutură",
+          74,
+          22,
+          25
+        ],
+        [
+          "Fel principal + desert + băutură",
+          72,
+          21.5,
+          15
+        ],
+        [
+          "Doar băutură / desert",
+          20,
+          5,
+          15
+        ]
+      ]
+    },
+    "livrari": {
+      "label": "Restaurant cu livrări",
+      "rotatii_zi": 2.6,
+      "mult_investitie": 0.6,
+      "meniu": [
+        [
+          "Comandă 1 persoană",
+          52,
+          16,
+          60
+        ],
+        [
+          "Comandă 2+ (per persoană)",
+          44,
+          13.5,
+          25
+        ],
+        [
+          "Extra / băutură",
+          14,
+          3.5,
+          15
+        ]
+      ]
+    }
+  },
+  "nota_meniu": "Fiecare linie de meniu e un COS tipic al unui client (ex. fel principal + bautura), nu un produs singular, pentru ca motorul inmulteste clientii/zi cu nota medie. Preturile si costurile sunt ESTIMARI construite pentru un food cost ~30%. Reper real: bon mediu 44 lei (luni-joi 37-40, weekend 55), din date de case de marcat, pentru localuri de toate tipurile.",
+  "investitie_eur": {
+    "nota": "Valori pentru un restaurant de ~45 de locuri (exemplu din sursa), scalate liniar cu numarul de locuri. Stocul initial e tratat separat de motor (capital blocat in stoc).",
+    "linii": [
+      {
+        "id": "amenajare",
+        "nume": "Amenajare și instalații",
+        "valoare": 10000,
+        "min": 8000,
+        "max": 15000,
+        "scala": "locuri",
+        "sursa": "investitie"
+      },
+      {
+        "id": "bucatarie",
+        "nume": "Echipamente bucătărie",
+        "valoare": 15000,
+        "min": 15000,
+        "max": 25000,
+        "scala": "locuri",
+        "sursa": "investitie"
+      },
+      {
+        "id": "refrigerare",
+        "nume": "Refrigerare",
+        "valoare": 5000,
+        "min": 2000,
+        "max": 5000,
+        "scala": "locuri",
+        "sursa": "investitie"
+      },
+      {
+        "id": "mobilier",
+        "nume": "Mobilier",
+        "valoare": 5000,
+        "min": 5000,
+        "max": 8000,
+        "scala": "locuri",
+        "sursa": "investitie"
+      },
+      {
+        "id": "vesela",
+        "nume": "Veselă și ustensile",
+        "valoare": 2000,
+        "min": 2000,
+        "max": 4000,
+        "scala": "locuri",
+        "sursa": "investitie"
+      },
+      {
+        "id": "sisteme",
+        "nume": "Sisteme (casă de marcat/POS) și documentație",
+        "valoare": 2000,
+        "min": 1000,
+        "max": 3000,
+        "scala": "fix",
+        "sursa": "investitie"
+      },
+      {
+        "id": "marketing_lansare",
+        "nume": "Marketing de lansare",
+        "valoare": 1000,
+        "min": 1000,
+        "max": 3000,
+        "scala": "fix",
+        "sursa": "investitie"
+      }
+    ],
+    "rezerva_recomandata": {
+      "valoare": 8000,
+      "scala": "locuri",
+      "sursa": "investitie",
+      "nota": "fond de rezerva din exemplul sursei"
+    },
+    "locuri_referinta": 45
+  }
+}
