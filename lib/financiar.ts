@@ -35,6 +35,7 @@ export type DateRestaurant = {
 };
 
 export const SURSE_FINANCIAR = cfgRestaurant.surse;
+export const CURS_EUR_RON = cfgRestaurant.general.curs_eur_ron.valoare;
 export const BENCHMARK = cfgRestaurant.general.benchmark;
 
 export function norm(s: string) {

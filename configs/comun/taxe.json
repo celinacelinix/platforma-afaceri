@@ -1,0 +1,28 @@
+{
+  "_meta": {
+    "descriere": "Date fiscale comune tuturor domeniilor. Se actualizează aici, într-un singur loc.",
+    "ultima_verificare": "2026-12-23",
+    "avertisment": "Regulile fiscale se schimbă des. Verifică cu un contabil înainte de decizii."
+  },
+  "tva": {
+    "standard": { "valoare": 21, "sursa": "bono", "nota": "Din 1 august 2025." },
+    "redus_horeca": { "valoare": 11, "sursa": "digi24_horeca", "nota": "Mâncare și servicii de restaurant. Menținerea lui în 2026 vine din surse guvernamentale citate de presă, nu dintr-un comunicat oficial găsit de noi. Pentru 2027 nu am găsit confirmare." },
+    "plafon_scutire_lei": { "valoare": 395000, "sursa": "bono" }
+  },
+  "micro": {
+    "cota": { "valoare": 1, "sursa": "factureaza" },
+    "plafon_eur": { "valoare": 100000, "sursa": "factureaza" },
+    "min_angajati": { "valoare": 1, "sursa": "factureaza", "nota": "Contract de muncă sau mandat plătit cel puțin la salariul minim brut." }
+  },
+  "profit": { "cota": { "valoare": 16, "sursa": "bono" } },
+  "dividende": {
+    "cota": { "valoare": 16, "sursa": "bono", "nota": "Pentru dividende distribuite din 1 ianuarie 2026." },
+    "cass_procent": { "valoare": 10, "sursa": "bono", "nota": "CASS 10% pe dividende, cu praguri fixe la 6, 12 și 24 de salarii minime pe an. Verifică la contabil." }
+  },
+  "surse": {
+    "bono": { "titlu": "Modificări fiscale 2026 pentru SRL: TVA, dividende, micro, CASS (Bono.ro, actualizat 2 iulie 2026)", "url": "https://bono.ro/blog/modificari-fiscale-cum-se-schimba-tva-cass-impozitul-pe-dividende" },
+    "factureaza": { "titlu": "Impozitul micro 2026: plafon scăzut, cota de 3% eliminată (Factureaza.ro, 22 ianuarie 2026)", "url": "https://blog.factureaza.ro/impozitul-micro-2026/" },
+    "digi24_horeca": { "titlu": "Guvernul a decis ca TVA pentru HoReCa să rămână la 11%, surse (Digi24, 20 decembrie 2025)", "url": "https://www.digi24.ro/stiri/surse-guvernul-a-decis-ca-tva-ul-pentru-sectorul-horeca-sa-ramana-la-11-ce-spunea-ministrul-finantelor-in-urma-cu-o-luna-3555141" },
+    "startup_delivery": { "titlu": "TVA 11% la mâncare, 21% la alcool (Startup Delivery, 25 iulie 2025; articol al unui furnizor de software)", "url": "https://startup-delivery.ro/blog/tva-ul-se-schimba-din-1-august-2025-ce-trebuie-sa-faca-restaurantele-si-comerciantii-pentru-a-ramane-in-legalitate/" }
+  }
+}

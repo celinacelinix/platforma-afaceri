@@ -25,16 +25,18 @@ import { Alert, Card, CashFlowChart, Slider } from './Widgets';
 import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
-import { InvestitieTable, PersonalTable } from './FinanciarTabs';
+import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
+import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import { LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
 
-export type Ch7Tab = 'meniu' | 'cheltuieli' | 'personal' | 'investitie' | 'stocuri' | 'cashflow';
+export type Ch7Tab = 'meniu' | 'cheltuieli' | 'personal' | 'taxe' | 'investitie' | 'stocuri' | 'cashflow';
 
 export const CH7_TABS: { id: Ch7Tab; label: string }[] = [
   { id: 'meniu',      label: 'Meniu' },
   { id: 'cheltuieli', label: 'Cheltuieli' },
   { id: 'personal',   label: 'Personal' },
+  { id: 'taxe',       label: 'Taxe' },
   { id: 'investitie', label: 'Investiție' },
   { id: 'stocuri',    label: 'Stocuri' },
   { id: 'cashflow',   label: 'Cash-flow' },
@@ -101,7 +103,7 @@ export function Chapter7({
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
-  personal, setPersonal, investitie, setInvestitie, buget, rezervaRecomandata,
+  personal, setPersonal, investitie, setInvestitie, buget, rezervaRecomandata, taxe, taxeSetari, setTaxeSetari,
   missionStatus, onConfirmMission, renderBlurred
 }: {
   rez: Record<string, unknown>;
@@ -118,6 +120,7 @@ export function Chapter7({
   personal: PostPersonal[]; setPersonal: (p: PostPersonal[]) => void;
   investitie: LinieInvestitie[]; setInvestitie: (i: LinieInvestitie[]) => void;
   buget: number; rezervaRecomandata: number;
+  taxe: TaxeEfective; taxeSetari: SetariTaxe; setTaxeSetari: (s: SetariTaxe) => void;
   missionStatus: Record<string, string>;
   onConfirmMission: (key: string, val: number) => void;
   renderBlurred: (node: React.ReactNode) => React.ReactNode;
@@ -262,6 +265,15 @@ export function Chapter7({
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {/* ── Tab: Taxe ── */}
+      {activeTab === 'taxe' && (
+        <section style={ch7.panelFull}>
+          <h2 style={ch7.panelTitle}>Taxe și impozite</h2>
+          {renderBlurred(<TaxeTable taxe={taxe} setari={taxeSetari} onChange={setTaxeSetari}
+            profitNet={Number(rez.profitNet) || 0} tvaLunar={Number(rez.tvaPlataLunar) || 0} />)}
         </section>
       )}
 

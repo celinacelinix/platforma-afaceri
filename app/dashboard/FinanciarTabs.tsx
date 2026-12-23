@@ -3,6 +3,7 @@
 import React from 'react';
 import { fmt } from './shared';
 import { t } from './styles';
+import { TAXE_COMUN, cotaTvaMedie, SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import { BENCHMARK, SURSE_FINANCIAR, LinieInvestitie, PostPersonal, Origine } from '@/lib/financiar';
 
 const CAM = 1.0225;
@@ -178,6 +179,111 @@ export function PersonalTable({
         <a href={SURSE_FINANCIAR.salarii_horeca.url} target="_blank" rel="noreferrer">{SURSE_FINANCIAR.salarii_horeca.titlu}</a>
         ) convertite aproximativ în brut; minimul brut folosit e {fmt(4325)} lei. Numărul de angajați e o estimare după locuri. Verifică cu un contabil.
       </p>
+    </div>
+  );
+}
+
+
+export function TaxeTable({
+  taxe, setari, onChange, profitNet, tvaLunar,
+}: {
+  taxe: TaxeEfective; setari: SetariTaxe; onChange: (s: SetariTaxe) => void; profitNet: number; tvaLunar: number;
+}) {
+  const C = TAXE_COMUN;
+  const set = (patch: Partial<SetariTaxe>) => onChange({ ...setari, ...patch });
+  const chip = (activ: boolean): React.CSSProperties => ({
+    minHeight: 44, padding: '8px 14px', borderRadius: 10, cursor: 'pointer', fontSize: '0.875rem',
+    border: `1px solid ${activ ? '#0f766e' : '#e5e7eb'}`, backgroundColor: activ ? '#0f766e' : '#fff', color: activ ? '#fff' : '#111827',
+  });
+  const inp: React.CSSProperties = { width: 90, minHeight: 40, padding: '0 10px', border: '1px solid #e5e7eb', borderRadius: 8 };
+  const card: React.CSSProperties = { border: '1px solid #e5e7eb', borderRadius: 10, padding: 16, backgroundColor: '#fff' };
+  const mic: React.CSSProperties = { fontSize: '0.8125rem', color: '#6b7280' };
+  const medie = cotaTvaMedie(setari);
+  const dividende = C.dividende.cota.valoare;
+  const ramas = profitNet > 0 ? profitNet * (1 - dividende / 100) : 0;
+  const link = (id: keyof typeof C.surse) => (
+    <a key={id} href={C.surse[id].url} target="_blank" rel="noopener noreferrer" style={{ color: '#0f766e' }}>{C.surse[id].titlu}</a>
+  );
+
+  return (
+    <div style={{ display: 'grid', gap: 14 }}>
+      <p style={{ ...mic, margin: 0 }}>
+        Aici vezi ce regim fiscal folosește simularea. Pornește automat din venitul estimat, iar tu poți schimba orice. Datele fiscale sunt comune tuturor domeniilor și au fost verificate la {C._meta.ultima_verificare}.
+      </p>
+
+      <div style={card}>
+        <div style={{ fontWeight: 600, marginBottom: 6 }}>Venitul anual estimat, la capacitate, fără TVA</div>
+        <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>{Math.round(taxe.venitAnualLei).toLocaleString('ro-RO')} lei <span style={{ ...mic, fontWeight: 400 }}>(aprox. {Math.round(taxe.venitAnualEur).toLocaleString('ro-RO')} EUR)</span></div>
+        <div style={{ ...mic, marginTop: 6 }}>
+          Plafon micro: {C.micro.plafon_eur.valoare.toLocaleString('ro-RO')} EUR ({taxe.pesteMicro ? 'depășit' : 'în limită'}) · Plafon TVA: {C.tva.plafon_scutire_lei.valoare.toLocaleString('ro-RO')} lei ({taxe.pesteTva ? 'depășit' : 'în limită'})
+        </div>
+      </div>
+
+      <div style={card}>
+        <div style={{ fontWeight: 600, marginBottom: 8 }}>Regim fiscal</div>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <button type="button" style={chip(setari.mod === 'auto')} onClick={() => set({ mod: 'auto' })}>Automat</button>
+          <button type="button" style={chip(setari.mod === 'manual')} onClick={() => set({ mod: 'manual', regim: taxe.regim, platitorTva: taxe.platitorTva, cotaImpozit: taxe.cotaImpozit })}>Aleg eu</button>
+        </div>
+        <ul style={{ margin: '0 0 8px', paddingLeft: 18, fontSize: '0.875rem' }}>{taxe.motive.map((m, i) => <li key={i}>{m}</li>)}</ul>
+        <div style={{ fontSize: '0.875rem' }}>
+          Se folosește: <strong>{taxe.regim === 'micro' ? `impozit micro ${taxe.cotaImpozit}% din venit` : `impozit pe profit ${taxe.cotaImpozit}%`}</strong>
+          {' · '}<strong>{taxe.platitorTva ? `plătitor de TVA (cotă medie ${medie.toLocaleString('ro-RO', { maximumFractionDigits: 1 })}%)` : 'neplătitor de TVA'}</strong>
+        </div>
+        {setari.mod === 'manual' && (
+          <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'center', marginTop: 12 }}>
+            <label style={{ fontSize: '0.875rem' }}>Impozit:{' '}
+              <select value={setari.regim} onChange={e => set({ regim: e.target.value as 'micro' | 'profit', cotaImpozit: e.target.value === 'micro' ? C.micro.cota.valoare : C.profit.cota.valoare })}
+                style={{ minHeight: 40, padding: '0 8px', border: '1px solid #e5e7eb', borderRadius: 8 }}>
+                <option value="micro">Micro ({C.micro.cota.valoare}% din venit)</option>
+                <option value="profit">Profit ({C.profit.cota.valoare}%)</option>
+              </select>
+            </label>
+            <label style={{ fontSize: '0.875rem' }}>Cotă impozit (%):{' '}
+              <input type="number" min={0} step="0.5" value={setari.cotaImpozit} onChange={e => set({ cotaImpozit: Number(e.target.value) })} style={inp} />
+            </label>
+            <label style={{ fontSize: '0.875rem', display: 'flex', alignItems: 'center', gap: 6 }}>
+              <input type="checkbox" checked={setari.platitorTva} onChange={e => set({ platitorTva: e.target.checked })} style={{ width: 20, height: 20, accentColor: '#0f766e' }} />
+              Plătitor de TVA
+            </label>
+          </div>
+        )}
+      </div>
+
+      <div style={card}>
+        <div style={{ fontWeight: 600, marginBottom: 8 }}>TVA</div>
+        <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
+          <label style={{ fontSize: '0.875rem' }}>Cotă la mâncare (%):{' '}
+            <input type="number" min={0} step="1" value={setari.cotaTva} onChange={e => set({ cotaTva: Number(e.target.value) })} style={inp} />
+          </label>
+          <label style={{ fontSize: '0.875rem' }}>Vânzări la {C.tva.standard.valoare}% (alcool, băuturi cu zahăr), din total (%):{' '}
+            <input type="number" min={0} max={100} step="1" value={setari.pondere21} onChange={e => set({ pondere21: Number(e.target.value) })} style={inp} />
+            {' '}<span style={{ fontSize: '0.6875rem', padding: '2px 6px', borderRadius: 4, backgroundColor: '#fffbeb', color: '#92400e' }}>estimat</span>
+          </label>
+        </div>
+        <div style={{ ...mic, marginTop: 8 }}>
+          Cotă medie folosită în calcul: <strong>{medie.toLocaleString('ro-RO', { maximumFractionDigits: 1 })}%</strong>. Se folosește aceeași cotă la vânzări și la cumpărările de marfă (aproximare). TVA-ul la chirie, utilități și alte cheltuieli nu e calculat separat.
+          {taxe.platitorTva && tvaLunar !== 0 && <> TVA de plată estimat: <strong>{Math.round(tvaLunar).toLocaleString('ro-RO')} lei/lună</strong>.</>}
+        </div>
+        <div style={{ fontSize: '0.8125rem', color: '#92400e', backgroundColor: '#fffbeb', borderRadius: 8, padding: '8px 12px', marginTop: 10 }}>
+          ⚠️ {C.tva.redus_horeca.nota} Verifică cu un contabil înainte să te bazezi pe 11%.
+        </div>
+      </div>
+
+      <div style={card}>
+        <div style={{ fontWeight: 600, marginBottom: 6 }}>Ce rămâne în mâna ta</div>
+        <div style={{ fontSize: '0.875rem' }}>
+          Profit net lunar al firmei: <strong>{Math.round(profitNet).toLocaleString('ro-RO')} lei</strong>.
+          {profitNet > 0
+            ? <> Dacă îl scoți ca dividende, după impozitul de {dividende}% rămân aproximativ <strong>{Math.round(ramas).toLocaleString('ro-RO')} lei/lună</strong>.</>
+            : <> Nu există profit de scos ca dividende în această configurație.</>}
+        </div>
+        <div style={{ ...mic, marginTop: 6 }}>{C.dividende.cass_procent.nota} Calculul de mai sus nu include CASS.</div>
+      </div>
+
+      <div style={{ ...mic }}>
+        Surse: {(Object.keys(C.surse) as (keyof typeof C.surse)[]).map((k, i) => <span key={k}>{i > 0 ? ' · ' : ''}{link(k)}</span>)}.
+      </div>
     </div>
   );
 }

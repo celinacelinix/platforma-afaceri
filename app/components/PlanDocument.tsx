@@ -32,6 +32,7 @@ export default function PlanDocument(props: {
   investitie: Linie[]; personal: Post[]; cheltuieli: Chelt[]; meniu: Meniu[];
   catLabels: Record<string, string>;
   alerte: { nivel: string; mesaj: string }[];
+  taxe?: { platitorTva: boolean; cotaTva: number; regim: string; cotaImpozit: number; venitAnualLei: number; venitAnualEur: number; motive: string[] };
   surse: Sursa[];
   onClose: () => void;
 }) {
@@ -184,6 +185,14 @@ export default function PlanDocument(props: {
           ['Clienți pe zi planificați', `${Math.round(Number(r.clientiZiFinal) || 0)}`],
           ['Recuperarea investiției', r.lunaRecuperare != null ? `luna ${r.lunaRecuperare}` : 'peste orizontul de 24 de luni'],
           ['Sold minim de numerar', `${lei(r.cashMinim)} (luna ${r.lunaCashMinim})`]]} />
+        {props.taxe && <>
+          <Table cap="Regim fiscal folosit în simulare" align={['l', 'r']} rows={[['Element', 'Valoare'],
+            ['Venit anual estimat, fără TVA', `${lei(props.taxe.venitAnualLei)} (aprox. ${nr(props.taxe.venitAnualEur)} EUR)`],
+            ['Impozit', props.taxe.regim === 'micro' ? `micro ${props.taxe.cotaImpozit}% din venit` : `pe profit ${props.taxe.cotaImpozit}%`],
+            ['TVA', props.taxe.platitorTva ? `plătitor, cotă medie ${props.taxe.cotaTva.toLocaleString('ro-RO', { maximumFractionDigits: 1 })}%` : 'neplătitor']]} />
+          <ul>{props.taxe.motive.map((m, i) => <li key={i}>{m}</li>)}</ul>
+          <p className="mic">Regulile fiscale se schimbă des, iar cota redusă de TVA pentru restaurante nu este confirmată oficial pentru 2027. Verifică cu un contabil.</p>
+        </>}
         <Table cap="Investiția inițială" align={['l', 'r', 'l']} rows={[['Element', 'Valoare', 'Origine'],
           ...props.investitie.map(l => [l.nume, lei(l.valoare), l.origine === 'sursa' ? 'din sursă' : 'estimat'])]}
           foot={['Total', lei(totalInv), '']} />

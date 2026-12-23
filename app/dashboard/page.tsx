@@ -22,7 +22,8 @@ import PlanDocument from '../components/PlanDocument';
 import PlanActiune from '../components/PlanActiune';
 import CapitolBlocuri, { CapitolCfg, SurseMap, LinieCheltuiala } from '../components/CapitolBlocuri';
 import { getConfigDomeniu } from '@/lib/configDomeniu';
-import { derivaRestaurant, agregaPersonal, SURSE_FINANCIAR, LinieInvestitie, PostPersonal } from '@/lib/financiar';
+import { deriveazaTaxe, SETARI_TAXE_IMPLICITE, SetariTaxe, TAXE_COMUN } from '@/lib/taxe';
+import { derivaRestaurant, agregaPersonal, SURSE_FINANCIAR, CURS_EUR_RON, LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
 
 import { CAT_LABELS, CHAPTERS, ChapterStatus, CheltuialaItem, DEFAULT_CHELTUIELI, DEFAULT_MENU, DEFAULT_STOCURI, MenuItem, StocItem, TAXE, buildState, cap10Fields, cap3Fields, cap4Fields, cap5Fields, cap8Fields } from './shared';
@@ -50,6 +51,7 @@ function DashboardInner() {
   const [buget, setBuget] = useState(bugetParam);
   const [suprafata, setSuprafata] = useState(suprafataParam);
   const tipZonaParam = params.get('tip_zona') || '';
+  const [taxeSetari, setTaxeSetari] = useState<SetariTaxe>(SETARI_TAXE_IMPLICITE);
   const [tipZona, setTipZona] = useState(tipZonaParam);
   const [concept, setConcept] = useState(conceptParam);
   const [localitate, setLocalitate] = useState(localitateParam);
@@ -193,6 +195,7 @@ function DashboardInner() {
       if (s.salariuMediu != null) setSalariuMediu(s.salariuMediu as number);
       if (s.scenariu) setScenariu(s.scenariu as 'pesimist' | 'realist' | 'optimist');
       if (s.tipZona != null) setTipZona(s.tipZona as string);
+      if (s.taxeSetari) setTaxeSetari({ ...SETARI_TAXE_IMPLICITE, ...(s.taxeSetari as Partial<SetariTaxe>) });
       setPersonalRaw((s.personal as PostPersonal[]) ?? [
         { id: 'medie', nume: 'Personal (medie)', nr: Number(s.angajati ?? 6), brut: Number(s.salariuMediu ?? 4000), origine: 'estimat' },
       ]);
@@ -255,7 +258,7 @@ function DashboardInner() {
     const projectState = {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni,
-      angajati, salariuMediu, scenariu, tipZona, personal, investitie,
+      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari,
     };
     const numeProiect = [tipAfacere, concept, localitate].filter(Boolean).join(' · ') || 'Proiect nou';
     supabase.from('proiecte').insert({
@@ -281,7 +284,7 @@ function DashboardInner() {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-      tipZona, personal, investitie,
+      tipZona, personal, investitie, taxeSetari,
     };
     
     // Always save to localStorage as backup
@@ -316,7 +319,7 @@ function DashboardInner() {
     setTimeout(() => setSaveStatus('idle'), 2000);
   }, [user, proiectId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari]);
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
@@ -330,7 +333,7 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, loaded, proiectId]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, loaded, proiectId]);
 
   const onConfirmMission = (key: string, val: number) => {
     setMissionStatus(prev => ({ ...prev, [key]: 'verificat' }));
@@ -349,8 +352,23 @@ function DashboardInner() {
     }
   };
 
-  const params_op = [buget, suprafata, meniu, cheltuieli, stocuri, clientiZi,
+  // Taxe: regimul se alege din venitul brut estimat (care nu depinde de taxe), apoi se aplica in calcul
+  const params_baza = [buget, suprafata, meniu, cheltuieli, stocuri, clientiZi,
     pierderiPct, rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, investitie] as const;
+  const rezBaza = useMemo(
+    () => calculeaza(buildState(...params_baza), config, TAXE, []),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [...params_baza],
+  );
+  const taxeEf = useMemo(
+    () => deriveazaTaxe(Number(rezBaza.venitBrut) || 0, taxeSetari, angajati, CURS_EUR_RON),
+    [rezBaza.venitBrut, taxeSetari, angajati],
+  );
+  const taxeState = useMemo(
+    () => ({ platitorTva: taxeEf.platitorTva, cotaTva: taxeEf.cotaTva, regim: taxeEf.regim, cotaImpozit: taxeEf.cotaImpozit }),
+    [taxeEf],
+  );
+  const params_op = [...params_baza, taxeState] as const;
 
   const aplicaAutorizatii = (valoare: number, nota: string) => {
     const linie: LinieInvestitie = { id: 'autorizatii', nume: 'Autorizații, avize și casă de marcat', valoare, origine: 'estimat', nota };
@@ -483,6 +501,7 @@ function DashboardInner() {
               angajati={angajati} setAngajati={setAngajati}
               salariuMediu={salariuMediu} setSalariuMediu={setSalariuMediu}
               personal={personal} setPersonal={setPersonal}
+              taxe={taxeEf} taxeSetari={taxeSetari} setTaxeSetari={setTaxeSetari}
               investitie={investitie} setInvestitie={setInvestitie}
               buget={buget} rezervaRecomandata={rezervaRecomandata}
               missionStatus={missionStatus}
@@ -572,8 +591,10 @@ function DashboardInner() {
           investitie={investitie} personal={personal} cheltuieli={cheltuieli} meniu={meniu}
           catLabels={CAT_LABELS}
           alerte={alerte as unknown as { nivel: string; mesaj: string }[]}
+          taxe={taxeEf}
           surse={[
             ...Object.values(SURSE_FINANCIAR as unknown as Record<string, { titlu: string; url: string }>),
+            ...Object.values(TAXE_COMUN.surse as Record<string, { titlu: string; url: string }>),
             ...Object.values(getConfigDomeniu(tipAfacere).surse_autorizatii as unknown as Record<string, { titlu: string; url: string }>),
             ...(((getConfigDomeniu(tipAfacere).capitol8 as unknown as CapitolCfg).blocuri || []).filter(b => b.tip === 'canale').flatMap(b => Object.values(b.surse_map || {}))),
           ].filter((x, i, arr) => x && x.url && arr.findIndex(y => y.url === x.url) === i)}
