@@ -202,10 +202,10 @@ function DashboardInner() {
       // Proiecte salvate înainte de listele detaliate: refacem listele de pornire
       const invSalvata = s.investitie as LinieInvestitie[] | undefined;
       const veche = !invSalvata || !invSalvata.some(l => l.grup);
-      if (veche && String(s.tipAfacere ?? 'restaurant').toLowerCase().includes('restaurant') && s.concept && s.suprafata) {
+      if (veche && String(s.tipAfacere ?? 'restaurant').toLowerCase().includes('restaurant')) {
         const d = derivaRestaurant({
-          concept: String(s.concept), localitate: String(s.localitate ?? ''),
-          tipZona: String(s.tipZona ?? 'centru'), suprafata: Number(s.suprafata),
+          concept: String(s.concept ?? conceptParam ?? 'bistro'), localitate: String(s.localitate ?? localitateParam ?? ''),
+          tipZona: String(s.tipZona ?? tipZonaParam ?? 'centru'), suprafata: Number(s.suprafata ?? suprafataParam) || 90,
         });
         setInvestitie(d.investitie);
         setCheltuieli(d.cheltuieli);
