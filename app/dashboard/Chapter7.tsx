@@ -25,13 +25,17 @@ import { Alert, Card, CashFlowChart, Slider } from './Widgets';
 import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
 import { cf, ch7 } from './styles';
+import { InvestitieTable, PersonalTable } from './FinanciarTabs';
+import { LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
 
-export type Ch7Tab = 'meniu' | 'cheltuieli' | 'stocuri' | 'cashflow';
+export type Ch7Tab = 'meniu' | 'cheltuieli' | 'personal' | 'investitie' | 'stocuri' | 'cashflow';
 
 export const CH7_TABS: { id: Ch7Tab; label: string }[] = [
   { id: 'meniu',      label: 'Meniu' },
   { id: 'cheltuieli', label: 'Cheltuieli' },
+  { id: 'personal',   label: 'Personal' },
+  { id: 'investitie', label: 'Investiție' },
   { id: 'stocuri',    label: 'Stocuri' },
   { id: 'cashflow',   label: 'Cash-flow' },
 ];
@@ -97,6 +101,7 @@ export function Chapter7({
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
+  personal, setPersonal, investitie, setInvestitie, buget, rezervaRecomandata,
   missionStatus, onConfirmMission, renderBlurred
 }: {
   rez: Record<string, unknown>;
@@ -110,6 +115,9 @@ export function Chapter7({
   preDeschidereMuni: number; setPreDeschidereMuni: (v: number) => void;
   angajati: number; setAngajati: (v: number) => void;
   salariuMediu: number; setSalariuMediu: (v: number) => void;
+  personal: PostPersonal[]; setPersonal: (p: PostPersonal[]) => void;
+  investitie: LinieInvestitie[]; setInvestitie: (i: LinieInvestitie[]) => void;
+  buget: number; rezervaRecomandata: number;
   missionStatus: Record<string, string>;
   onConfirmMission: (key: string, val: number) => void;
   renderBlurred: (node: React.ReactNode) => React.ReactNode;
@@ -198,9 +206,7 @@ export function Chapter7({
                   <Slider id="pierderi" label="Pierderi / perisabilitate" min={0} max={20} step={0.5} value={pierderiPct} unit="%" onChange={setPierderiPct} />
                   <Slider id="rampa" label="Rampă la capacitate" min={1} max={12} step={1} value={rampaMuni} unit="luni" onChange={setRampaMuni} />
                   <Slider id="pre-deschidere" label="Perioadă pre-deschidere" min={0} max={6} step={1} value={preDeschidereMuni} unit="luni" onChange={setPreDeschidereMuni} />
-                  <Slider id="angajati" label="Număr angajați" min={1} max={20} step={1} value={angajati} unit="pers." onChange={setAngajati} />
-                  
-                  <Slider id="salariu" label="Salariu mediu brut" min={2000} max={15000} step={500} value={salariuMediu} unit="lei" onChange={setSalariuMediu} />
+                  <p style={ch7.hint}>Personal: {angajati} angajați, salariu mediu brut {fmt(salariuMediu)} lei. Se editează în fila „Personal”.</p>
                   <MissionCard fieldKey="salarii" status={missionStatus.salarii as any} value={salariuMediu} onConfirm={(v) => onConfirmMission('salarii', v)} />
                 </>
               )}
@@ -256,6 +262,22 @@ export function Chapter7({
               </div>
             </>
           )}
+        </section>
+      )}
+
+      {/* ── Tab: Personal ── */}
+      {activeTab === 'personal' && (
+        <section style={ch7.panelFull}>
+          <h2 style={ch7.panelTitle}>Personal</h2>
+          {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} />)}
+        </section>
+      )}
+
+      {/* ── Tab: Investiție ── */}
+      {activeTab === 'investitie' && (
+        <section style={ch7.panelFull}>
+          <h2 style={ch7.panelTitle}>Investiție inițială</h2>
+          {renderBlurred(<InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} />)}
         </section>
       )}
 

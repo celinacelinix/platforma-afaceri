@@ -41,7 +41,7 @@ function evalueazaVerdict(rez, state, config) {
   if (rez.profitNet < 0) {
     alerte.push({
       id: 'pierdere_lunara', nivel: 'danger', blocheazaGenerare: false,
-      mesaj: `Pierdere lunară de ${f(Math.abs(rez.profitNet))} € la capacitate maximă.`
+      mesaj: `Pierdere lunară de ${f(Math.abs(rez.profitNet))} lei la capacitate maximă.`
     });
   }
 
@@ -57,12 +57,12 @@ function evalueazaVerdict(rez, state, config) {
   if (rez.cashMinim < 0) {
     alerte.push({
       id: 'cash_negativ', nivel: 'danger', blocheazaGenerare: false,
-      mesaj: `Rămâi fără bani în luna ${rez.lunaCashMinim} (${f(rez.cashMinim)} €). Capitalul nu acoperă perioada de start.`
+      mesaj: `Rămâi fără bani în luna ${rez.lunaCashMinim} (${f(rez.cashMinim)} lei). Capitalul nu acoperă perioada de start.`
     });
   } else if (rez.profitNet > 0 && rez.cashMinim < rez.profitNet * 2) {
     alerte.push({
       id: 'cash_fragil', nivel: 'warning', blocheazaGenerare: false,
-      mesaj: `Cash minim foarte redus (${f(rez.cashMinim)} €). Orice întârziere de încasare te blochează.`
+      mesaj: `Cash minim foarte redus (${f(rez.cashMinim)} lei). Orice întârziere de încasare te blochează.`
     });
   }
 
@@ -71,7 +71,7 @@ function evalueazaVerdict(rez, state, config) {
   if (rez.investitieTotala > capital) {
     alerte.push({
       id: 'investitie_peste_capital', nivel: 'danger', blocheazaGenerare: false,
-      mesaj: `Investiția necesară (${f(rez.investitieTotala)} €) depășește capitalul disponibil cu ${f(rez.investitieTotala - capital)} €.`
+      mesaj: `Investiția necesară (${f(rez.investitieTotala)} lei) depășește capitalul disponibil cu ${f(rez.investitieTotala - capital)} lei.`
     });
   }
 

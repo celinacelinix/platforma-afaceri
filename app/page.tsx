@@ -121,6 +121,7 @@ export default function LandingPage() {
     
     // Save to localStorage for checkout
     localStorage.setItem('pendingSimParams', params.toString());
+    localStorage.removeItem('proiect_curent'); // proiect nou: pornim din valorile calculate
 
     // Check if user is logged in & paid
     const supabase = createBrowserClient(

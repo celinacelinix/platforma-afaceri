@@ -43,7 +43,9 @@ export function Chapter9({
   const investitPanaAtunci = buget - cashRamas;
   
   // Active (din buget) - aproximativ 70% este investiție în active (echipamente/amenajare) cf. buildState
-  const investitii = [{ nume: 'Echipamente și amenajare', valoare: buget * 0.7 }];
+  const liniiInv = (state?.investitie as { nume: string; valoare: number }[] | undefined) || [];
+  const investitii = liniiInv.length > 0 ? liniiInv : [{ nume: 'Echipamente și amenajare', valoare: buget * 0.7 }];
+  const totalInvestitie = investitii.reduce((s, i) => s + (Number(i.valoare) || 0), 0);
 
   const sumaRecuperabila = investitii.reduce((acc, inv) => {
     const pct = recupPct[inv.nume] ?? 40;
@@ -94,8 +96,8 @@ export function Chapter9({
         <MissionCard 
           fieldKey="cost_echipament" 
           status={missionStatus.cost_echipament as any} 
-          value={Math.round(buget * 0.7)} 
-          onConfirm={(v) => onConfirmMission('cost_echipament', Math.round(v / 0.7))} 
+          value={Math.round(totalInvestitie)} 
+          onConfirm={(v) => onConfirmMission('cost_echipament', v)} 
         />
         <div style={{ marginTop: 16 }} />
         <div style={t.tableWrap}>

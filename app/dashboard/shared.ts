@@ -140,7 +140,8 @@ export function buildState(
   buget: number, suprafata: number, meniu: MenuItem[], cheltuieli: CheltuialaItem[],
   stocuri: StocItem[], clientiZi: number, pierderiPct: number, rampaMuni: number,
   preDeschidereMuni: number, angajati: number, salariuMediu: number,
-  scenariu: 'pesimist' | 'realist' | 'optimist' = 'realist'
+  scenariu: 'pesimist' | 'realist' | 'optimist' = 'realist',
+  investitie?: { nume: string; valoare: number }[]
 ) {
   return {
     domeniu: 'restaurant', tip_zona: 'centru', tier: 'tier_3',
@@ -151,7 +152,9 @@ export function buildState(
     cheltuieli: cheltuieli.map(({ nume, categorie, valoare, tip }) => ({ nume, categorie, valoare, tip })),
     stocuri: stocuri.map(({ categorie, pct_din_marfa, zile_stoc, pierderi_pct, termen_plata_zile }) =>
       ({ categorie, pct_din_marfa, zile_stoc, pierderi_pct, termen_plata_zile })),
-    investitie: [{ nume: 'echipament', valoare: buget * 0.7 }],
+    investitie: investitie && investitie.length > 0
+      ? investitie.map(({ nume, valoare }) => ({ nume, valoare }))
+      : [{ nume: 'echipament', valoare: buget * 0.7 }],
     capital_initial: buget, suprafata_mp: suprafata || 90, chirie_per_mp: 0,
     scenariu, mod_flux: 'medie', platitor_tva: false, cota_tva: 0,
     cota_impozit: 16, regim_impozit: 'profit', venituri_extra: [], surse: {},
