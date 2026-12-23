@@ -1,0 +1,318 @@
+'use client';
+
+import { useSearchParams, useRouter } from 'next/navigation';
+import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
+import {
+  BarChart, Bar, Cell, XAxis, YAxis, Tooltip,
+  ResponsiveContainer, ReferenceLine,
+} from 'recharts';
+import engine from '@/engine/src/engine.js';
+import verdict from '@/engine/src/verdict.js';
+import config from '@/engine/configs/restaurant.test.json';
+import Capitol, { FieldDef } from '../components/Capitol';
+import Capitol2Ghidat from '../components/Capitol2Ghidat';
+
+import {
+  asambleazaCapitol1, asambleazaCapitol2, asambleazaCapitol3,
+  asambleazaCapitol4, asambleazaCapitol5, asambleazaCapitol8, asambleazaCapitol10
+} from '../../lib/asambleazaPlan';
+import { createClient } from '@/lib/supabase';
+
+
+import { ACCENT, CAT_LABELS, CAT_ORDER, CheltuialaItem, MenuItem, StocItem, TipCheltuiala, fmt } from './shared';
+import { Slider } from './Widgets';
+import { Chapter7 } from './Chapter7';
+import { cc, sk, t } from './styles';
+
+
+let nextMenuId        = 3;
+let nextCheltuialaId  = 10;
+let nextStocId        = 10;
+export function MenuTable({ meniu, onChange }: { meniu: MenuItem[]; onChange: (m: MenuItem[]) => void }) {
+  const mixTotal = meniu.reduce((s, r) => s + (Number(r.mix_pct) || 0), 0);
+  function updateRow(id: number, field: keyof MenuItem, raw: string) {
+    onChange(meniu.map(r =>
+      r.id === id ? { ...r, [field]: field === 'nume' ? raw : raw === '' ? 0 : Number(raw) } : r,
+    ));
+  }
+  function deleteRow(id: number) { onChange(meniu.filter(r => r.id !== id)); }
+  function addRow() {
+    onChange([...meniu, { id: nextMenuId++, nume: 'Produs nou', pret: 0, cost: 0, mix_pct: 0 }]);
+  }
+  return (
+    <div>
+      <div style={t.tableWrap}>
+        <table style={t.table}>
+          <thead>
+            <tr>
+              <th style={t.thLeft}>Produs</th>
+              <th style={t.thRight}>Preț (lei)</th>
+              <th style={t.thRight}>Cost (lei)</th>
+              <th style={t.thRight}>Mix %</th>
+              <th style={t.thRight}>Marjă</th>
+              <th style={t.thDel} />
+            </tr>
+          </thead>
+          <tbody>
+            {meniu.map(row => {
+              const marja = row.pret > 0
+                ? (((Number(row.pret) - Number(row.cost)) / Number(row.pret)) * 100).toFixed(1) + '%'
+                : '—';
+              return (
+                <tr key={row.id} style={t.tr}>
+                  <td style={t.tdLeft}>
+                    <input value={row.nume} onChange={e => updateRow(row.id, 'nume', e.target.value)} style={t.inputText} />
+                  </td>
+                  <td style={t.tdRight}>
+                    <input type="number" value={row.pret || ''} onChange={e => updateRow(row.id, 'pret', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
+                  </td>
+                  <td style={t.tdRight}>
+                    <input type="number" value={row.cost || ''} onChange={e => updateRow(row.id, 'cost', e.target.value)} style={t.inputNum} min={0} placeholder="0" />
+                  </td>
+                  <td style={t.tdRight}>
+                    <input type="number" value={row.mix_pct || ''} onChange={e => updateRow(row.id, 'mix_pct', e.target.value)} style={t.inputNum} min={0} max={100} placeholder="0" />
+                  </td>
+                  <td style={{ ...t.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>{marja}</td>
+                  <td style={t.tdDel}>
+                    <button onClick={() => deleteRow(row.id)} style={t.delBtn} title="Șterge">×</button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      {meniu.length > 0 && Math.abs(mixTotal - 100) > 0.5 && (
+        <p style={t.mixWarn}>Mixul însumează {mixTotal.toFixed(0)}% — se normalizează automat.</p>
+      )}
+      <button onClick={addRow} className="btn-accent-ghost" style={t.addBtn}>+ Adaugă produs</button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// CheltuieliTable
+// ---------------------------------------------------------------------------
+
+export function CheltuieliTable({
+  cheltuieli, venitLunar, onChange,
+}: {
+  cheltuieli: CheltuialaItem[]; venitLunar: number; onChange: (c: CheltuialaItem[]) => void;
+}) {
+  function updateRow(id: number, field: keyof CheltuialaItem, val: string) {
+    onChange(cheltuieli.map(r => {
+      if (r.id !== id) return r;
+      if (field === 'tip') return { ...r, tip: val as TipCheltuiala };
+      if (field === 'categorie') return { ...r, categorie: val };
+      if (field === 'nume') return { ...r, nume: val };
+      return { ...r, [field]: val === '' ? 0 : Number(val) };
+    }));
+  }
+  function deleteRow(id: number) { onChange(cheltuieli.filter(r => r.id !== id)); }
+  function addRow() {
+    onChange([...cheltuieli, { id: nextCheltuialaId++, nume: 'Cheltuială nouă', categorie: 'operational', valoare: 0, tip: 'fix' }]);
+  }
+  const groups = CAT_ORDER
+    .map(cat => ({ cat, rows: cheltuieli.filter(r => r.categorie === cat) }))
+    .filter(g => g.rows.length > 0);
+  const uncategorised = cheltuieli.filter(r => !CAT_ORDER.includes(r.categorie));
+  if (uncategorised.length > 0) groups.push({ cat: 'other', rows: uncategorised });
+  function subtotalLei(rows: CheltuialaItem[]) {
+    return rows.reduce((s, r) => {
+      const v = Number(r.valoare) || 0;
+      return s + (r.tip === 'pct_venit' ? (venitLunar * v) / 100 : v);
+    }, 0);
+  }
+  const totalGeneral = cheltuieli.reduce((s, r) => {
+    const v = Number(r.valoare) || 0;
+    return s + (r.tip === 'pct_venit' ? (venitLunar * v) / 100 : v);
+  }, 0);
+  return (
+    <div>
+      <div style={cc.tableWrap}>
+        <table style={cc.table}>
+          <thead>
+            <tr>
+              <th style={cc.thCat} />
+              <th style={cc.thLeft}>Nume</th>
+              <th style={cc.thRight}>Valoare</th>
+              <th style={{ ...cc.thRight, minWidth: 110 }}>Tip</th>
+              <th style={cc.thRight}>Echivalent / lună</th>
+              <th style={cc.thDel} />
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map(({ cat, rows }) => {
+              const sub = subtotalLei(rows);
+              const subPct = venitLunar > 0 ? (sub / venitLunar) * 100 : 0;
+              return [
+                <tr key={`hdr-${cat}`} style={cc.trCatHeader}>
+                  <td colSpan={6} style={cc.catHeaderCell}>{CAT_LABELS[cat] ?? cat}</td>
+                </tr>,
+                ...rows.map(row => (
+                  <tr key={row.id} style={cc.tr}>
+                    <td style={cc.tdCat} />
+                    <td style={cc.tdLeft}>
+                      <input value={row.nume} onChange={e => updateRow(row.id, 'nume', e.target.value)} style={cc.inputText} />
+                    </td>
+                    <td style={cc.tdRight}>
+                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 4 }}>
+                        <input type="number" value={row.valoare || ''} onChange={e => updateRow(row.id, 'valoare', e.target.value)} style={cc.inputNum} min={0} placeholder="0" />
+                        <span style={cc.unit}>{row.tip === 'pct_venit' ? '%' : 'lei'}</span>
+                      </div>
+                    </td>
+                    <td style={cc.tdRight}>
+                      <select value={row.tip} onChange={e => updateRow(row.id, 'tip', e.target.value)} style={cc.select}>
+                        <option value="fix">fix</option>
+                        <option value="pct_venit">% din venit</option>
+                      </select>
+                    </td>
+                    <td style={{ ...cc.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>
+                      {row.tip === 'pct_venit'
+                        ? `≈ ${fmt((venitLunar * (Number(row.valoare) || 0)) / 100)} lei`
+                        : `${fmt(Number(row.valoare) || 0)} lei`}
+                    </td>
+                    <td style={cc.tdDel}>
+                      <button onClick={() => deleteRow(row.id)} style={cc.delBtn} title="Șterge">×</button>
+                    </td>
+                  </tr>
+                )),
+                <tr key={`sub-${cat}`} style={cc.trSubtotal}>
+                  <td style={cc.tdCat} />
+                  <td style={{ ...cc.tdSubtotal, color: '#6b7280', fontSize: '0.75rem', fontStyle: 'italic' }}>
+                    Subtotal {CAT_LABELS[cat] ?? cat}
+                  </td>
+                  <td colSpan={2} style={{ ...cc.tdSubtotal, textAlign: 'right', fontWeight: 600 }}>
+                    {fmt(sub)} lei
+                  </td>
+                  <td style={{ ...cc.tdSubtotal, textAlign: 'right', color: '#6b7280', fontSize: '0.8125rem' }}>
+                    {subPct.toFixed(1)}% din venit
+                  </td>
+                  <td style={cc.tdDel} />
+                </tr>,
+              ];
+            })}
+            <tr style={cc.trTotal}>
+              <td style={cc.tdCat} />
+              <td style={cc.tdTotal}>Total cheltuieli</td>
+              <td colSpan={2} style={{ ...cc.tdTotal, textAlign: 'right' as const }}>
+                {fmt(totalGeneral)} lei
+              </td>
+              <td style={{ ...cc.tdTotal, textAlign: 'right' as const, color: '#6b7280' }}>
+                {venitLunar > 0 ? ((totalGeneral / venitLunar) * 100).toFixed(1) : '—'}% din venit
+              </td>
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <button onClick={addRow} className="btn-accent-ghost" style={cc.addBtn}>+ Adaugă cheltuială</button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Slider
+// ---------------------------------------------------------------------------
+
+export function StocuriTable({
+  stocuri, consumLunar, capitalBlocat, creditFurnizor, onChange,
+}: {
+  stocuri: StocItem[]; consumLunar: number; capitalBlocat: number;
+  creditFurnizor: number; onChange: (s: StocItem[]) => void;
+}) {
+  function updateRow(id: number, field: keyof StocItem, raw: string) {
+    onChange(stocuri.map(r =>
+      r.id === id ? { ...r, [field]: field === 'categorie' ? raw : raw === '' ? 0 : Number(raw) } : r,
+    ));
+  }
+  function deleteRow(id: number) { onChange(stocuri.filter(r => r.id !== id)); }
+  function addRow() {
+    onChange([...stocuri, {
+      id: nextStocId++, categorie: 'Categorie nouă',
+      pct_din_marfa: 0, zile_stoc: 7, pierderi_pct: 0, termen_plata_zile: 14,
+    }]);
+  }
+  function capitalBlocatRand(row: StocItem) {
+    if (!consumLunar || !row.zile_stoc) return 0;
+    const consumCat = consumLunar * ((Number(row.pct_din_marfa) || 0) / 100);
+    return (consumCat / 30) * (Number(row.zile_stoc) || 0);
+  }
+  const totalPct = stocuri.reduce((s, r) => s + (Number(r.pct_din_marfa) || 0), 0);
+  const pierderiPonderate = totalPct > 0
+    ? stocuri.reduce((s, r) => s + ((Number(r.pct_din_marfa) || 0) / totalPct) * (Number(r.pierderi_pct) || 0), 0)
+    : 0;
+  return (
+    <div>
+      <p style={sk.explainer}>
+        Zile stoc = cât capital blochezi în marfă. Pierderi % = cât din marfă arunci. Sunt lucruri diferite.
+      </p>
+      <div style={sk.tableWrap}>
+        <table style={sk.table}>
+          <thead>
+            <tr>
+              <th style={sk.thLeft}>Categorie</th>
+              <th style={sk.thRight}>% din marfă</th>
+              <th style={sk.thRight}>Zile stoc</th>
+              <th style={sk.thRight}>Pierderi %</th>
+              <th style={sk.thRight}>Termen plată (zile)</th>
+              <th style={sk.thRight}>Capital blocat</th>
+              <th style={sk.thDel} />
+            </tr>
+          </thead>
+          <tbody>
+            {stocuri.map(row => (
+              <tr key={row.id} style={sk.tr}>
+                <td style={sk.tdLeft}>
+                  <input value={row.categorie} onChange={e => updateRow(row.id, 'categorie', e.target.value)} style={sk.inputText} />
+                </td>
+                <td style={sk.tdRight}>
+                  <input type="number" value={row.pct_din_marfa || ''} onChange={e => updateRow(row.id, 'pct_din_marfa', e.target.value)} style={sk.inputNum} min={0} max={100} placeholder="0" />
+                  <span style={sk.unit}>%</span>
+                </td>
+                <td style={sk.tdRight}>
+                  <input type="number" value={row.zile_stoc || ''} onChange={e => updateRow(row.id, 'zile_stoc', e.target.value)} style={sk.inputNum} min={0} placeholder="0" />
+                  <span style={sk.unit}>z</span>
+                </td>
+                <td style={sk.tdRight}>
+                  <input type="number" value={row.pierderi_pct || ''} onChange={e => updateRow(row.id, 'pierderi_pct', e.target.value)} style={sk.inputNum} min={0} max={100} placeholder="0" />
+                  <span style={sk.unit}>%</span>
+                </td>
+                <td style={sk.tdRight}>
+                  <input type="number" value={row.termen_plata_zile || ''} onChange={e => updateRow(row.id, 'termen_plata_zile', e.target.value)} style={sk.inputNum} min={0} placeholder="0" />
+                  <span style={sk.unit}>z</span>
+                </td>
+                <td style={{ ...sk.tdRight, color: '#6b7280', fontSize: '0.8125rem' }}>
+                  {fmt(capitalBlocatRand(row))} lei
+                </td>
+                <td style={sk.tdDel}>
+                  <button onClick={() => deleteRow(row.id)} style={sk.delBtn} title="Șterge">×</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <button onClick={addRow} className="btn-accent-ghost" style={sk.addBtn}>+ Adaugă categorie</button>
+      <div style={sk.summary}>
+        <div style={sk.summaryItem}>
+          <span style={sk.summaryLabel}>Pierderi medii ponderate</span>
+          <span style={sk.summaryValue}>{pierderiPonderate.toFixed(1)}%</span>
+        </div>
+        <div style={sk.summaryItem}>
+          <span style={sk.summaryLabel}>Capital blocat total</span>
+          <span style={sk.summaryValue}>{fmt(capitalBlocat)} lei</span>
+        </div>
+        <div style={sk.summaryItem}>
+          <span style={sk.summaryLabel}>Credit furnizor</span>
+          <span style={{ ...sk.summaryValue, color: ACCENT }}>{fmt(creditFurnizor)} lei</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Chapter7 – tab types
+// ---------------------------------------------------------------------------
+
