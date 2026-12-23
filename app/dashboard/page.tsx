@@ -450,7 +450,12 @@ function DashboardInner() {
       <header style={lay.pageHeader} className="page-header">
         <div style={lay.pageHeaderInner} className="page-header-inner">
           <div>
-            {subtitle && <p style={{ ...lay.pageSub, margin: 0, fontSize: '0.9375rem', fontWeight: 500, color: '#111' }}>{subtitle}</p>}
+            <h1 style={{ ...lay.pageTitle, fontSize: '1.0625rem' }}>
+              {String(tipAfacere).toLowerCase().includes('restaurant') ? 'Planul restaurantului tău' : 'Planul afacerii tale'}
+            </h1>
+            <p style={{ ...lay.pageSub, margin: 0 }}>
+              {[concept, localitate, tipZona, suprafata ? `${suprafata} mp` : '', buget ? `buget ${buget.toLocaleString('ro-RO')} lei` : ''].filter(Boolean).join(' · ')}
+            </p>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} className="header-actions">
             {renderBlurred(<ScenariuSwitcher value={scenariu} onChange={setScenariu} />)}
