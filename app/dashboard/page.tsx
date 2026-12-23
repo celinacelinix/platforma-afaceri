@@ -199,6 +199,18 @@ function DashboardInner() {
       setPersonalRaw((s.personal as PostPersonal[]) ?? [
         { id: 'medie', nume: 'Personal (medie)', nr: Number(s.angajati ?? 6), brut: Number(s.salariuMediu ?? 4000), origine: 'estimat' },
       ]);
+      // Proiecte salvate înainte de listele detaliate: refacem listele de pornire
+      const invSalvata = s.investitie as LinieInvestitie[] | undefined;
+      const veche = !invSalvata || !invSalvata.some(l => l.grup);
+      if (veche && String(s.tipAfacere ?? 'restaurant').toLowerCase().includes('restaurant') && s.concept && s.suprafata) {
+        const d = derivaRestaurant({
+          concept: String(s.concept), localitate: String(s.localitate ?? ''),
+          tipZona: String(s.tipZona ?? 'centru'), suprafata: Number(s.suprafata),
+        });
+        setInvestitie(d.investitie);
+        setCheltuieli(d.cheltuieli);
+        return;
+      }
       setInvestitie((s.investitie as LinieInvestitie[]) ?? [
         { id: 'echipament', nume: 'Echipamente și amenajare', valoare: Number(s.buget ?? bugetParam) * 0.7, origine: 'estimat' },
       ]);
