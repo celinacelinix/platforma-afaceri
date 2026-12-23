@@ -2,6 +2,19 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 export async function middleware(request: NextRequest) {
+  // Daca lipsesc cheile Supabase (ex: preview Vercel fara variabile), nu bloca site-ul
+  if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
+    return NextResponse.next({ request })
+  }
+  try {
+    return await ruleaza(request)
+  } catch (e) {
+    console.error('middleware error', e)
+    return NextResponse.next({ request })
+  }
+}
+
+async function ruleaza(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   })
