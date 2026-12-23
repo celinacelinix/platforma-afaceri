@@ -56,6 +56,24 @@
         { "nume": "Doar băutură", "compo": ["limonada"], "mix": 7 }
       ]
     },
+    "food_truck": {
+      "produse": [
+        { "id": "burger", "cat": "fp", "nume": "Burger", "pret": 28, "cost": 8.5 },
+        { "id": "shaorma", "cat": "fp", "nume": "Shaorma / wrap", "pret": 26, "cost": 7.5 },
+        { "id": "hotdog", "cat": "fp", "nume": "Hot-dog / sandviș", "pret": 20, "cost": 6 },
+        { "id": "cartofi", "cat": "ap", "nume": "Cartofi prăjiți", "pret": 12, "cost": 2.8 },
+        { "id": "suc", "cat": "bt", "nume": "Suc / apă la sticlă", "pret": 9, "cost": 2.4 },
+        { "id": "limonada", "cat": "bt", "nume": "Limonadă", "pret": 12, "cost": 2.4 },
+        { "id": "cafea", "cat": "bt", "nume": "Cafea", "pret": 9, "cost": 1.6 }
+      ],
+      "cosuri": [
+        { "nume": "Burger + cartofi + suc", "compo": ["burger", "cartofi", "suc"], "mix": 35 },
+        { "nume": "Shaorma + băutură", "compo": ["shaorma", "limonada"], "mix": 25 },
+        { "nume": "Doar burger / sandviș", "compo": ["hotdog"], "mix": 20 },
+        { "nume": "Cartofi + băutură", "compo": ["cartofi", "suc"], "mix": 10 },
+        { "nume": "Doar cafea", "compo": ["cafea"], "mix": 10 }
+      ]
+    },
     "cafenea": {
       "produse": [
         { "id": "brunch", "cat": "fp", "nume": "Brunch (ouă, avocado toast)", "pret": 38, "cost": 11.5 },

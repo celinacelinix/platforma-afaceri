@@ -289,6 +289,14 @@
         ]
       ]
     },
+    "food_truck": {
+      "label": "Food truck",
+      "rotatii_zi": 1,
+      "mult_investitie": 1,
+      "meniu": [
+        ["Burger / shaorma + băutură", 38, 11.5, 100]
+      ]
+    },
     "fast_casual": {
       "label": "Fast-Casual / Street Food",
       "rotatii_zi": 3.5,

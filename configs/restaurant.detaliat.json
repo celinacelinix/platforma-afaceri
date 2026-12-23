@@ -26,16 +26,69 @@
     "traditional": { "zile": 7, "ore": 12 },
     "livrari": { "zile": 7, "ore": 12 }
   },
+  "profiluri": {
+    "bistro": { "program": { "zile": 6, "ore": 10 } },
+    "fast_casual": { "program": { "zile": 6, "ore": 10 } },
+    "pizzerie": { "program": { "zile": 6, "ore": 10 } },
+    "traditional": { "program": { "zile": 6, "ore": 10 } },
+    "livrari": { "program": { "zile": 6, "ore": 10 } },
+    "fine_dining": { "program": { "zile": 5, "ore": 6 } },
+    "cafenea": {
+      "program": { "zile": 7, "ore": 11 },
+      "personal_exclus": ["chef", "bucatar", "spalator", "manager"],
+      "personal_regula": {
+        "ajutor_bucatar": { "min_locuri": 15, "baza": 1 },
+        "barman": { "per_locuri": 25, "min": 1 },
+        "ospatar": { "min_locuri": 20, "per_locuri": 30, "min": 1 }
+      },
+      "personal_nume": { "barman": "Barista", "ajutor_bucatar": "Ajutor preparate (sandvișuri, patiserie)" },
+      "investitie_exclus": ["i_aragaz", "i_cuptor", "i_friteuza", "i_gratar", "i_hota", "i_masa_lucru", "i_rafturi", "i_roboti", "i_masa_frig", "i_congelator", "i_ventilatie"],
+      "investitie_extra": [
+        { "id": "i_espressor", "grup": "bucatarie", "nume": "Espressor profesional", "cant": { "fix": 1 }, "unitate": "buc", "pu": 22000, "origine": "estimat", "nota": "Nu am găsit un preț verificat; estimare orientativă (variază mult cu modelul: 1, 2 sau 3 grupuri)." },
+        { "id": "i_rasnita", "grup": "bucatarie", "nume": "Râșniță de cafea profesională", "cant": { "fix": 1 }, "unitate": "buc", "pu": 5000, "origine": "estimat", "nota": "Estimare orientativă." },
+        { "id": "i_vitrina", "grup": "refrigerare", "nume": "Vitrină frigorifică pentru patiserie și deserturi", "cant": { "fix": 1 }, "unitate": "buc", "pu": 6000, "origine": "estimat", "nota": "Estimare orientativă." },
+        { "id": "i_blender", "grup": "bucatarie", "nume": "Blender, mixer lapte, filtre, accesorii bar", "cant": { "fix": 1 }, "unitate": "set", "pu": 4000, "origine": "estimat", "nota": "Estimare orientativă." }
+      ],
+      "cheltuieli_exclus": [3],
+      "nota": "Cafenea: fără bucătărie completă; echipa e mică (barista + ajutor), iar investiția pornește de la espressor, râșniță și vitrine, nu de la echipamente de gătit."
+    },
+    "food_truck": {
+      "program": { "zile": 6, "ore": 8 },
+      "locuri_fix": 0,
+      "clienti_zi_fix": 70,
+      "personal_exclus": ["chef", "manager", "barman", "ospatar", "spalator", "ajutor_bucatar"],
+      "personal_regula": { "bucatar": { "baza": 1 } },
+      "personal_nume": { "bucatar": "Bucătar / operator food truck" },
+      "personal_extra": [
+        { "id": "casier", "zona": "sala", "nume": "Casier / ajutor la comenzi", "brut": "minim", "origine": "estimat", "nota": "Salariul minim; estimare (un singur om poate lucra și singur, la volum mic).", "regula": { "baza": 1 }, "program": true }
+      ],
+      "investitie_doar": ["i_friteuza", "i_gratar", "i_pos_tableta", "i_amef", "i_srl", "i_autorizatii", "i_marketing", "i_uniforme", "i_ustensile", "i_vase_gatit"],
+      "investitie_extra": [
+        { "id": "i_vehicul", "grup": "bucatarie", "nume": "Remorcă / rulotă food truck (cumpărare sau amenajare)", "cant": { "fix": 1 }, "unitate": "buc", "pu": 70000, "origine": "estimat", "nota": "Nu am găsit un preț verificat; estimare orientativă. Variază foarte mult (rulotă second-hand față de vehicul nou echipat)." },
+        { "id": "i_frigider_mic", "grup": "refrigerare", "nume": "Frigider și congelator compacte", "cant": { "fix": 1 }, "unitate": "set", "pu": 6000, "origine": "estimat", "nota": "Estimare orientativă." },
+        { "id": "i_generator", "grup": "bucatarie", "nume": "Generator / alimentare electrică și butelii", "cant": { "fix": 1 }, "unitate": "set", "pu": 5000, "origine": "estimat", "nota": "Estimare orientativă." },
+        { "id": "i_branding", "grup": "amenajare", "nume": "Branding vehicul (folie, meniu exterior, banner)", "cant": { "fix": 1 }, "unitate": "set", "pu": 4000, "origine": "estimat", "nota": "Estimare orientativă." }
+      ],
+      "cheltuieli_exclus": [2, 3, 4, 5, 9, 10, 13, 15, 16],
+      "chirie_fixa": { "nume": "Taxă loc / parcare / evenimente", "valoare": 1500, "nota": "Un food truck nu plătește chirie pe metru pătrat, ci o taxă pentru locul de parcare sau pentru evenimente; 1.500 lei/lună e o estimare orientativă și diferă mult între orașe." },
+      "cheltuieli_extra": [
+        { "id": 101, "nume": "Combustibil și butelii", "categorie": "operational", "calc": "fix", "valoare": 800, "origine": "estimat", "nota": "Estimare orientativă." },
+        { "id": 102, "nume": "Asigurare și revizie vehicul", "categorie": "operational", "calc": "fix", "valoare": 400, "origine": "estimat", "nota": "Estimare orientativă (sumă anuală împărțită pe 12)." },
+        { "id": 103, "nume": "Electricitate și apă (alimentare, rezervoare)", "categorie": "spatiu", "calc": "fix", "valoare": 400, "origine": "estimat", "nota": "Estimare orientativă." }
+      ],
+      "nota": "Food truck: fără sală, fără chirie pe metru pătrat, echipă de 1–2 persoane, investiție dominată de vehicul și echipamentele de gătit."
+    }
+  },
   "acoperire_program": {
     "ore_norma_saptamana": 40,
-    "pondere_varf": 0.6,
-    "nota": "Estimare a platformei, nu o sursă: pentru posturile din bucătărie, bar și sală, numărul de persoane = persoane necesare în orele de vârf × (ore deschis pe săptămână ÷ 40) × 0,6, pentru că în afara orelor de vârf lucrează mai puțini oameni. Rotunjit, minim 1. Conducerea (bucătar-șef, manager, proprietar) nu se înmulțește."
+    "pondere_varf": 0.5,
+    "nota": "Estimare a platformei, nu o sursă: pentru posturile din bucătărie, bar și sală, numărul de persoane = persoane necesare în orele de vârf × (ore deschis pe săptămână ÷ 40) × 0,5, pentru că în afara orelor de vârf lucrează mai puțini oameni. Rotunjit, minim 1. Conducerea (bucătar-șef, manager, proprietar) nu se înmulțește."
   },
   "zone_personal": { "conducere": "Conducere", "bucatarie": "Bucătărie", "bar": "Bar", "sala": "Sală", "ajutor": "Ajutor și curățenie" },
   "personal": [
     { "id": "proprietar", "zona": "conducere", "nume": "Proprietar / administrator", "brut": "minim", "origine": "estimat", "sursa": "salariu_minim", "nota": "Te plătești și pe tine, cel puțin la salariul minim; poți pune 0 dacă nu îți iei salariu.", "regula": { "baza": 1 }, "program": false },
     { "id": "manager", "zona": "conducere", "nume": "Manager de sală", "net": 5500, "origine": "estimat", "nota": "Nu am găsit un salariu verificat pentru manager de restaurant; 5.500 lei net e o estimare.", "regula": { "min_locuri": 60, "baza": 1 }, "program": false },
-    { "id": "chef", "zona": "bucatarie", "nume": "Bucătar-șef", "net": 6500, "origine": "estimat", "sursa": "bugetul_salarii", "nota": "Sursa dă „peste 8.000 lei” doar pentru restaurante de top; pentru un local mic am pus 6.500 lei net, estimat.", "regula": { "min_locuri": 30, "baza": 1 }, "program": false },
+    { "id": "chef", "zona": "bucatarie", "nume": "Bucătar-șef", "net": 6500, "origine": "estimat", "sursa": "bugetul_salarii", "nota": "Sursa dă „peste 8.000 lei” doar pentru restaurante de top; pentru un local mic am pus 6.500 lei net, estimat.", "regula": { "min_locuri": 50, "baza": 1 }, "program": false },
     { "id": "bucatar", "zona": "bucatarie", "nume": "Bucătar", "net": 4500, "origine": "sursa", "sursa": "bugetul_salarii", "nota": "Sursa: 4.500–5.500 lei pentru 3–5 ani experiență (nu spune brut sau net); am pus valoarea de jos ca net.", "regula": { "per_locuri": 40, "min": 1 }, "program": true },
     { "id": "ajutor_bucatar", "zona": "bucatarie", "nume": "Ajutor de bucătar", "net": 3300, "origine": "estimat", "sursa": "folositor_ins", "nota": "Fără salariu verificat pe meserie; reper: media INS în restaurante e 3.263–3.489 lei net. 3.300 lei net e estimat.", "regula": { "per_locuri": 40, "min": 1 }, "program": true },
     { "id": "barman", "zona": "bar", "nume": "Barman / barista", "net": 3500, "origine": "sursa", "sursa": "folositor_barista", "nota": "Anunțuri eJobs, oct. 2026: majoritatea 3.000–4.500 lei net; am pus 3.500 lei net.", "regula": { "min_locuri": 25, "per_locuri": 80, "min": 1 }, "program": true },

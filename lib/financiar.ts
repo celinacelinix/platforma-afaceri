@@ -82,8 +82,9 @@ function tierPentru(localitate: string): string {
   return cfgRestaurant.tier_default;
 }
 
-function conceptKey(text: string): string {
+export function conceptKey(text: string): string {
   const t = norm(text);
+  if (t.includes('truck') || t.includes('rulota') || t.includes('mobil')) return 'food_truck';
   if (t.includes('fine')) return 'fine_dining';
   if (t.includes('fast') || t.includes('street')) return 'fast_casual';
   if (t.includes('cafenea') || t.includes('brunch') || t.includes('cafe')) return 'cafenea';
@@ -125,7 +126,9 @@ export function derivaRestaurant(input: {
   }>)[ck];
   const mp = Math.max(Number(input.suprafata) || 90, 15);
 
-  const locuri = Math.max(10, Math.round((mp * g.pondere_sala_din_suprafata.valoare) / g.mp_per_loc.valoare));
+  type Profil = { program?: Program; locuri_fix?: number; clienti_zi_fix?: number; personal_exclus?: string[]; personal_regula?: Record<string, Regula>; personal_nume?: Record<string, string>; personal_extra?: unknown[]; investitie_exclus?: string[]; investitie_doar?: string[]; investitie_extra?: unknown[]; cheltuieli_exclus?: number[]; cheltuieli_extra?: unknown[]; chirie_fixa?: { nume: string; valoare: number; nota: string } };
+  const profil: Profil = ((cfgDet.profiluri as unknown) as Record<string, Profil>)[ck] ?? {};
+  const locuri = profil.locuri_fix != null ? profil.locuri_fix : Math.max(10, Math.round((mp * g.pondere_sala_din_suprafata.valoare) / g.mp_per_loc.valoare));
 
   const chirieTbl = (cfgRestaurant.chirie_eur_per_mp as Record<string, Record<string, { valoare: number; sursa?: string }>>)[tier][zona];
   const chirieEurMp = chirieTbl.valoare;
@@ -134,7 +137,7 @@ export function derivaRestaurant(input: {
 
   const fTier = (cfgRestaurant.factor_clienti_tier as Record<string, number>)[tier] ?? 1;
   const fZona = (cfgRestaurant.factor_clienti_zona as Record<string, number>)[zona] ?? 1;
-  const clientiZi = Math.max(5, Math.round(locuri * concept.rotatii_zi * fTier * fZona));
+  const clientiZi = profil.clienti_zi_fix != null ? profil.clienti_zi_fix : Math.max(5, Math.round(locuri * concept.rotatii_zi * fTier * fZona));
 
   const mc = (cfgMeniu.concepte as Record<string, { produse: ProdusMeniu[]; cosuri: { nume: string; compo: string[]; mix: number }[] }>)[ck];
   const produse: ProdusMeniu[] = mc.produse.map(p => ({ ...p }));
@@ -145,29 +148,31 @@ export function derivaRestaurant(input: {
   const ucmr = mp <= 50 ? 81 : mp <= 100 ? 109 : mp <= 200 ? 136 : mp <= 300 ? 184 : mp <= 400 ? 204 : 273;
   const ddd = ck === 'cafenea' ? 350 : mp <= 100 ? 500 : 800;
   type CheltCfg = { id: number; nume: string; categorie: string; calc: string; valoare?: number; pu?: number; origine: Origine; nota?: string; sursa?: string };
-  const cheltuieli: CheltuialaDefault[] = (cfgDet.cheltuieli as CheltCfg[]).map(c => {
+  const cheltBaza = [...(cfgDet.cheltuieli as CheltCfg[]).filter(c => !(profil.cheltuieli_exclus ?? []).includes(c.id)), ...((profil.cheltuieli_extra ?? []) as CheltCfg[])];
+  const cheltuieli: CheltuialaDefault[] = cheltBaza.map(c => {
     let valoare = c.valoare ?? 0;
     let tip: 'fix' | 'pct_venit' = 'fix';
-    if (c.calc === 'chirie') valoare = chirieLunara;
+    if (c.calc === 'chirie') valoare = profil.chirie_fixa ? profil.chirie_fixa.valoare : chirieLunara;
     else if (c.calc === 'per_mp') valoare = Math.round(mp * (c.pu ?? 0));
     else if (c.calc === 'pct') tip = 'pct_venit';
     else if (c.calc === 'ucmr') valoare = ucmr;
     else if (c.calc === 'ddd') valoare = ddd;
     else if (c.calc === 'marketing') valoare = g.marketing_lei.valoare;
-    return { id: c.id, nume: c.nume, categorie: c.categorie, valoare, tip, origine: c.origine, nota: c.nota, sursaId: c.sursa };
+    const chirieProfil = c.calc === 'chirie' && profil.chirie_fixa;
+    return { id: c.id, nume: chirieProfil ? profil.chirie_fixa!.nume : c.nume, categorie: c.categorie, valoare, tip, origine: chirieProfil ? 'estimat' as Origine : c.origine, nota: chirieProfil ? profil.chirie_fixa!.nota : c.nota, sursaId: c.sursa };
   });
 
   const salMin = g.salariu_minim_brut.valoare;
   const fNet = g.factor_net_din_brut.valoare;
   const program: Program = input.program
-    ?? (cfgDet.program_implicit as Record<string, Program>)[ck] ?? { zile: 7, ore: 12 };
+    ?? profil.program ?? (cfgDet.program_implicit as Record<string, Program>)[ck] ?? { zile: 7, ore: 12 };
   const factorProgram = (program.ore * program.zile) / ACOPERIRE_PROGRAM.ore_norma_saptamana * ACOPERIRE_PROGRAM.pondere_varf;
   type PostCfg = { id: string; zona: string; nume: string; net?: number; brut?: number | string; sursa?: string; origine: Origine; nota?: string; regula: Regula; program: boolean };
   const personal: PostPersonal[] = [];
-  for (const p of cfgDet.personal as PostCfg[]) {
-    const simultan = ck === 'cafenea' && p.id === 'barman'
-      ? Math.max(1, numarPost({ per_locuri: 40, min: 1 }, locuri))
-      : numarPost(p.regula, locuri);
+  const postBaza = [...(cfgDet.personal as PostCfg[]).filter(p => !(profil.personal_exclus ?? []).includes(p.id)), ...((profil.personal_extra ?? []) as PostCfg[])];
+  for (const p0 of postBaza) {
+    const p: PostCfg = { ...p0, regula: profil.personal_regula?.[p0.id] ?? p0.regula, nume: profil.personal_nume?.[p0.id] ?? p0.nume };
+    const simultan = numarPost(p.regula, locuri);
     if (simultan <= 0) continue;
     const nr = p.program ? Math.max(1, Math.round(simultan * factorProgram)) : simultan;
     let brut: number;
@@ -182,11 +187,15 @@ export function derivaRestaurant(input: {
   }
 
   const inv = cfgRestaurant.investitie_eur;
-  const s = locuri / inv.locuri_referinta;
+  const s = (locuri > 0 ? locuri : 20) / inv.locuri_referinta;
   type InvCfg = { id: string; grup: string; nume: string; cant: { fix?: number; x_mp?: number; x_locuri?: number; per_locuri?: number; min?: number }; unitate: string; pu: number; origine: Origine; nota?: string; sursa?: string };
   const grupCfg = cfgDet.grupuri_investitie as { id: string; nume: string; reper_eur: number[] | null; mult: boolean }[];
   const multGrup = new Map(grupCfg.map(x => [x.id, x.mult]));
-  const investitie: LinieInvestitie[] = (cfgDet.investitie as InvCfg[]).map(l => {
+  const invBaza = [
+    ...(cfgDet.investitie as InvCfg[]).filter(l => (profil.investitie_doar ? profil.investitie_doar.includes(l.id) : !(profil.investitie_exclus ?? []).includes(l.id))),
+    ...((profil.investitie_extra ?? []) as InvCfg[]),
+  ];
+  const investitie: LinieInvestitie[] = invBaza.map(l => {
     const c = l.cant;
     let cant = c.fix ?? 1;
     if (c.x_mp) cant = Math.max(1, Math.round(mp * c.x_mp));
@@ -221,4 +230,13 @@ export function agregaPersonal(personal: PostPersonal[]): { angajati: number; sa
   if (angajati <= 0) return { angajati: 0, salariuMediu: 0 };
   const total = personal.reduce((s, p) => s + (Number(p.nr) || 0) * (Number(p.brut) || 0), 0);
   return { angajati, salariuMediu: Math.round(total / angajati) };
+}
+
+// Numarul de locuri folosit si in interfata (0 = fara sala, ex. food truck)
+export function locuriPentru(concept: string, suprafata: number): number {
+  const g = cfgRestaurant.general;
+  const profil = ((cfgDet.profiluri as unknown) as Record<string, { locuri_fix?: number }>)[conceptKey(concept)] ?? {};
+  if (profil.locuri_fix != null) return profil.locuri_fix;
+  const mp = Math.max(Number(suprafata) || 90, 15);
+  return Math.max(10, Math.round((mp * g.pondere_sala_din_suprafata.valoare) / g.mp_per_loc.valoare));
 }

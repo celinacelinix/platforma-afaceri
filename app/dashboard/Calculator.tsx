@@ -66,8 +66,8 @@ export function ClientiCard(p: Props) {
         </p>
         <Slider id="clienti-zi" label="Clienți pe zi" min={10} max={250} step={5} value={p.clientiZi} unit="clienți" onChange={p.setClientiZi} />
         <div style={note}>
-          Localul are aproximativ <strong>{p.locuri} locuri</strong>. {p.clientiZi} clienți pe zi înseamnă că fiecare loc se ocupă de circa{' '}
-          <strong>{rotatii.toFixed(1).replace('.', ',')} ori pe zi</strong>. Fiecare client lasă în medie <strong>{pretMediu.toFixed(0)} lei</strong>,
+          {p.locuri > 0 ? <>Localul are aproximativ <strong>{p.locuri} locuri</strong>. {p.clientiZi} clienți pe zi înseamnă că fiecare loc se ocupă de circa{' '}
+          <strong>{rotatii.toFixed(1).replace('.', ',')} ori pe zi</strong>.</> : <>{p.clientiZi} clienți pe zi.</>} Fiecare client lasă în medie <strong>{pretMediu.toFixed(0)} lei</strong>,
           deci încasezi aproximativ <strong>{fmt(incasariZi)} lei pe zi</strong> (cu TVA inclus în prețuri).
           {typeof plafon === 'number' && plafon > 0 && p.clientiZi > plafon && (
             <span style={{ color: '#b91c1c' }}> Atenție: peste ce încap fizic locurile tale ({fmt(plafon)} clienți/zi).</span>
