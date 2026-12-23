@@ -18,7 +18,7 @@ type Coloana = { id: string; eticheta: string; tip: 'text' | 'numar'; scurt?: bo
 export type Bloc = {
   id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel' | 'autorizatii';
   elemente?: Element[]; surse?: string[];
-  label?: string; ajutor?: string; nu_stiu?: boolean; obligatoriu?: boolean; optiuni?: Optiune[];
+  label?: string; ajutor?: string; nu_stiu?: boolean; custom?: boolean; obligatoriu?: boolean; optiuni?: Optiune[];
   icon?: string; titlu?: string; instructiune?: string; input?: 'bifa' | 'numar';
   eticheta?: string; unitate?: string; compara_pret?: boolean;
   coloane?: Coloana[]; max?: number; max_label?: string; randuri_initiale?: number;
@@ -59,6 +59,7 @@ export default function CapitolBlocuri({
   const isSaved = !!chapterData?.isSaved;
   const [deschis, setDeschis] = useState(!isSaved);
   const [editIdx, setEditIdx] = useState<number | null>(null);
+  const [altTxt, setAltTxt] = useState<Record<string, string>>({});
 
   useEffect(() => { onComplete?.(isSaved); if (isSaved) setDeschis(false); }, [isSaved]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -71,6 +72,17 @@ export default function CapitolBlocuri({
     const z = norm(zonaForm);
     return b.optiuni?.find(o => o.zone?.some(x => norm(x) === z))?.id;
   }
+  const altMulti = (b: Bloc): string[] => {
+    const a = formData[b.id + '_alt'];
+    return Array.isArray(a) ? (a as string[]) : [];
+  };
+  const adaugaAlt = (b: Bloc) => {
+    const t = (altTxt[b.id] || '').trim();
+    if (!t) return;
+    const cur = altMulti(b);
+    if (!cur.includes(t)) set(b.id + '_alt', [...cur, t]);
+    setAltTxt(p => ({ ...p, [b.id]: '' }));
+  };
   const stareAut = (b: Bloc, e: Element): StareAut => {
     const st = (formData[b.id] as Record<string, StareAut> | undefined) || {};
     return st[e.id] ?? (e.obligatoriu === 'da' ? 'nu_am' : 'nu_se_aplica');
@@ -97,13 +109,18 @@ export default function CapitolBlocuri({
       if (b.tip === 'alege_una' && typeof val === 'string') {
         const o = b.optiuni?.find(x => x.id === val);
         if (o) { v[b.id] = o.text; raw[b.id] = o.id; }
-      } else if (b.tip === 'alege_multi' && Array.isArray(val) && val.length) {
-        const txt = (val as string[]).map(id => b.optiuni?.find(x => x.id === id)?.text).filter(Boolean) as string[];
+        else if (val === '_custom') {
+          const t = String(formData[b.id + '_alt'] ?? '').trim();
+          if (t) { v[b.id] = t; raw[b.id] = '_custom'; }
+        }
+      } else if (b.tip === 'alege_multi' && ((Array.isArray(val) && val.length) || altMulti(b).length)) {
+        const txt = [...((val as string[]) || []).map(id => b.optiuni?.find(x => x.id === id)?.text).filter(Boolean) as string[], ...altMulti(b)];
         if (txt.length) v[b.id] = listaRo(txt);
         if (b.optiuni?.some(o => o.masura)) {
-          const m = (val as string[]).map(id => b.optiuni?.find(x => x.id === id)).filter((o): o is Optiune => !!o && !!o.masura)
+          const m = ((val as string[]) || []).map(id => b.optiuni?.find(x => x.id === id)).filter((o): o is Optiune => !!o && !!o.masura)
             .map(o => `${o.text} (măsură: ${o.masura})`);
-          if (m.length) v[b.id + '_masuri'] = m.join('; ');
+          const toate = [...m, ...altMulti(b)];
+          if (toate.length) v[b.id + '_masuri'] = toate.join('; ');
         }
       } else if (b.tip === 'misiune' && b.input === 'bifa' && val) {
         v[b.id + '_bifat'] = 'da';
@@ -198,6 +215,8 @@ export default function CapitolBlocuri({
 
   const lipsa = blocuri.filter(b => b.obligatoriu).filter(b => {
     const v = valoare(b);
+    if (v === '_custom') return !String(formData[b.id + '_alt'] ?? '').trim();
+    if (b.tip === 'alege_multi' && altMulti(b).length > 0) return false;
     return Array.isArray(v) ? v.length === 0 : !v;
   });
   const blocanta = alerte.some(a => a.tip === 'blocant');
@@ -205,6 +224,8 @@ export default function CapitolBlocuri({
   const raspunse = intrebari.filter(b => {
     const v = valoare(b);
     if (b.tip === 'tabel') return Array.isArray(v) && (v as Row[]).some(r => (r.nume || '').trim());
+    if (v === '_custom') return !!String(formData[b.id + '_alt'] ?? '').trim();
+    if (b.tip === 'alege_multi' && altMulti(b).length > 0) return true;
     return Array.isArray(v) ? v.length > 0 : !!v;
   }).length;
   const misiuni = blocuri.filter(b => b.tip === 'misiune');
@@ -246,12 +267,22 @@ export default function CapitolBlocuri({
                 </button>
               );
             })}
-            {b.nu_stiu !== false && (
+            {b.custom !== false && (
+              <button type="button" style={chip(formData[b.id] === '_custom')} onClick={() => set(b.id, '_custom')}>
+                ➕ Altceva
+              </button>
+            )}
+            {b.nu_stiu && (
               <button type="button" style={chip(formData[b.id] === 'nu_stiu')} onClick={() => set(b.id, 'nu_stiu')}>
                 🤷 Nu știu încă
               </button>
             )}
           </div>
+          {formData[b.id] === '_custom' && (
+            <input value={String(formData[b.id + '_alt'] ?? '')} placeholder="Scrie varianta ta" maxLength={80}
+              onChange={e => set(b.id + '_alt', e.target.value)}
+              style={{ marginTop: 8, width: '100%', minHeight: 44, padding: '0 10px', border: '1px solid #e5e7eb', borderRadius: 8 }} />
+          )}
           {formData[b.id] === 'nu_stiu' && (
             <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 8 }}>
               Nicio problemă. Rămâne estimat și îl poți verifica mai târziu, cu misiunile de pe teren.
@@ -262,6 +293,7 @@ export default function CapitolBlocuri({
     }
     if (b.tip === 'alege_multi') {
       const sel = (Array.isArray(val) ? val : []) as string[];
+      const alt = altMulti(b);
       return (
         <div key={b.id}>
           <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: b.ajutor ? 2 : 8 }}>
@@ -273,21 +305,31 @@ export default function CapitolBlocuri({
               const ales = sel.includes(o.id);
               return (
                 <button key={o.id} type="button" style={chip(ales)}
-                  onClick={() => set(b.id, ales ? sel.filter(x => x !== o.id) : [...sel.filter(x => x !== 'nu_stiu'), o.id])}>
+                  onClick={() => set(b.id, ales ? sel.filter(x => x !== o.id) : [...sel, o.id])}>
                   {o.eticheta}
                 </button>
               );
             })}
-            {b.nu_stiu !== false && (
-              <button type="button" style={chip(sel.includes('nu_stiu'))}
-                onClick={() => set(b.id, sel.includes('nu_stiu') ? [] : ['nu_stiu'])}>
-                🤷 Nu știu încă
+            {alt.map(a => (
+              <button key={a} type="button" style={chip(true)} title="Apasă ca să ștergi"
+                onClick={() => set(b.id + '_alt', alt.filter(x => x !== a))}>
+                {a} ×
+              </button>
+            ))}
+            {b.custom !== false && (
+              <button type="button" style={chip(false)} onClick={() => setAltTxt(p => ({ ...p, [b.id]: p[b.id] ?? '' }))}>
+                ➕ Altceva
               </button>
             )}
           </div>
-          {sel.includes('nu_stiu') && (
-            <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 8 }}>
-              Nicio problemă, poți reveni oricând. Rămâne necompletat în plan.
+          {b.custom !== false && altTxt[b.id] !== undefined && (
+            <div style={{ display: 'flex', gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+              <input value={altTxt[b.id]} placeholder="Scrie varianta ta" maxLength={80}
+                onChange={e => setAltTxt(p => ({ ...p, [b.id]: e.target.value }))}
+                onKeyDown={e => { if (e.key === 'Enter') adaugaAlt(b); }}
+                style={{ flex: '1 1 200px', minHeight: 44, padding: '0 10px', border: '1px solid #e5e7eb', borderRadius: 8 }} />
+              <button type="button" onClick={() => adaugaAlt(b)}
+                style={{ minHeight: 44, padding: '0 14px', borderRadius: 8, border: 'none', backgroundColor: ACCENT, color: '#fff', cursor: 'pointer' }}>Adaugă</button>
             </div>
           )}
         </div>
