@@ -1331,7 +1331,7 @@
             "necesita": [
               "aut_total"
             ],
-            "text": "Pentru funcționare am identificat {aut_total} documente aplicabile: {aut_obtinut} obținute, {aut_lucru} în lucru și {aut_neinceput} neîncepute."
+            "text": "Pentru funcționare am identificat {aut_total} documente aplicabile (obținute: {aut_obtinut}, în lucru: {aut_lucru}, neîncepute: {aut_neinceput})."
           },
           {
             "necesita": [

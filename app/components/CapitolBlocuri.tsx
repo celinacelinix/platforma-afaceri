@@ -8,10 +8,16 @@ import { norm } from '@/lib/financiar';
 
 const ACCENT = '#0f766e';
 
-type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone?: string[] };
+type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone?: string[]; masura?: string };
+export type Element = {
+  id: string; nume: string; emitent: string; obligatoriu: 'da' | 'depinde'; conditie?: string;
+  cost_min?: number; cost_max?: number; cost_tipic?: number; durata_zile?: number; nota?: string; sursa?: string;
+};
+type StareAut = 'nu_am' | 'in_lucru' | 'obtinut' | 'nu_se_aplica';
 type Coloana = { id: string; eticheta: string; tip: 'text' | 'numar'; scurt?: boolean };
 export type Bloc = {
-  id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel';
+  id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel' | 'autorizatii';
+  elemente?: Element[]; surse?: string[];
   label?: string; ajutor?: string; nu_stiu?: boolean; obligatoriu?: boolean; optiuni?: Optiune[];
   icon?: string; titlu?: string; instructiune?: string; input?: 'bifa' | 'numar';
   eticheta?: string; unitate?: string; compara_pret?: boolean;
@@ -22,6 +28,7 @@ type Sablon = { titlu: string; propozitii: Propozitie[] };
 type Conditie = { var: string; op: '>' | '<' | '='; val?: number | string; val_var?: string };
 type Check = { id: string; tip: 'atentie' | 'blocant'; mesaj: string; conditii: Conditie[] };
 export type CapitolCfg = { blocuri?: Bloc[]; sabloane?: Sablon[]; checkuri_v2?: Check[] };
+export type SurseMap = Record<string, { titlu: string; url: string }>;
 
 type Paragraf = { titlu: string; text: string };
 type Row = Record<string, string>;
@@ -35,7 +42,7 @@ function listaRo(items: string[]): string {
 const nrOk = (v: unknown) => v !== '' && v != null && !isNaN(Number(v)) && Number(v) > 0;
 
 export default function CapitolBlocuri({
-  nr, title, cfg, state, rez, zonaForm, chapterData, onChangeChapterData, onComplete,
+  nr, title, cfg, state, rez, zonaForm, chapterData, onChangeChapterData, onComplete, surseMap, onAplicaInvestitie,
 }: {
   nr: number; title: string; cfg: CapitolCfg;
   state: { clienti_zi?: number; suprafata_mp?: number };
@@ -44,6 +51,8 @@ export default function CapitolBlocuri({
   chapterData?: ChapterData;
   onChangeChapterData: (d: ChapterData) => void;
   onComplete?: (v: boolean) => void;
+  surseMap?: SurseMap;
+  onAplicaInvestitie?: (valoare: number, nota: string) => void;
 }) {
   const blocuri = cfg.blocuri || [];
   const formData: FormData = chapterData?.formData || {};
@@ -62,6 +71,16 @@ export default function CapitolBlocuri({
     const z = norm(zonaForm);
     return b.optiuni?.find(o => o.zone?.some(x => norm(x) === z))?.id;
   }
+  const stareAut = (b: Bloc, e: Element): StareAut => {
+    const st = (formData[b.id] as Record<string, StareAut> | undefined) || {};
+    return st[e.id] ?? (e.obligatoriu === 'da' ? 'nu_am' : 'nu_se_aplica');
+  };
+  const luniDesch = nrOk(formData['luni_deschidere']) ? Number(formData['luni_deschidere']) : null;
+  const termenLimita = (e: Element): Date | null => {
+    if (luniDesch == null || !e.durata_zile) return null;
+    const d = new Date(); d.setDate(d.getDate() + luniDesch * 30 - e.durata_zile);
+    return d;
+  };
   const valoare = (b: Bloc): unknown => formData[b.id] ?? (b.tip === 'alege_una' ? implicit(b) : undefined);
 
   // ---- variabile pentru sabloane si verificari ----
@@ -76,8 +95,26 @@ export default function CapitolBlocuri({
       } else if (b.tip === 'alege_multi' && Array.isArray(val) && val.length) {
         const txt = (val as string[]).map(id => b.optiuni?.find(x => x.id === id)?.text).filter(Boolean) as string[];
         if (txt.length) v[b.id] = listaRo(txt);
+        if (b.optiuni?.some(o => o.masura)) {
+          const m = (val as string[]).map(id => b.optiuni?.find(x => x.id === id)).filter((o): o is Optiune => !!o && !!o.masura)
+            .map(o => `${o.text} (măsură: ${o.masura})`);
+          if (m.length) v[b.id + '_masuri'] = m.join('; ');
+        }
+      } else if (b.tip === 'misiune' && b.input === 'bifa' && val) {
+        v[b.id + '_bifat'] = 'da';
       } else if (b.tip === 'misiune' && b.input === 'numar' && nrOk(val)) {
         v[b.id] = String(Number(val)); raw[b.id] = Number(val);
+      } else if (b.tip === 'autorizatii') {
+        const els = b.elemente || [];
+        const ap = els.filter(e => stareAut(b, e) !== 'nu_se_aplica');
+        if (ap.length) {
+          v['aut_total'] = String(ap.length);
+          v['aut_obtinut'] = String(ap.filter(e => stareAut(b, e) === 'obtinut').length);
+          v['aut_lucru'] = String(ap.filter(e => stareAut(b, e) === 'in_lucru').length);
+          v['aut_neinceput'] = String(ap.filter(e => stareAut(b, e) === 'nu_am').length);
+          const cost = ap.filter(e => stareAut(b, e) !== 'obtinut').reduce((a, e) => a + (e.cost_tipic ?? 0), 0);
+          if (cost > 0) v['aut_cost_ramas'] = Math.round(cost).toLocaleString('ro-RO');
+        }
       } else if (b.tip === 'tabel' && Array.isArray(val)) {
         const rows = val as Row[];
         const nume = rows.map(r => (r.nume || '').trim()).filter(Boolean);
@@ -136,6 +173,23 @@ export default function CapitolBlocuri({
     if (cd.op === '>') return Number(a) > Number(b);
     return Number(a) < Number(b);
   })), [cfg.checkuri_v2, vars]);
+
+  const alerteTermen = useMemo(() => {
+    const out: { id: string; tip: 'atentie'; mesaj: string }[] = [];
+    const azi = new Date();
+    for (const b of blocuri) {
+      if (b.tip !== 'autorizatii') continue;
+      for (const e of b.elemente || []) {
+        const st = stareAut(b, e);
+        const lim = termenLimita(e);
+        if (e.obligatoriu === 'da' && st === 'nu_am' && lim && lim < azi) {
+          out.push({ id: 'termen_' + e.id, tip: 'atentie', mesaj: `${e.nume}: ar fi trebuit început deja ca să deschizi ${luniDesch === 1 ? 'într-o lună' : `în ${luniDesch} luni`}. Începe acum sau mută data deschiderii.` });
+        }
+      }
+    }
+    return out;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData]);
 
   const lipsa = blocuri.filter(b => b.obligatoriu).filter(b => {
     const v = valoare(b);
@@ -258,6 +312,82 @@ export default function CapitolBlocuri({
         </div>
       );
     }
+    if (b.tip === 'autorizatii') {
+      const els = b.elemente || [];
+      const aplicabile = els.filter(e => stareAut(b, e) !== 'nu_se_aplica');
+      const ramase = aplicabile.filter(e => stareAut(b, e) !== 'obtinut');
+      const totalTipic = ramase.reduce((a, e) => a + (e.cost_tipic ?? 0), 0);
+      const totalMin = ramase.reduce((a, e) => a + (e.cost_min ?? 0), 0);
+      const totalMax = ramase.reduce((a, e) => a + (e.cost_max ?? 0), 0);
+      const stari: { id: StareAut; et: string }[] = [
+        { id: 'nu_am', et: 'Nu am' }, { id: 'in_lucru', et: 'În lucru' }, { id: 'obtinut', et: 'Obținut' }, { id: 'nu_se_aplica', et: 'Nu se aplică' },
+      ];
+      const setSt = (id: string, st: StareAut) =>
+        set(b.id, { ...((formData[b.id] as Record<string, StareAut>) || {}), [id]: st });
+      const luniTxt = (d: Date) => d.toLocaleDateString('ro-RO', { month: 'long', year: 'numeric' });
+      return (
+        <div key={b.id}>
+          <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 2 }}>{b.label}</div>
+          {b.ajutor && <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 10 }}>{b.ajutor}</div>}
+          <div style={{ display: 'grid', gap: 10 }}>
+            {els.map(e => {
+              const st = stareAut(b, e);
+              const lim = termenLimita(e);
+              const cost = e.cost_min == null ? 'cost necunoscut, cere ofertă'
+                : e.cost_min === e.cost_max ? `${e.cost_min} lei`
+                : `${e.cost_min}–${e.cost_max} lei`;
+              return (
+                <div key={e.id} style={{ ...card, opacity: st === 'nu_se_aplica' ? 0.6 : 1, backgroundColor: st === 'obtinut' ? '#f0fdf4' : '#fff' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <div style={{ fontWeight: 600, fontSize: '0.9375rem' }}>{e.nume}</div>
+                    <span style={{ fontSize: '0.6875rem', padding: '2px 6px', borderRadius: 4, backgroundColor: e.obligatoriu === 'da' ? '#fef2f2' : '#f3f4f6', color: e.obligatoriu === 'da' ? '#b91c1c' : '#4b5563', whiteSpace: 'nowrap' }}>
+                      {e.obligatoriu === 'da' ? 'obligatoriu' : 'doar dacă e cazul'}
+                    </span>
+                  </div>
+                  <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 4 }}>
+                    {e.emitent} · {cost}{e.durata_zile ? ` · aprox. ${e.durata_zile} zile` : ''}
+                  </div>
+                  {e.conditie && <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 4 }}>Se aplică: {e.conditie}.</div>}
+                  {e.nota && <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: 4 }}>{e.nota}</div>}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                    {stari.map(x => (
+                      <button key={x.id} type="button" style={{ ...chip(st === x.id), minHeight: 40, padding: '6px 12px' }} onClick={() => setSt(e.id, x.id)}>{x.et}</button>
+                    ))}
+                  </div>
+                  {lim && st !== 'obtinut' && st !== 'nu_se_aplica' && (
+                    <div style={{ fontSize: '0.8125rem', marginTop: 8, color: lim < new Date() ? '#b91c1c' : '#374151' }}>
+                      {lim < new Date() ? 'Ar fi trebuit început deja.' : `Începe cel târziu în ${luniTxt(lim)}.`}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ ...card, backgroundColor: '#f9fafb', marginTop: 12, fontSize: '0.875rem' }}>
+            <div>Documente rămase de făcut: <strong>{ramase.length}</strong></div>
+            <div>Cost orientativ: <strong>{Math.round(totalTipic).toLocaleString('ro-RO')} lei</strong>
+              {totalMax > 0 && <span style={{ color: '#6b7280' }}> (interval {Math.round(totalMin).toLocaleString('ro-RO')}–{Math.round(totalMax).toLocaleString('ro-RO')} lei)</span>}
+            </div>
+            {onAplicaInvestitie && totalTipic > 0 && (
+              <button type="button" onClick={() => onAplicaInvestitie(Math.round(totalTipic), `Autorizații și avize rămase (orientativ, interval ${Math.round(totalMin)}–${Math.round(totalMax)} lei). Include casa de marcat.`)}
+                style={{ marginTop: 10, minHeight: 40, padding: '0 14px', border: `1px solid ${ACCENT}`, color: ACCENT, background: '#fff', borderRadius: 8, cursor: 'pointer' }}>
+                Pune costul în Investiție
+              </button>
+            )}
+            {onAplicaInvestitie && totalTipic > 0 && (
+              <div style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 6 }}>Înlocuiește linia „Sisteme și documentație” din fila Investiție, ca să nu se numere de două ori.</div>
+            )}
+          </div>
+          {b.surse && surseMap && (
+            <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 10, fontStyle: 'italic' }}>
+              Surse: {b.surse.map((k, i) => surseMap[k] ? (
+                <span key={k}>{i > 0 ? '; ' : ''}<a href={surseMap[k].url} target="_blank" rel="noreferrer">{surseMap[k].titlu}</a></span>
+              ) : null)}. Verifică cu primăria și instituțiile din zona ta, pentru că regulile pot varia.
+            </p>
+          )}
+        </div>
+      );
+    }
     // tabel
     const rows: Row[] = Array.isArray(val) ? (val as Row[]) :
       Array.from({ length: b.randuri_initiale || 1 }, () => ({}));
@@ -331,7 +461,7 @@ export default function CapitolBlocuri({
             </div>
           )}
 
-          {alerte.map(a => (
+          {[...alerte, ...alerteTermen].map(a => (
             <div key={a.id} style={{ padding: 12, borderRadius: 8, fontSize: '0.875rem',
               backgroundColor: a.tip === 'blocant' ? '#fef2f2' : '#fffbeb', color: a.tip === 'blocant' ? '#b91c1c' : '#92400e' }}>
               {a.tip === 'blocant' ? '🛑 ' : '⚠️ '}{a.mesaj}
