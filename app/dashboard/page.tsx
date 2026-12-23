@@ -17,7 +17,7 @@ import {
   asambleazaCapitol4, asambleazaCapitol5, asambleazaCapitol8, asambleazaCapitol10
 } from '../../lib/asambleazaPlan';
 import { createClient } from '@/lib/supabase';
-import CapitolBlocuri, { CapitolCfg, SurseMap } from '../components/CapitolBlocuri';
+import CapitolBlocuri, { CapitolCfg, SurseMap, LinieCheltuiala } from '../components/CapitolBlocuri';
 import { getConfigDomeniu } from '@/lib/configDomeniu';
 import { derivaRestaurant, agregaPersonal, LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
@@ -356,6 +356,14 @@ function DashboardInner() {
     setInvestitie([...investitie.filter(l => l.id !== 'sisteme' && l.id !== 'autorizatii'), linie]);
   };
 
+  const aplicaCheltuiala = (l: LinieCheltuiala) => {
+    setCheltuieli(prev => {
+      const ramase = prev.filter(c => !(l.inlocuieste.categorie ? c.categorie === l.inlocuieste.categorie : c.nume === l.inlocuieste.nume));
+      const id = Math.max(0, ...prev.map(c => c.id)) + 1;
+      return [...ramase, { id, nume: l.nume, categorie: l.categorie, valoare: l.valoare, tip: l.tip }];
+    });
+  };
+
   const rezervaRecomandata = useMemo(
     () => derivaRestaurant({ concept, localitate, tipZona, suprafata }).rezervaRecomandata,
     [concept, localitate, tipZona, suprafata],
@@ -518,7 +526,9 @@ function DashboardInner() {
             </div>
           ) : activeChapter === 8 ? (
             <div style={ch7.wrap}>
-              {renderBlurred(<Capitol nr={8} title="Marketing" fields={cap8Fields} state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} onAssemble={asambleazaCapitol8} onCompletionChange={(val) => handleCompletionChange(8, val)} chapterData={chaptersData[8]} onChangeChapterData={(d) => handleChapterDataChange(8, d)} />)}
+              {(getConfigDomeniu(tipAfacere).capitol8 as unknown as CapitolCfg).blocuri
+                ? renderBlurred(<CapitolBlocuri nr={8} title="Marketing" cfg={getConfigDomeniu(tipAfacere).capitol8 as unknown as CapitolCfg} state={{ clienti_zi: clientiZi, suprafata_mp: suprafata }} rez={rez as unknown as { meniu?: { pretMediu?: number } }} zonaForm={tipZona} chapterData={chaptersData[8]} onChangeChapterData={(d) => handleChapterDataChange(8, d)} onComplete={(val) => handleCompletionChange(8, val)} onAplicaCheltuieli={aplicaCheltuiala} />)
+                : renderBlurred(<Capitol nr={8} title="Marketing" fields={cap8Fields} state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} onAssemble={asambleazaCapitol8} onCompletionChange={(val) => handleCompletionChange(8, val)} chapterData={chaptersData[8]} onChangeChapterData={(d) => handleChapterDataChange(8, d)} />)}
             </div>
           ) : activeChapter === 10 ? (
             <div style={ch7.wrap}>

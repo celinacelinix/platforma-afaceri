@@ -1419,5 +1419,344 @@
         ]
       }
     ]
+  },
+  "capitol8": {
+    "descriere": "Marketing: cum afli lumea de local",
+    "blocuri": [
+      {
+        "id": "obiectiv",
+        "tip": "alege_una",
+        "label": "Ce vrei să se întâmple în primele luni?",
+        "ajutor": "Alege ce contează cel mai mult acum. Poți schimba mai târziu.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "cunoscut",
+            "eticheta": "Să afle lumea că am deschis",
+            "text": "să afle cât mai multă lume din zonă că a deschis localul"
+          },
+          {
+            "id": "clienti_noi",
+            "eticheta": "Să vină clienți noi în fiecare zi",
+            "text": "să aducem clienți noi în fiecare zi"
+          },
+          {
+            "id": "reveniri",
+            "eticheta": "Să revină clienții",
+            "text": "să transformăm clienții de azi în clienți care revin"
+          },
+          {
+            "id": "livrare",
+            "eticheta": "Să primesc comenzi la livrare",
+            "text": "să primim comenzi prin livrare"
+          }
+        ]
+      },
+      {
+        "id": "canale_marketing",
+        "tip": "canale",
+        "label": "Pe ce canale vrei să te promovezi?",
+        "ajutor": "Bifează ce vrei să folosești. Sumele sunt orientative, din ghiduri publice, și le poți schimba. Când ceri o ofertă reală, treci suma ta.",
+        "surse_map": {
+          "trifumedia": {
+            "titlu": "Cât costă administrarea social media 2026 (Trifu Media)",
+            "url": "https://trifumedia.com/blog/cat-costa-administrare-social-media"
+          },
+          "admi": {
+            "titlu": "Cât costă Meta Ads în România 2026 (Admi Consult)",
+            "url": "https://admiconsult.ro/cat-costa-meta-ads-romania-2026/"
+          },
+          "payperchamps": {
+            "titlu": "Cât costă marketingul digital 2026 (PayPerChamps)",
+            "url": "https://payperchamps.ro/blog/cat-costa-marketingul-digital-2026"
+          },
+          "meniudigital": {
+            "titlu": "Glovo, Wolt, Bolt Food sau comenzi proprii (MeniuDigital.ro)",
+            "url": "https://www.meniudigital.ro/blog/aplicatii-de-livrare-sau-comenzi-proprii"
+          }
+        },
+        "canale": [
+          {
+            "id": "google_profil",
+            "nume": "Profil Google (hărți, poze, recenzii)",
+            "descriere": "Apari pe hartă când cineva caută „restaurant lângă mine”.",
+            "cost_tipic": 0,
+            "nota": "Nu costă bani, doar timp: poze bune și răspuns la recenzii. Fără sursă citată pentru cost.",
+            "text_plan": "profilul Google al localului"
+          },
+          {
+            "id": "social_singur",
+            "nume": "Postezi singur pe Instagram și Facebook",
+            "descriere": "Poze cu mâncarea, povestea localului, oferte.",
+            "cost_tipic": 0,
+            "surse": [
+              "trifumedia"
+            ],
+            "nota": "0 lei, doar timpul tău.",
+            "text_plan": "postări proprii pe Instagram și Facebook"
+          },
+          {
+            "id": "social_freelancer",
+            "nume": "Un freelancer îți ține Instagram și Facebook",
+            "descriere": "Aproximativ 8–12 postări pe lună, 1–2 platforme.",
+            "cost_min": 500,
+            "cost_max": 1500,
+            "cost_tipic": 1000,
+            "surse": [
+              "trifumedia"
+            ],
+            "text_plan": "administrarea Instagram și Facebook de către un freelancer"
+          },
+          {
+            "id": "social_agentie",
+            "nume": "O agenție mică îți ține rețelele sociale",
+            "descriere": "2–3 platforme, 12–16 postări, design și raport lunar.",
+            "cost_min": 1500,
+            "cost_max": 3500,
+            "cost_tipic": 2500,
+            "surse": [
+              "trifumedia"
+            ],
+            "text_plan": "administrarea rețelelor sociale de către o agenție"
+          },
+          {
+            "id": "video",
+            "nume": "Filmulețe scurte (Reels / TikTok)",
+            "descriere": "Aproximativ 4 filmulețe simple pe lună.",
+            "cost_min": 800,
+            "cost_max": 2000,
+            "cost_tipic": 1400,
+            "surse": [
+              "trifumedia"
+            ],
+            "nota": "Calculat de noi: 4 filmulețe × 200–500 lei/bucată (preț pentru video simplu).",
+            "text_plan": "filmulețe scurte (Reels, TikTok)"
+          },
+          {
+            "id": "meta_ads",
+            "nume": "Reclame plătite pe Facebook și Instagram",
+            "descriere": "Arăți localul oamenilor din zona ta.",
+            "cost_min": 1000,
+            "cost_max": 2000,
+            "cost_tipic": 1500,
+            "surse": [
+              "admi",
+              "trifumedia"
+            ],
+            "nota": "Doar banii de reclamă, fără taxa unei persoane care le administrează. Sub aprox. 1.000–1.500 lei/lună rezultatele sunt slabe.",
+            "text_plan": "reclame plătite pe Facebook și Instagram"
+          },
+          {
+            "id": "google_ads",
+            "nume": "Reclame plătite pe Google",
+            "descriere": "Apari sus când cineva caută restaurante în oraș.",
+            "cost_min": 1600,
+            "cost_max": 2140,
+            "cost_tipic": 1600,
+            "surse": [
+              "payperchamps"
+            ],
+            "nota": "Sursa spune că sub 300–400 €/lună nu merită (1.600–2.140 lei la 5,3493 lei/€). Doar reclama, fără taxa agenției. Pentru un local nou, de obicei nu e primul canal.",
+            "text_plan": "reclame plătite pe Google"
+          },
+          {
+            "id": "influenceri",
+            "nume": "Influenceri sau food bloggeri locali",
+            "descriere": "Cineva cunoscut în oraș vorbește despre local.",
+            "cost_tipic": 0,
+            "nota": "Nu am găsit tarife publice de încredere. Cere ofertă sau propune o masă gratuită în schimbul unei postări, apoi treci suma.",
+            "text_plan": "influenceri și food bloggeri locali"
+          },
+          {
+            "id": "flyere",
+            "nume": "Flyere și afișaj local",
+            "descriere": "Pliante în zona localului, afișe, bannere.",
+            "cost_tipic": 0,
+            "nota": "Nu am găsit tarife citabile. Cere ofertă la o tipografie și treci suma.",
+            "text_plan": "flyere și afișaj local"
+          },
+          {
+            "id": "parteneriate",
+            "nume": "Parteneriate cu firme din zonă",
+            "descriere": "Reduceri reciproce cu birouri, clinici, săli de sport.",
+            "cost_tipic": 0,
+            "nota": "Fără cost fix, doar reducerea pe care o oferi.",
+            "text_plan": "parteneriate cu firme din zonă"
+          }
+        ]
+      },
+      {
+        "id": "livrare_pondere",
+        "tip": "alege_una",
+        "label": "Cât din vânzări crezi că vor veni prin Glovo, Wolt sau Bolt Food?",
+        "ajutor": "Dacă nu vei folosi aplicații de livrare, alege „deloc”. Aplicațiile iau un procent din fiecare comandă.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "deloc",
+            "eticheta": "Deloc",
+            "text": "nu vindem prin aplicații de livrare",
+            "pct": 0
+          },
+          {
+            "id": "p10",
+            "eticheta": "Aproximativ 10%",
+            "text": "aproximativ 10% din vânzări vin prin aplicații de livrare",
+            "pct": 10
+          },
+          {
+            "id": "p25",
+            "eticheta": "Aproximativ 25%",
+            "text": "aproximativ 25% din vânzări vin prin aplicații de livrare",
+            "pct": 25
+          },
+          {
+            "id": "p40",
+            "eticheta": "Aproximativ 40%",
+            "text": "aproximativ 40% din vânzări vin prin aplicații de livrare",
+            "pct": 40
+          }
+        ]
+      },
+      {
+        "id": "comision_tip",
+        "tip": "alege_una",
+        "label": "Cine duce comenzile din aplicații?",
+        "ajutor": "Glovo publică 30% dacă duc ei comanda și 15% dacă o duci tu sau o ridică clientul. Wolt și Bolt Food nu publică procentele, se negociază în contract. Până afli, ia cifra prudentă de 30%.",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "curieri",
+            "eticheta": "Curierii aplicației",
+            "text": "comenzile sunt duse de curierii aplicației",
+            "pct": 30
+          },
+          {
+            "id": "propriu",
+            "eticheta": "Livratorul meu sau ridică clientul",
+            "text": "comenzile sunt duse de livratorul propriu sau ridicate de client",
+            "pct": 15
+          }
+        ]
+      },
+      {
+        "id": "comision_real",
+        "tip": "misiune",
+        "icon": "📞",
+        "titlu": "Misiune: întreabă procentul real",
+        "instructiune": "Sună sau scrie la Glovo, Wolt și Bolt Food și cere procentul pentru localul tău. Procentele diferă de la oraș la oraș și după contract.",
+        "input": "numar",
+        "eticheta": "Procent comision",
+        "unitate": "%"
+      },
+      {
+        "id": "comision_livrare",
+        "tip": "comision",
+        "pondere_bloc": "livrare_pondere",
+        "comision_bloc": "comision_tip",
+        "misiune_bloc": "comision_real",
+        "nume_linie": "Comision aplicații de livrare",
+        "categorie": "operational",
+        "surse_map": {
+          "meniudigital": {
+            "titlu": "Glovo, Wolt, Bolt Food sau comenzi proprii (MeniuDigital.ro)",
+            "url": "https://www.meniudigital.ro/blog/aplicatii-de-livrare-sau-comenzi-proprii"
+          }
+        }
+      },
+      {
+        "id": "idei_lansare",
+        "tip": "alege_multi",
+        "label": "Ce faci la deschidere?",
+        "ajutor": "Alege ideile care ți se potrivesc. Poți adăuga și ale tale.",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "reducere",
+            "eticheta": "Reducere pentru primii clienți",
+            "text": "zi de deschidere cu reducere pentru primii clienți"
+          },
+          {
+            "id": "blogger",
+            "eticheta": "Invit un food blogger local",
+            "text": "colaborare cu un food blogger sau influencer local"
+          },
+          {
+            "id": "degustare",
+            "eticheta": "Meniu de degustare pentru recenzori",
+            "text": "meniu de degustare pentru recenzori și jurnaliști locali"
+          },
+          {
+            "id": "prieten",
+            "eticheta": "Adu un prieten, reducere",
+            "text": "promoție „adu un prieten”"
+          },
+          {
+            "id": "zilnic",
+            "eticheta": "Postez zilnic prima lună",
+            "text": "postări zilnice pe Instagram în prima lună"
+          }
+        ]
+      }
+    ],
+    "sabloane": [
+      {
+        "titlu": "Obiectivul de marketing",
+        "propozitii": [
+          {
+            "necesita": [
+              "obiectiv"
+            ],
+            "text": "În primele luni, scopul nostru este {obiectiv}."
+          }
+        ]
+      },
+      {
+        "titlu": "Canale și buget",
+        "propozitii": [
+          {
+            "necesita": [
+              "canale_marketing_nume"
+            ],
+            "text": "Ne vom promova prin: {canale_marketing_nume}."
+          },
+          {
+            "necesita": [
+              "canale_marketing_total"
+            ],
+            "text": "Bugetul lunar de marketing este de aproximativ {canale_marketing_total} lei."
+          }
+        ]
+      },
+      {
+        "titlu": "Livrare prin aplicații",
+        "propozitii": [
+          {
+            "necesita": [
+              "livrare_pondere"
+            ],
+            "text": "Vânzările prin aplicații: {livrare_pondere}."
+          },
+          {
+            "necesita": [
+              "comision_pct"
+            ],
+            "text": "Comisionul luat în calcul este de {comision_pct}% din valoarea comenzilor."
+          }
+        ]
+      },
+      {
+        "titlu": "Lansare",
+        "propozitii": [
+          {
+            "necesita": [
+              "idei_lansare"
+            ],
+            "text": "La deschidere vom face: {idei_lansare}."
+          }
+        ]
+      }
+    ],
+    "checkuri_v2": []
   }
 }

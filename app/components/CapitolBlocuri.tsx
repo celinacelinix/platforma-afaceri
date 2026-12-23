@@ -8,7 +8,9 @@ import { norm } from '@/lib/financiar';
 
 const ACCENT = '#0f766e';
 
-type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone?: string[]; masura?: string };
+type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone?: string[]; masura?: string; pct?: number };
+type Canal = { id: string; nume: string; text_plan?: string; descriere?: string; cost_min?: number; cost_max?: number; cost_tipic?: number; nota?: string; surse?: string[] };
+export type LinieCheltuiala = { nume: string; categorie: string; valoare: number; tip: 'fix' | 'pct_venit'; inlocuieste: { categorie?: string; nume?: string } };
 export type Element = {
   id: string; nume: string; emitent: string; obligatoriu: 'da' | 'depinde'; conditie?: string;
   cost_min?: number; cost_max?: number; cost_tipic?: number; durata_zile?: number; nota?: string; sursa?: string;
@@ -17,7 +19,8 @@ export type Element = {
 type StareAut = 'nu_am' | 'in_lucru' | 'obtinut' | 'nu_se_aplica';
 type Coloana = { id: string; eticheta: string; tip: 'text' | 'numar'; scurt?: boolean };
 export type Bloc = {
-  id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel' | 'autorizatii';
+  id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel' | 'autorizatii' | 'canale' | 'comision';
+  canale?: Canal[]; surse_map?: SurseMap; pondere_bloc?: string; comision_bloc?: string; misiune_bloc?: string; nume_linie?: string; categorie?: string;
   elemente?: Element[]; surse?: string[]; acte_generale?: string[];
   label?: string; ajutor?: string; nu_stiu?: boolean; custom?: boolean; obligatoriu?: boolean; optiuni?: Optiune[];
   icon?: string; titlu?: string; instructiune?: string; input?: 'bifa' | 'numar';
@@ -43,7 +46,7 @@ function listaRo(items: string[]): string {
 const nrOk = (v: unknown) => v !== '' && v != null && !isNaN(Number(v)) && Number(v) > 0;
 
 export default function CapitolBlocuri({
-  nr, title, cfg, state, rez, zonaForm, chapterData, onChangeChapterData, onComplete, surseMap, onAplicaInvestitie,
+  nr, title, cfg, state, rez, zonaForm, chapterData, onChangeChapterData, onComplete, surseMap, onAplicaInvestitie, onAplicaCheltuieli,
 }: {
   nr: number; title: string; cfg: CapitolCfg;
   state: { clienti_zi?: number; suprafata_mp?: number };
@@ -54,6 +57,7 @@ export default function CapitolBlocuri({
   onComplete?: (v: boolean) => void;
   surseMap?: SurseMap;
   onAplicaInvestitie?: (valoare: number, nota: string) => void;
+  onAplicaCheltuieli?: (linie: LinieCheltuiala) => void;
 }) {
   const blocuri = cfg.blocuri || [];
   const formData: FormData = chapterData?.formData || {};
@@ -93,6 +97,26 @@ export default function CapitolBlocuri({
     return nrOk(m[e.id]) || m[e.id] === 0 ? Number(m[e.id]) : null;
   };
   const costEfectiv = (b: Bloc, e: Element) => pretReal(b, e) ?? e.cost_tipic ?? 0;
+  const canalActiv = (b: Bloc, c: Canal) => !!((formData[b.id] as Record<string, boolean> | undefined) || {})[c.id];
+  const canalSuma = (b: Bloc, c: Canal): number | null => {
+    const m = (formData[b.id + '_suma'] as Record<string, number | string> | undefined) || {};
+    return m[c.id] !== undefined && m[c.id] !== '' ? Number(m[c.id]) : null;
+  };
+  const canalCost = (b: Bloc, c: Canal) => canalSuma(b, c) ?? c.cost_tipic ?? 0;
+  const totalCanale = (b: Bloc) => (b.canale || []).filter(c => canalActiv(b, c)).reduce((a, c) => a + canalCost(b, c), 0);
+  // procentul de comision si ponderea, din alegerile utilizatorului
+  const comisionCalc = (b: Bloc): { pondere: number; comision: number; pct: number; real: boolean } | null => {
+    const pb = blocuri.find(x => x.id === b.pondere_bloc);
+    const cb = blocuri.find(x => x.id === b.comision_bloc);
+    const pv = pb ? formData[pb.id] : undefined;
+    const pOpt = pb?.optiuni?.find(o => o.id === pv);
+    if (!pOpt || pOpt.pct == null || pOpt.pct <= 0) return null;
+    const cOpt = cb?.optiuni?.find(o => o.id === (cb ? formData[cb.id] : undefined));
+    const realV = b.misiune_bloc ? formData[b.misiune_bloc] : undefined;
+    const real = nrOk(realV);
+    const comision = real ? Number(realV) : (cOpt?.pct ?? 30);
+    return { pondere: pOpt.pct, comision, pct: Math.round(pOpt.pct * comision) / 100, real };
+  };
   const luniDesch = nrOk(formData['luni_deschidere']) ? Number(formData['luni_deschidere']) : null;
   const termenLimita = (e: Element): Date | null => {
     if (luniDesch == null || !e.durata_zile) return null;
@@ -127,6 +151,16 @@ export default function CapitolBlocuri({
         v[b.id + '_bifat'] = 'da';
       } else if (b.tip === 'misiune' && b.input === 'numar' && nrOk(val)) {
         v[b.id] = String(Number(val)); raw[b.id] = Number(val);
+      } else if (b.tip === 'canale') {
+        const act = (b.canale || []).filter(c => canalActiv(b, c));
+        if (act.length) {
+          v[b.id + '_nume'] = listaRo(act.map(c => c.text_plan || c.nume));
+          const t = totalCanale(b);
+          if (t > 0) v[b.id + '_total'] = Math.round(t).toLocaleString('ro-RO');
+        }
+      } else if (b.tip === 'comision') {
+        const c = comisionCalc(b);
+        if (c) v['comision_pct'] = String(c.comision);
       } else if (b.tip === 'autorizatii') {
         const els = b.elemente || [];
         const ap = els.filter(e => stareAut(b, e) !== 'nu_se_aplica');
@@ -221,10 +255,11 @@ export default function CapitolBlocuri({
     return Array.isArray(v) ? v.length === 0 : !v;
   });
   const blocanta = alerte.some(a => a.tip === 'blocant');
-  const intrebari = blocuri.filter(b => b.tip !== 'misiune');
+  const intrebari = blocuri.filter(b => b.tip !== 'misiune' && b.tip !== 'comision');
   const raspunse = intrebari.filter(b => {
     const v = valoare(b);
     if (b.tip === 'tabel') return Array.isArray(v) && (v as Row[]).some(r => (r.nume || '').trim());
+    if (b.tip === 'canale') return (b.canale || []).some(c => canalActiv(b, c));
     if (v === '_custom') return !!String(formData[b.id + '_alt'] ?? '').trim();
     if (b.tip === 'alege_multi' && altMulti(b).length > 0) return true;
     return Array.isArray(v) ? v.length > 0 : !!v;
@@ -367,6 +402,85 @@ export default function CapitolBlocuri({
               Prețul tău mediu din simulare: <strong>{pretTau} lei</strong> · concurența: <strong>{Number(formData[b.id])} lei</strong>
               {' '}({vars.v['diferenta_pret']}).
             </p>
+          )}
+        </div>
+      );
+    }
+    if (b.tip === 'canale') {
+      const total = totalCanale(b);
+      const setActiv = (id: string) => set(b.id, { ...((formData[b.id] as Record<string, boolean>) || {}), [id]: !((formData[b.id] as Record<string, boolean> | undefined) || {})[id] });
+      const setSuma = (id: string, raw: string) =>
+        set(b.id + '_suma', { ...((formData[b.id + '_suma'] as Record<string, number | string>) || {}), [id]: raw === '' ? '' : Number(raw) });
+      return (
+        <div key={b.id}>
+          <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 2 }}>{b.label}</div>
+          {b.ajutor && <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 10 }}>{b.ajutor}</div>}
+          <div style={{ display: 'grid', gap: 10 }}>
+            {(b.canale || []).map(c => {
+              const act = canalActiv(b, c);
+              const suma = canalSuma(b, c);
+              const interval = c.cost_min != null && c.cost_max != null ? `${c.cost_min.toLocaleString('ro-RO')}–${c.cost_max.toLocaleString('ro-RO')} lei/lună` : null;
+              return (
+                <div key={c.id} style={{ ...card, backgroundColor: act ? '#f0fdf4' : '#fff' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, alignItems: 'flex-start', flexWrap: 'wrap' }}>
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.9375rem' }}>{c.nume}</div>
+                      {c.descriere && <div style={{ fontSize: '0.8125rem', color: '#6b7280' }}>{c.descriere}</div>}
+                    </div>
+                    <button type="button" style={chip(act)} onClick={() => setActiv(c.id)}>{act ? '✓ Folosesc' : 'Folosesc'}</button>
+                  </div>
+                  <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 6 }}>
+                    {interval ? `Interval din surse: ${interval}` : c.cost_tipic === 0 ? 'Fără cost fix cunoscut' : ''}
+                    {(c.surse || []).map(sid => b.surse_map?.[sid]).filter(Boolean).map((sr, i) => (
+                      <span key={i}> · <a href={sr!.url} target="_blank" rel="noopener noreferrer" style={{ color: ACCENT }}>sursă</a></span>
+                    ))}
+                  </div>
+                  {c.nota && <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: 4 }}>{c.nota}</div>}
+                  {act && (
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.875rem', marginTop: 10, flexWrap: 'wrap' }}>
+                      📞 Suma ta pe lună:
+                      <input type="number" min={0} value={suma ?? ''} placeholder={String(c.cost_tipic ?? 0)}
+                        onChange={e => setSuma(c.id, e.target.value)}
+                        style={{ width: 120, minHeight: 40, padding: '0 10px', border: '1px solid #e5e7eb', borderRadius: 8 }} />
+                      <span style={{ color: '#6b7280' }}>lei</span>
+                      <span style={{ fontSize: '0.6875rem', padding: '2px 6px', borderRadius: 4, backgroundColor: suma != null ? '#dcfce7' : '#fffbeb', color: suma != null ? '#166534' : '#92400e' }}>
+                        {suma != null ? 'verificat de tine' : 'estimat'}
+                      </span>
+                    </label>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ ...card, marginTop: 10, backgroundColor: '#f9fafb' }}>
+            <div style={{ fontWeight: 600 }}>Total marketing pe lună: {Math.round(total).toLocaleString('ro-RO')} lei</div>
+            <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 4 }}>Sumele estimate sunt mijlocul intervalului din surse. Ele nu sunt oferte reale.</div>
+            {onAplicaCheltuieli && (
+              <button type="button" onClick={() => onAplicaCheltuieli({ nume: 'Marketing', categorie: 'marketing', valoare: Math.round(total), tip: 'fix', inlocuieste: { categorie: 'marketing' } })}
+                style={{ marginTop: 10, minHeight: 44, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: ACCENT, color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
+                Pune în Cheltuieli lunare
+              </button>
+            )}
+          </div>
+        </div>
+      );
+    }
+    if (b.tip === 'comision') {
+      const c = comisionCalc(b);
+      if (!c) return null;
+      const sr = b.surse_map ? Object.values(b.surse_map)[0] : undefined;
+      return (
+        <div key={b.id} style={{ ...card, backgroundColor: '#f9fafb' }}>
+          <div style={{ fontWeight: 600 }}>Comision aplicații: {c.pct.toLocaleString('ro-RO')}% din încasările totale</div>
+          <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginTop: 4 }}>
+            {c.pondere}% din vânzări × {c.comision}% comision {c.real ? '(procentul tău real)' : '(estimat; Glovo publică 30% și 15%, Wolt și Bolt Food nu publică)'}.
+            {sr && <> <a href={sr.url} target="_blank" rel="noopener noreferrer" style={{ color: ACCENT }}>sursă</a></>}
+          </div>
+          {onAplicaCheltuieli && (
+            <button type="button" onClick={() => onAplicaCheltuieli({ nume: b.nume_linie || 'Comision aplicații de livrare', categorie: b.categorie || 'operational', valoare: c.pct, tip: 'pct_venit', inlocuieste: { nume: b.nume_linie || 'Comision aplicații de livrare' } })}
+              style={{ marginTop: 10, minHeight: 44, padding: '0 16px', borderRadius: 8, border: 'none', backgroundColor: ACCENT, color: '#fff', fontWeight: 600, cursor: 'pointer' }}>
+              Pune comisionul în Cheltuieli lunare
+            </button>
           )}
         </div>
       );
