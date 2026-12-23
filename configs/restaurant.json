@@ -1,0 +1,332 @@
+{
+  "_meta": {
+    "estimat": true,
+    "nota": "Valorile de cost si durata din autorizatii sunt ESTIMARI, de verificat la sursa (primarie, DSP, DSVSA, ISU) inainte de a fi prezentate ca date reale."
+  },
+  "domeniu": "restaurant",
+  "label": "Restaurant",
+  "icon": "🍽️",
+  "unitate_volum": "clienți",
+  "zile_lucrate_luna": 28,
+  "capitol2": {
+    "concept_preseturi": [
+      "Bistro / Casual Dining",
+      "Fast-Casual / Street Food",
+      "Cafenea & Brunch",
+      "Fine Dining",
+      "Pizzerie / Trattoria",
+      "Local tradițional românesc",
+      "Restaurant cu livrări"
+    ],
+    "public_tinta_optiuni": [
+      "Tineri / Studenți",
+      "Familii cu copii",
+      "Corporate / Business lunch",
+      "Turiști",
+      "Pensionari",
+      "Sportivi / Health-conscious"
+    ],
+    "diferentiatori_optiuni": [
+      "Preț accesibil față de concurență",
+      "Ingrediente locale și de sezon",
+      "Viteză de servire",
+      "Atmosferă și design deosebit",
+      "Meniu vegan / vegetarian",
+      "Livrare rapidă",
+      "Program extins (non-stop / târziu)",
+      "Spațiu pentru evenimente private"
+    ],
+    "prompt_ai_sistem": "Ești un consultant de business care redactează secțiunea de descriere și poziționare pentru un plan de afaceri românesc. REGULI ABSOLUTE: Scrie la persoana a treia. Fără superlative. Include obligatoriu: localitatea, tipul zonei, suprafața, capacitatea. Maxim 3 paragrafe scurte. Ton realist și profesional. Nu inventa cifre."
+  },
+  "capitol3": {
+    "descriere": "Piața și locația — despre zonă, trafic și putere de cumpărare",
+    "intrebari": [
+      {
+        "id": "profil_zona",
+        "label": "Care este profilul exact al zonei?",
+        "optiuni": [
+          "Zonă pietonală centrală (vad mare)",
+          "Cartier rezidențial / Densitate blocuri",
+          "Hub birouri / Zonă corporate",
+          "Zonă comercială / Mall / Tranzit",
+          "Periferie / Destinație cu parcare"
+        ],
+        "efect": "Ajustează estimarea traficului pietonal și orele de vârf"
+      },
+      {
+        "id": "putere_cumparare",
+        "label": "Cum apreciezi puterea de cumpărare locală?",
+        "optiuni": [
+          "Sensibili la preț (focus oferte/volum)",
+          "Medie urbană (raport optim preț/calitate)",
+          "Peste medie / Premium (nișă/experiență)"
+        ],
+        "efect": "Validează dacă prețul mediu propus este realist pentru zonă"
+      },
+      {
+        "id": "distributie_zile",
+        "label": "Distribuția clienților pe zile?",
+        "optiuni": [
+          "Medie zilnică constantă",
+          "Variază pe zile (completează mai jos)"
+        ],
+        "efect": "Populează coeficienții zilnici pentru personal și stocuri"
+      }
+    ],
+    "misiuni": [
+      {
+        "id": "misiune_vizita",
+        "icon": "🗺️",
+        "titlu": "Vizitează zona înainte de orice altceva",
+        "durata": "30 min",
+        "impact": "Pregătire",
+        "instructiune": "Petrece 30 de minute în zona aleasă la ore diferite (dimineață și seară). Observă tipul de trafic, magazinele vecine și nivelul de activitate general.",
+        "tip_input": "toggle",
+        "label_input": "Am făcut vizita"
+      },
+      {
+        "id": "misiune_trafic",
+        "icon": "🚶",
+        "titlu": "Măsoară traficul pietonal",
+        "durata": "15 min",
+        "impact": "Critic",
+        "instructiune": "Stai 15 minute în fața spațiului ales și numără trecătorii. Înmulțește cu 4 pentru fluxul orar.",
+        "tip_input": "number",
+        "label_input": "Pietoni",
+        "unitate": "pietoni/oră",
+        "efect_confirmare": "Schimbă traficul din estimat în verificat de tine"
+      },
+      {
+        "id": "misiune_nr_concurenti",
+        "icon": "📍",
+        "titlu": "Numără câți concurenți există în zonă",
+        "durata": "5 min",
+        "impact": "Mediu",
+        "instructiune": "Deschide Google Maps, caută afaceri similare pe o rază de 1 km și numără câți competitori direcți găsești. Notează doar numărul — analiza lor o faci în Capitol 4.",
+        "tip_input": "number",
+        "label_input": "Nr. concurenți găsiți",
+        "unitate": "concurenți",
+        "efect_confirmare": "Actualizează indicatorul de saturație a zonei"
+      }
+    ],
+    "checkuri": [
+      {
+        "id": "check_capacitate",
+        "tip": "blocant",
+        "conditie": "clienti_zi > locuri * rotatii_maxime",
+        "mesaj": "🛑 Fizic imposibil pentru suprafața declarată. Redu numărul de clienți sau caută un spațiu mai mare."
+      },
+      {
+        "id": "check_saturatie",
+        "tip": "atentie",
+        "conditie": "nr_concurenti > 5",
+        "mesaj": "⚠️ Zonă aglomerată. Concurența este densă — vei depinde masiv de diferențiere și marketing."
+      },
+      {
+        "id": "check_pret_zona",
+        "tip": "atentie",
+        "conditie": "putere_cumparare = 'sensibili' AND pret_mediu > 60",
+        "mesaj": "⚠️ Prețul mediu propus poate fi ridicat pentru o zonă sensibilă la preț."
+      }
+    ]
+  },
+  "capitol4": {
+    "descriere": "Analiza concurenței — despre competitori, prețurile și punctele lor slabe",
+    "intrebari": [
+      {
+        "id": "concurenti_lista",
+        "label": "Listează principalii concurenți (unul per rând)",
+        "tip_input": "textarea",
+        "placeholder": "Restaurant X — centru — preț mediu 45 lei\nBistro Y — cartier — preț mediu 35 lei"
+      },
+      {
+        "id": "puncte_slabe_concurenta",
+        "label": "Care sunt punctele slabe ale concurenților tăi?",
+        "tip_input": "textarea",
+        "placeholder": "ex. Serviciu lent, meniu static, fără prezență online, parcare imposibilă"
+      },
+      {
+        "id": "raspuns_strategic",
+        "label": "Cum răspunzi tu la aceste puncte slabe?",
+        "tip_input": "textarea",
+        "placeholder": "ex. Personal instruit în serviciu rapid, meniu actualizat lunar, parcare în față"
+      }
+    ],
+    "misiuni": [
+      {
+        "id": "misiune_preturi",
+        "icon": "💰",
+        "titlu": "Verifică prețurile reale ale concurenței",
+        "durata": "10 min",
+        "impact": "Critic",
+        "instructiune": "Verifică meniul a 3 concurenți apropiați și calculează prețul mediu la 5 produse principale.",
+        "tip_input": "number",
+        "label_input": "Preț mediu concurență",
+        "unitate": "lei",
+        "efect_confirmare": "Compară cu prețul tău mediu din simulator"
+      },
+      {
+        "id": "misiune_clienti_concurenta",
+        "icon": "👥",
+        "titlu": "Numără clienții concurenței în vârf de program",
+        "durata": "30 min",
+        "impact": "Critic",
+        "instructiune": "Petrece 30 de minute la prânz sau seara la un concurent și numără câte mese/clienți sunt activi.",
+        "tip_input": "number",
+        "label_input": "Clienți observați",
+        "unitate": "clienți/oră",
+        "efect_confirmare": "Validează ipoteza de volum din simulatorul tău"
+      },
+      {
+        "id": "misiune_recenzii",
+        "icon": "⭐",
+        "titlu": "Citește recenziile negative ale concurenților",
+        "durata": "5 min",
+        "impact": "Calitativ",
+        "instructiune": "Citește recenziile de 1-3 stele de pe Google ale concurenților tăi: pe ce se plâng clienții cel mai des?",
+        "tip_input": "textarea",
+        "label_input": "Ce nemulțumiri apar frecvent",
+        "efect_confirmare": "AI-ul folosește acestea ca avantaje competitive în planul tău"
+      }
+    ],
+    "checkuri": [
+      {
+        "id": "check_pret_concurenta",
+        "tip": "atentie",
+        "conditie": "pret_mediu > pret_mediu_concurenta * 1.3",
+        "mesaj": "⚠️ Prețul tău este cu peste 30% mai mare față de concurență. Justifică diferența prin calitate superioară sau experiență distinctă."
+      }
+    ],
+    "diferentiatori_sugestii": [
+      "Serviciu mai rapid",
+      "Program mai lung",
+      "Meniu mai variat sau mai specializat",
+      "Prețuri mai accesibile",
+      "Calitate superioară a ingredientelor",
+      "Experiență mai bună (ambient, muzică, design)",
+      "Livrare disponibilă",
+      "Rezervări online"
+    ]
+  },
+  "capitol5": {
+    "descriere": "Plan operațional — cum funcționează afacerea zi de zi",
+    "intrebari": [
+      {
+        "id": "zi_tipica",
+        "label": "Descrie o zi tipică de funcționare",
+        "tip_input": "textarea",
+        "placeholder": "ex. 8:00 aprovizionare, 10:00 pregătire, 11:00 deschidere, 15:00 vârf de program, 22:00 închidere și curățenie"
+      },
+      {
+        "id": "organizare_ture",
+        "label": "Cum organizezi turele de personal?",
+        "tip_input": "text",
+        "placeholder": "ex. 2 ture: 10-16 și 16-22, overlap 1h pentru predare"
+      },
+      {
+        "id": "furnizori",
+        "label": "Cine sunt furnizorii tăi principali?",
+        "tip_input": "textarea",
+        "placeholder": "ex. Metro pentru produse uscate, distribuitor local pentru carne și legume proaspete"
+      },
+      {
+        "id": "riscuri_operationale",
+        "label": "Care sunt principalele riscuri operaționale?",
+        "tip_input": "textarea",
+        "placeholder": "ex. Dependența de un singur furnizor de carne, fluctuația personalului în sezon"
+      }
+    ],
+    "riscuri_sugestii": [
+      "Dependența de un singur furnizor cheie",
+      "Fluctuația mare a personalului",
+      "Variația prețurilor la materii prime",
+      "Sezonalitate pronunțată (vară vs. iarnă)",
+      "Probleme cu autorizațiile sanitare",
+      "Concurență nouă deschisă în zonă",
+      "Pene de curent sau defecțiuni echipamente"
+    ]
+  },
+  "capitol6_autorizatii": [
+    {
+      "document": "Autorizație de funcționare",
+      "emitent": "Primăria locală",
+      "cost_min": 200,
+      "cost_max": 500,
+      "durata_zile": 30,
+      "obligatoriu": true,
+      "cost_estimat": true
+    },
+    {
+      "document": "Autorizație sanitară (DSP)",
+      "emitent": "Direcția de Sănătate Publică",
+      "cost_min": 300,
+      "cost_max": 800,
+      "durata_zile": 45,
+      "obligatoriu": true,
+      "cost_estimat": true
+    },
+    {
+      "document": "Autorizație sanitar-veterinară (DSVSA)",
+      "emitent": "Direcția Sanitar Veterinară",
+      "cost_min": 200,
+      "cost_max": 600,
+      "durata_zile": 30,
+      "obligatoriu": true,
+      "cost_estimat": true
+    },
+    {
+      "document": "Autorizație PSI (pompieri)",
+      "emitent": "ISU județean",
+      "cost_min": 500,
+      "cost_max": 2000,
+      "durata_zile": 60,
+      "obligatoriu": true,
+      "cost_estimat": true
+    },
+    {
+      "document": "Aviz de mediu",
+      "emitent": "Agenția de Mediu",
+      "cost_min": 100,
+      "cost_max": 300,
+      "durata_zile": 20,
+      "obligatoriu": false,
+      "cost_estimat": true
+    },
+    {
+      "document": "Licență muzică ambientală (UCMR-ADA)",
+      "emitent": "UCMR-ADA",
+      "cost_min": 200,
+      "cost_max": 500,
+      "durata_zile": 14,
+      "obligatoriu": false,
+      "cost_estimat": true
+    },
+    {
+      "document": "Înregistrare casă de marcat",
+      "emitent": "ANAF",
+      "cost_min": 800,
+      "cost_max": 1500,
+      "durata_zile": 7,
+      "obligatoriu": true,
+      "cost_estimat": true
+    }
+  ],
+  "capitol8_marketing": {
+    "canale_optiuni": [
+      "Social media (Instagram, Facebook)",
+      "Google Ads",
+      "Flyere și afișaj local",
+      "Word of mouth / Recomandări",
+      "Parteneriate locale",
+      "Platforme de livrare (Glovo, Bolt Food)",
+      "Google My Business (recenzii și poze)"
+    ],
+    "idei_lansare": [
+      "Zi de deschidere cu reducere 20% pentru primii 50 de clienți",
+      "Colaborare cu un food blogger sau influencer local",
+      "Meniu de degustare pentru recenzori și jurnaliști locali",
+      "Promoție: aduce un prieten, mâncați cu 50% reducere",
+      "Postează zilnic pe Instagram în prima lună de funcționare"
+    ]
+  }
+}

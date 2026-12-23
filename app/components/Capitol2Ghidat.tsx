@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { getConfigDomeniu } from '@/lib/configDomeniu';
 
 type DescriereState = {
   concept_tip: string;
@@ -24,32 +25,11 @@ interface Capitol2GhidatProps {
   onComplete?: (status: boolean) => void;
 }
 
-const PRESET_CONCEPTS = [
-  'Bistro / Casual Dining',
-  'Fast-Casual / Street Food',
-  'Cafenea & Brunch',
-  'Fine Dining',
-  'Pizzerie / Trattoria',
-  'Alt concept / Personalizat'
-];
-
-const PRESET_PUBLIC = [
-  'Tineri / Studenți',
-  'Familii',
-  'Corporate / Lunch',
-  'Turiști',
-  'Altul'
-];
-
-const PRESET_DIFERENTIATOR = [
-  'Preț accesibil',
-  'Ingrediente locale/bio',
-  'Viteză de servire',
-  'Atmosferă & Design',
-  'Altul'
-];
-
 export default function Capitol2Ghidat({ nr, title, state, rez, descriere, onChangeDescriere, onComplete }: Capitol2GhidatProps) {
+  const cfg = getConfigDomeniu(state?.tip_afacere).capitol2;
+  const PRESET_CONCEPTS = [...cfg.concept_preseturi, 'Alt concept / Personalizat'];
+  const PRESET_PUBLIC = [...cfg.public_tinta_optiuni, 'Altul'];
+  const PRESET_DIFERENTIATOR = [...cfg.diferentiatori_optiuni, 'Altul'];
   const [isExpanded, setIsExpanded] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
