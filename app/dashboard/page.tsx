@@ -18,13 +18,14 @@ import {
 } from '../../lib/asambleazaPlan';
 import { createClient } from '@/lib/supabase';
 import { construiesteRezumat, CfgRezumat } from '@/lib/rezumatExecutiv';
+import PlanDocument from '../components/PlanDocument';
 import PlanActiune from '../components/PlanActiune';
 import CapitolBlocuri, { CapitolCfg, SurseMap, LinieCheltuiala } from '../components/CapitolBlocuri';
 import { getConfigDomeniu } from '@/lib/configDomeniu';
-import { derivaRestaurant, agregaPersonal, LinieInvestitie, PostPersonal } from '@/lib/financiar';
+import { derivaRestaurant, agregaPersonal, SURSE_FINANCIAR, LinieInvestitie, PostPersonal } from '@/lib/financiar';
 
 
-import { CHAPTERS, ChapterStatus, CheltuialaItem, DEFAULT_CHELTUIELI, DEFAULT_MENU, DEFAULT_STOCURI, MenuItem, StocItem, TAXE, buildState, cap10Fields, cap3Fields, cap4Fields, cap5Fields, cap8Fields } from './shared';
+import { CAT_LABELS, CHAPTERS, ChapterStatus, CheltuialaItem, DEFAULT_CHELTUIELI, DEFAULT_MENU, DEFAULT_STOCURI, MenuItem, StocItem, TAXE, buildState, cap10Fields, cap3Fields, cap4Fields, cap5Fields, cap8Fields } from './shared';
 import { KpiBar, MobileChapterStrip, Sidebar, StatusDot } from './Chrome';
 import { ChapterPlaceholder } from './AIGenerator';
 import { Chapter7 } from './Chapter7';
@@ -121,6 +122,14 @@ function DashboardInner() {
     setChaptersData(prev => ({ ...prev, [nr]: data }));
   };
 
+  // Dupa reincarcare, capitolele confirmate raman complete chiar daca nu au fost redeschise
+  useEffect(() => {
+    const salvate = Object.entries(chaptersData).filter(([, d]) => (d as { isSaved?: boolean } | undefined)?.isSaved).map(([k]) => Number(k));
+    if (!salvate.length) return;
+    setChapterCompletion(prev => salvate.every(n => prev[n]) ? prev : { ...prev, ...Object.fromEntries(salvate.map(n => [n, true])) });
+    setStatuses(prev => salvate.every(n => prev[n] === 'green') ? prev : { ...prev, ...Object.fromEntries(salvate.map(n => [n, 'green' as ChapterStatus])) });
+  }, [chaptersData]);
+
   const narrativeChapters = [2, 3, 4, 5, 8, 10];
   const allNarrativeCompleted = narrativeChapters.every(nr => chapterCompletion[nr]);
 
@@ -128,18 +137,8 @@ function DashboardInner() {
   const [showChapterDrawer, setShowChapterDrawer] = useState(false);
   const [fullPlanText, setFullPlanText] = useState("");
 
-  const handleAssembleFullPlan = () => {
-    let fullText = "";
-    [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(nr => {
-      const title = CHAPTERS.find(c => c.id === nr)?.title || `Capitol ${nr}`;
-      const text = localStorage.getItem(`plan_cap_${nr}_text`);
-      if (text) {
-        fullText += `## ${nr}. ${title}\n\n${text}\n\n`;
-      }
-    });
-    setFullPlanText(fullText);
-    setShowFullPlanPreview(true);
-  };
+  const handleAssembleFullPlan = () => { setShowFullPlanPreview(true); };
+
 
 
   const [missionStatus, setMissionStatus] = useState<Record<string, 'estimat' | 'verificat'>>({
@@ -563,41 +562,23 @@ function DashboardInner() {
         </button>
       </div>
 
-      {/* ── Modal Full Plan ── */}
+      {/* ── Document plan complet (tipar / PDF) ── */}
       {showFullPlanPreview && (
-        <div style={{
-          position: 'fixed', top: 0, left: 0, right: 0, bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.5)', zIndex: 1000,
-          display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40
-        }}>
-          <div style={{
-            backgroundColor: '#fff', borderRadius: 12, width: '100%', maxWidth: 800,
-            maxHeight: '100%', display: 'flex', flexDirection: 'column', overflow: 'hidden'
-          }}>
-            <div style={{ padding: '20px 24px', borderBottom: '1px solid #e5e7eb', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h2 style={{ margin: 0, fontSize: '1.25rem', color: '#111' }}>Planul tău de afaceri</h2>
-              <button onClick={() => setShowFullPlanPreview(false)} style={{ background: 'none', border: 'none', fontSize: '1.5rem', cursor: 'pointer', lineHeight: 1 }}>&times;</button>
-            </div>
-            <div style={{ padding: 24, overflowY: 'auto', flex: 1 }}>
-              <textarea
-                value={fullPlanText}
-                onChange={e => setFullPlanText(e.target.value)}
-                style={{
-                  width: '100%', minHeight: '60vh', padding: 16, borderRadius: 6, border: '1px solid #d1d5db',
-                  fontSize: '1rem', lineHeight: 1.6, color: '#1f2937', fontFamily: 'inherit', resize: 'vertical'
-                }}
-              />
-            </div>
-            <div style={{ padding: '20px 24px', borderTop: '1px solid #e5e7eb', display: 'flex', justifyContent: 'flex-end', gap: 16 }}>
-              <button onClick={() => setShowFullPlanPreview(false)} style={{ padding: '10px 20px', borderRadius: 6, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer', fontWeight: 500 }}>
-                Închide
-              </button>
-              <button onClick={() => window.print()} style={{ padding: '10px 20px', borderRadius: 6, border: 'none', background: '#0f766e', color: 'white', cursor: 'pointer', fontWeight: 600 }}>
-                Exportă PDF
-              </button>
-            </div>
-          </div>
-        </div>
+        <PlanDocument
+          concept={concept} localitate={localitate} suprafata={suprafata}
+          chapters={chaptersData} chapterTitles={CHAPTERS.map(c => ({ id: c.id, title: c.title }))}
+          cfg={getConfigDomeniu(tipAfacere) as unknown as Record<string, unknown>}
+          rez={rez as unknown as Record<string, unknown>}
+          investitie={investitie} personal={personal} cheltuieli={cheltuieli} meniu={meniu}
+          catLabels={CAT_LABELS}
+          alerte={alerte as unknown as { nivel: string; mesaj: string }[]}
+          surse={[
+            ...Object.values(SURSE_FINANCIAR as unknown as Record<string, { titlu: string; url: string }>),
+            ...Object.values(getConfigDomeniu(tipAfacere).surse_autorizatii as unknown as Record<string, { titlu: string; url: string }>),
+            ...(((getConfigDomeniu(tipAfacere).capitol8 as unknown as CapitolCfg).blocuri || []).filter(b => b.tip === 'canale').flatMap(b => Object.values(b.surse_map || {}))),
+          ].filter((x, i, arr) => x && x.url && arr.findIndex(y => y.url === x.url) === i)}
+          onClose={() => setShowFullPlanPreview(false)}
+        />
       )}
 
       {/* ── Bottom Nav Mobile ── */}
