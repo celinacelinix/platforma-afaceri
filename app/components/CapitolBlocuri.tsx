@@ -49,7 +49,7 @@ export default function CapitolBlocuri({
   nr, title, cfg, state, rez, zonaForm, chapterData, onChangeChapterData, onComplete, surseMap, onAplicaInvestitie, onAplicaCheltuieli,
 }: {
   nr: number; title: string; cfg: CapitolCfg;
-  state: { clienti_zi?: number; suprafata_mp?: number };
+  state: { clienti_zi?: number; suprafata_mp?: number; localitate?: string; locuri?: number };
   rez: { meniu?: { pretMediu?: number } };
   zonaForm?: string;
   chapterData?: ChapterData;
@@ -196,6 +196,9 @@ export default function CapitolBlocuri({
       v['trafic_nivel_prefix'] = v['trafic_nivel'] ? ', ' + v['trafic_nivel'] : '';
     }
     if (pretTau > 0) raw['pret_mediu'] = pretTau;
+    if (state.localitate) v['localitate'] = state.localitate;
+    if (Number(state.suprafata_mp) > 0) v['suprafata'] = String(Math.round(Number(state.suprafata_mp)));
+    if (Number(state.locuri) > 0) v['locuri'] = String(Math.round(Number(state.locuri)));
     raw['clienti_zi'] = Number(state.clienti_zi) || 0;
     raw['clienti_max'] = Math.round(((Number(state.suprafata_mp) || 0) / 1.6) * 3);
     return { v, raw };
@@ -268,6 +271,7 @@ export default function CapitolBlocuri({
   const verificate = misiuni.filter(b => (b.input === 'bifa' ? !!formData[b.id] : nrOk(formData[b.id]))).length;
 
   function confirma() {
+    try { localStorage.setItem(`plan_cap_${nr}_text`, paragrafeFinale.map(p => `${p.titlu}\n${p.text}`).join('\n\n')); } catch { /* ignorat */ }
     onChangeChapterData({ formData, assembledData: paragrafeFinale, isSaved: true });
     setDeschis(false);
   }

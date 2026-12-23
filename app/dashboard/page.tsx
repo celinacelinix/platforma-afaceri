@@ -499,7 +499,9 @@ function DashboardInner() {
             </div>
           ) : activeChapter === 2 ? (
             <div style={ch7.wrap}>
-              {renderBlurred(<Capitol2Ghidat nr={2} title="Concept și poziționare" state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} descriere={descriere} onChangeDescriere={setDescriere} onComplete={(val) => handleCompletionChange(2, val)} />)}
+              {(getConfigDomeniu(tipAfacere).capitol2 as unknown as CapitolCfg).blocuri
+                ? renderBlurred(<CapitolBlocuri nr={2} title="Concept și poziționare" cfg={getConfigDomeniu(tipAfacere).capitol2 as unknown as CapitolCfg} state={{ clienti_zi: clientiZi, suprafata_mp: suprafata, localitate, locuri: Math.round((suprafata * 0.65) / 1.6) }} rez={rez as unknown as { meniu?: { pretMediu?: number } }} zonaForm={tipZona} chapterData={chaptersData[2]} onChangeChapterData={(d) => handleChapterDataChange(2, d)} onComplete={(val) => handleCompletionChange(2, val)} />)
+                : renderBlurred(<Capitol2Ghidat nr={2} title="Concept și poziționare" state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} rez={rez} descriere={descriere} onChangeDescriere={setDescriere} onComplete={(val) => handleCompletionChange(2, val)} />)}
             </div>
           ) : activeChapter === 3 ? (
             <div style={ch7.wrap}>

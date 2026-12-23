@@ -36,7 +36,602 @@
       "Program extins (non-stop / târziu)",
       "Spațiu pentru evenimente private"
     ],
-    "prompt_ai_sistem": "Ești un consultant de business care redactează secțiunea de descriere și poziționare pentru un plan de afaceri românesc. REGULI ABSOLUTE: Scrie la persoana a treia. Fără superlative. Include obligatoriu: localitatea, tipul zonei, suprafața, capacitatea. Maxim 3 paragrafe scurte. Ton realist și profesional. Nu inventa cifre."
+    "prompt_ai_sistem": "Ești un consultant de business care redactează secțiunea de descriere și poziționare pentru un plan de afaceri românesc. REGULI ABSOLUTE: Scrie la persoana a treia. Fără superlative. Include obligatoriu: localitatea, tipul zonei, suprafața, capacitatea. Maxim 3 paragrafe scurte. Ton realist și profesional. Nu inventa cifre.",
+    "blocuri": [
+      {
+        "id": "tip_local",
+        "tip": "alege_una",
+        "obligatoriu": true,
+        "label": "Ce fel de local vrei să deschizi?",
+        "ajutor": "Alege cel mai apropiat. Dacă nu se potrivește exact, folosește „Altceva”.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "bistro",
+            "eticheta": "🍽️ Restaurant obișnuit, la masă",
+            "text": "un local de tip bistro, cu servire la masă și prețuri medii"
+          },
+          {
+            "id": "fast",
+            "eticheta": "🥡 Mâncare rapidă",
+            "text": "un local de mâncare rapidă (fast-casual / street food)"
+          },
+          {
+            "id": "cafenea",
+            "eticheta": "☕ Cafenea cu mic dejun",
+            "text": "o cafenea cu mic dejun și brunch"
+          },
+          {
+            "id": "fine",
+            "eticheta": "🥂 Restaurant elegant",
+            "text": "un restaurant elegant (fine dining), cu servire îngrijită"
+          },
+          {
+            "id": "pizzerie",
+            "eticheta": "🍕 Pizzerie sau trattorie",
+            "text": "o pizzerie / trattorie"
+          },
+          {
+            "id": "traditional",
+            "eticheta": "🥘 Mâncare românească",
+            "text": "un local cu mâncare tradițională românească"
+          },
+          {
+            "id": "livrari",
+            "eticheta": "🛵 Mai ales livrări",
+            "text": "un local orientat în principal spre livrări"
+          }
+        ]
+      },
+      {
+        "id": "povestea",
+        "tip": "alege_una",
+        "label": "De unde a pornit ideea?",
+        "ajutor": "Nu e greșit niciun răspuns. Ne ajută să povestim proiectul.",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "pasiune",
+            "eticheta": "Din pasiunea pentru gătit",
+            "text": "din pasiunea pentru gătit și pentru ospitalitate"
+          },
+          {
+            "id": "experienta",
+            "eticheta": "Din experiența de lucru în domeniu",
+            "text": "din experiența de lucru în restaurante"
+          },
+          {
+            "id": "lipsa",
+            "eticheta": "Am văzut ce lipsește în zonă",
+            "text": "de la o lipsă observată în zonă"
+          },
+          {
+            "id": "familie",
+            "eticheta": "Afacere de familie",
+            "text": "dintr-o afacere de familie"
+          },
+          {
+            "id": "spatiu",
+            "eticheta": "Am găsit un spațiu bun",
+            "text": "de la un spațiu potrivit, găsit la un preț bun"
+          }
+        ]
+      },
+      {
+        "id": "echipa",
+        "tip": "alege_una",
+        "label": "Cu cine pornești?",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "singur",
+            "eticheta": "Singur",
+            "text": "cu un singur fondator, care se ocupă personal de local"
+          },
+          {
+            "id": "partener",
+            "eticheta": "Cu un partener",
+            "text": "cu doi parteneri"
+          },
+          {
+            "id": "familie",
+            "eticheta": "În familie",
+            "text": "în familie"
+          },
+          {
+            "id": "manager",
+            "eticheta": "Cu un manager angajat",
+            "text": "cu un manager angajat, care conduce zilnic localul"
+          }
+        ]
+      },
+      {
+        "id": "experienta",
+        "tip": "alege_una",
+        "label": "Ai mai lucrat în restaurante?",
+        "ajutor": "Răspunde sincer. Planul îți arată apoi ce să acoperi cu oameni sau cursuri.",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "fara",
+            "eticheta": "Nu, e prima dată",
+            "text": "fără experiență anterioară în restaurante"
+          },
+          {
+            "id": "angajat",
+            "eticheta": "Da, ca angajat",
+            "text": "a lucrat ca angajat în restaurante"
+          },
+          {
+            "id": "conducere",
+            "eticheta": "Da, am condus un local",
+            "text": "a condus un local"
+          },
+          {
+            "id": "propriu",
+            "eticheta": "Da, am avut un local al meu",
+            "text": "a avut un local propriu"
+          }
+        ]
+      },
+      {
+        "id": "public_tinta",
+        "tip": "alege_multi",
+        "obligatoriu": true,
+        "label": "Cine vor fi clienții tăi cei mai des?",
+        "ajutor": "Alege 1–3 grupuri. Cu cât ești mai precis, cu atât planul e mai clar.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "tineri",
+            "eticheta": "Tineri și studenți",
+            "text": "tineri și studenți"
+          },
+          {
+            "id": "familii",
+            "eticheta": "Familii cu copii",
+            "text": "familii cu copii"
+          },
+          {
+            "id": "business",
+            "eticheta": "Oameni de la birouri",
+            "text": "angajați și oameni de afaceri din zonă"
+          },
+          {
+            "id": "turisti",
+            "eticheta": "Turiști",
+            "text": "turiști"
+          },
+          {
+            "id": "pensionari",
+            "eticheta": "Pensionari",
+            "text": "pensionari"
+          },
+          {
+            "id": "sportivi",
+            "eticheta": "Oameni atenți la sănătate",
+            "text": "persoane atente la alimentație și sănătate"
+          }
+        ]
+      },
+      {
+        "id": "ocazie",
+        "tip": "alege_multi",
+        "label": "Cu ce ocazie vor veni?",
+        "ajutor": "Gândește-te la ce fac oamenii când intră la tine.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "pranz",
+            "eticheta": "Prânz rapid",
+            "text": "prânz rapid în pauza de lucru"
+          },
+          {
+            "id": "cina_familie",
+            "eticheta": "Cină în familie",
+            "text": "cine în familie"
+          },
+          {
+            "id": "prieteni",
+            "eticheta": "Ieșiri cu prietenii",
+            "text": "ieșiri cu prietenii"
+          },
+          {
+            "id": "cuplu",
+            "eticheta": "Seară în cuplu",
+            "text": "seri în cuplu"
+          },
+          {
+            "id": "evenimente",
+            "eticheta": "Zile de naștere și evenimente",
+            "text": "aniversări și evenimente private"
+          },
+          {
+            "id": "cafea",
+            "eticheta": "Cafea și lucru la laptop",
+            "text": "cafea și lucru la laptop"
+          }
+        ]
+      },
+      {
+        "id": "ce_vinzi",
+        "tip": "alege_multi",
+        "obligatoriu": true,
+        "label": "Ce vinzi în principal?",
+        "ajutor": "Alege ce va fi în față pe meniu.",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "mancare_gatita",
+            "eticheta": "Mâncare gătită",
+            "text": "mâncare gătită, cu preparate la farfurie"
+          },
+          {
+            "id": "pizza",
+            "eticheta": "Pizza și paste",
+            "text": "pizza și paste"
+          },
+          {
+            "id": "gratar",
+            "eticheta": "Grătar și specific românesc",
+            "text": "preparate la grătar și specific românesc"
+          },
+          {
+            "id": "burgeri",
+            "eticheta": "Burgeri și fast",
+            "text": "burgeri și mâncare rapidă"
+          },
+          {
+            "id": "deserturi",
+            "eticheta": "Deserturi și patiserie",
+            "text": "deserturi și patiserie"
+          },
+          {
+            "id": "cafea",
+            "eticheta": "Cafea",
+            "text": "cafea"
+          },
+          {
+            "id": "bauturi",
+            "eticheta": "Băuturi și cocktailuri",
+            "text": "băuturi și cocktailuri"
+          },
+          {
+            "id": "vegetarian",
+            "eticheta": "Mâncare vegetariană sau vegană",
+            "text": "preparate vegetariene și vegane"
+          }
+        ]
+      },
+      {
+        "id": "pret_nivel",
+        "tip": "alege_una",
+        "label": "Cum sunt prețurile tale față de restul zonei?",
+        "ajutor": "Fii sincer: prețul trebuie să se potrivească cu ce oferi.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "mai_mic",
+            "eticheta": "Mai mici",
+            "text": "mai mici decât în restul zonei"
+          },
+          {
+            "id": "similar",
+            "eticheta": "La fel",
+            "text": "similare cu cele din zonă"
+          },
+          {
+            "id": "mai_mare",
+            "eticheta": "Mai mari",
+            "text": "mai mari decât în zonă, pentru o experiență superioară"
+          }
+        ]
+      },
+      {
+        "id": "stil",
+        "tip": "alege_una",
+        "label": "Cum vrei să se simtă oamenii în local?",
+        "nu_stiu": false,
+        "optiuni": [
+          {
+            "id": "relaxat",
+            "eticheta": "Relaxat, casual",
+            "text": "relaxată și casual"
+          },
+          {
+            "id": "modern",
+            "eticheta": "Modern",
+            "text": "modernă și urbană"
+          },
+          {
+            "id": "elegant",
+            "eticheta": "Elegant",
+            "text": "elegantă și îngrijită"
+          },
+          {
+            "id": "familial",
+            "eticheta": "Familial",
+            "text": "caldă și familială"
+          },
+          {
+            "id": "rustic",
+            "eticheta": "Tradițional",
+            "text": "tradițională, cu elemente rustice"
+          }
+        ]
+      },
+      {
+        "id": "terasa",
+        "tip": "alege_una",
+        "label": "Vei avea terasă?",
+        "ajutor": "Terasa schimbă numărul de locuri vara și poate cere autorizație separată.",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "da",
+            "eticheta": "Da",
+            "text": "localul va avea terasă"
+          },
+          {
+            "id": "nu",
+            "eticheta": "Nu",
+            "text": "localul nu va avea terasă"
+          },
+          {
+            "id": "poate",
+            "eticheta": "Poate, încă nu e sigur",
+            "text": "terasa e posibilă, dar încă nehotărâtă"
+          }
+        ]
+      },
+      {
+        "id": "sezon",
+        "tip": "alege_una",
+        "label": "Merge la fel în tot anul?",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "constant",
+            "eticheta": "Da, la fel tot anul",
+            "text": "vânzările sunt similare pe tot parcursul anului"
+          },
+          {
+            "id": "vara",
+            "eticheta": "Mai bine vara",
+            "text": "vânzările cresc vara"
+          },
+          {
+            "id": "iarna",
+            "eticheta": "Mai bine iarna",
+            "text": "vânzările cresc iarna"
+          }
+        ]
+      },
+      {
+        "id": "ambitie",
+        "tip": "alege_una",
+        "label": "Unde vrei să ajungi în câțiva ani?",
+        "nu_stiu": true,
+        "optiuni": [
+          {
+            "id": "unul",
+            "eticheta": "Un singur local, bun",
+            "text": "să avem un singur local, bine pus la punct"
+          },
+          {
+            "id": "doi",
+            "eticheta": "Al doilea local",
+            "text": "să deschidem un al doilea local în 2–3 ani"
+          },
+          {
+            "id": "brand",
+            "eticheta": "Un brand cu mai multe locuri",
+            "text": "să construim un brand cu mai multe locații"
+          }
+        ]
+      },
+      {
+        "id": "validare_oameni",
+        "tip": "misiune",
+        "icon": "🗣️",
+        "titlu": "Misiune: povestește ideea câtorva oameni",
+        "instructiune": "Spune conceptul în două propoziții unor oameni din publicul tău și întreabă dacă ar veni. Notează câți ai întrebat.",
+        "input": "numar",
+        "eticheta": "Persoane întrebate",
+        "unitate": "persoane"
+      },
+      {
+        "id": "vizita_similare",
+        "tip": "misiune",
+        "icon": "👀",
+        "titlu": "Misiune: vizitează 3 localuri asemănătoare",
+        "instructiune": "Mănâncă în 3 localuri de tipul tău, în ore diferite. Notează ce îți place și ce ai face altfel. Bifează când ai terminat.",
+        "input": "bifa",
+        "eticheta": "Am vizitat 3 localuri"
+      }
+    ],
+    "sabloane": [
+      {
+        "titlu": "Conceptul",
+        "propozitii": [
+          {
+            "necesita": [
+              "tip_local"
+            ],
+            "text": "Proiectul este {tip_local}."
+          },
+          {
+            "necesita": [
+              "localitate"
+            ],
+            "text": "Localul va fi deschis în {localitate}."
+          },
+          {
+            "necesita": [
+              "suprafata",
+              "locuri"
+            ],
+            "text": "Spațiul are {suprafata} mp și aproximativ {locuri} locuri în sală (estimare)."
+          }
+        ]
+      },
+      {
+        "titlu": "Povestea și echipa",
+        "propozitii": [
+          {
+            "necesita": [
+              "povestea"
+            ],
+            "text": "Ideea a pornit {povestea}."
+          },
+          {
+            "necesita": [
+              "echipa"
+            ],
+            "text": "Proiectul pornește {echipa}."
+          },
+          {
+            "necesita": [
+              "experienta"
+            ],
+            "text": "Experiența fondatorului: {experienta}."
+          }
+        ]
+      },
+      {
+        "titlu": "Clienții",
+        "propozitii": [
+          {
+            "necesita": [
+              "public_tinta"
+            ],
+            "text": "Publicul țintă este format din: {public_tinta}."
+          },
+          {
+            "necesita": [
+              "ocazie"
+            ],
+            "text": "Clienții vor veni pentru: {ocazie}."
+          }
+        ]
+      },
+      {
+        "titlu": "Oferta și atmosfera",
+        "propozitii": [
+          {
+            "necesita": [
+              "ce_vinzi"
+            ],
+            "text": "Oferta se bazează pe: {ce_vinzi}."
+          },
+          {
+            "necesita": [
+              "pret_nivel"
+            ],
+            "text": "Prețurile vor fi {pret_nivel}."
+          },
+          {
+            "necesita": [
+              "stil"
+            ],
+            "text": "Atmosfera dorită este {stil}."
+          }
+        ]
+      },
+      {
+        "titlu": "Terasă și sezon",
+        "propozitii": [
+          {
+            "necesita": [
+              "terasa"
+            ],
+            "text": "În ce privește terasa: {terasa}."
+          },
+          {
+            "necesita": [
+              "sezon"
+            ],
+            "text": "Sezonalitate: {sezon}."
+          }
+        ]
+      },
+      {
+        "titlu": "Planuri pe termen lung",
+        "propozitii": [
+          {
+            "necesita": [
+              "ambitie"
+            ],
+            "text": "Pe termen lung, intenția este {ambitie}."
+          }
+        ]
+      },
+      {
+        "titlu": "Validarea ideii",
+        "propozitii": [
+          {
+            "necesita": [
+              "validare_oameni"
+            ],
+            "text": "Conceptul a fost discutat cu {validare_oameni} persoane din publicul țintă."
+          },
+          {
+            "necesita": [
+              "vizita_similare_bifat"
+            ],
+            "text": "Am vizitat trei localuri asemănătoare pentru a învăța din ce funcționează."
+          }
+        ]
+      }
+    ],
+    "checkuri_v2": [
+      {
+        "id": "elegant_ieftin",
+        "tip": "atentie",
+        "mesaj": "Un local elegant cu prețuri mai mici decât în zonă merge greu: ingredientele și serviciul costă. Alege prețuri la fel sau mai mari, sau alt tip de local.",
+        "conditii": [
+          {
+            "var": "tip_local",
+            "op": "=",
+            "val": "fine"
+          },
+          {
+            "var": "pret_nivel",
+            "op": "=",
+            "val": "mai_mic"
+          }
+        ]
+      },
+      {
+        "id": "brand_fara_experienta",
+        "tip": "atentie",
+        "mesaj": "Fără experiență într-un restaurant, e mai sigur să pornești cu un singur local și să înveți. Mai multe locații pot veni după.",
+        "conditii": [
+          {
+            "var": "experienta",
+            "op": "=",
+            "val": "fara"
+          },
+          {
+            "var": "ambitie",
+            "op": "=",
+            "val": "brand"
+          }
+        ]
+      },
+      {
+        "id": "putini_intrebati",
+        "tip": "atentie",
+        "mesaj": "Ai discutat cu puțini oameni din publicul tău. Cu cât întrebi mai mulți, cu atât știi mai sigur dacă vor veni.",
+        "conditii": [
+          {
+            "var": "validare_oameni",
+            "op": "<",
+            "val": 5
+          }
+        ]
+      }
+    ]
   },
   "capitol3": {
     "descriere": "Piața și locația — despre zonă, trafic și putere de cumpărare",

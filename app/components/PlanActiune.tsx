@@ -85,6 +85,7 @@ export default function PlanActiune({
   }
   function confirma() {
     const par = GRUPURI.map(g => ({ titlu: g, text: sortate(g).map(t => `${bife[t.id] ? '✓ ' : '• '}${text(t)}`).join('\n') })).filter(p => p.text);
+    try { localStorage.setItem('plan_cap_10_text', par.map(p => `${p.titlu}\n${p.text}`).join('\n\n')); } catch { /* ignorat */ }
     onChangeChapterData({ formData, assembledData: par, isSaved: true });
   }
 
