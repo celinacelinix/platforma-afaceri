@@ -450,8 +450,7 @@ function DashboardInner() {
       <header style={lay.pageHeader} className="page-header">
         <div style={lay.pageHeaderInner} className="page-header-inner">
           <div>
-            <h1 style={lay.pageTitle}>Simulator financiar</h1>
-            {subtitle && <p style={lay.pageSub}>{subtitle}</p>}
+            {subtitle && <p style={{ ...lay.pageSub, margin: 0, fontSize: '0.9375rem', fontWeight: 500, color: '#111' }}>{subtitle}</p>}
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }} className="header-actions">
             {renderBlurred(<ScenariuSwitcher value={scenariu} onChange={setScenariu} />)}
