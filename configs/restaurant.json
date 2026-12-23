@@ -1120,6 +1120,14 @@
     "immexpert": {
       "titlu": "Ce avize îți trebuie pentru un restaurant (immexpert.ro, ghid 2026)",
       "url": "https://immexpert.ro/blog/avize-deschidere-restaurant-sau-cafenea-ghid-complet-2026"
+    },
+    "metro": {
+      "titlu": "Autorizații și avize pentru restaurant (metro.ro)",
+      "url": "https://www.metro.ro/blog/cum-sa-deschizi-un-restaurant/autorizatii-si-avize-pentru-deschiderea-unui-restaurant"
+    },
+    "checklist": {
+      "titlu": "Checklist deschidere restaurant 2026 (anunturihoreca.ro)",
+      "url": "https://anunturihoreca.ro/checklist-deschidere-restaurant.php"
     }
   },
   "capitol6": {
@@ -1174,7 +1182,14 @@
             "cost_tipic": 800,
             "durata_zile": 5,
             "nota": "Taxe oficiale 100–500 lei + consultanță/notar 200–1.500 lei.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Certificat de înregistrare ONRC",
+              "Cod de identificare fiscală (CIF)",
+              "Cod CAEN potrivit (5610 restaurante, 5630 baruri și cafenele)",
+              "Punct de lucru înregistrat la Registrul Comerțului pentru adresa localului"
+            ],
+            "acte_nota": "metro/startup/immexpert: ghiduri generale"
           },
           {
             "id": "urbanism",
@@ -1186,7 +1201,9 @@
             "cost_tipic": 120,
             "durata_zile": 30,
             "nota": "Sursa recomandă verificarea cu primăria.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [],
+            "acte_nota": "Sursele consultate nu detaliază actele. Cere lista la primărie."
           },
           {
             "id": "isu",
@@ -1199,7 +1216,14 @@
             "cost_tipic": 1000,
             "durata_zile": 30,
             "nota": "ISU nu percepe taxă. Costul e al firmei care face documentația: 300–500 lei dacă e simplă, 700–1.300 lei cu scenariu, 2.000–10.000 lei dacă cere proiect. Plus dotări (stingătoare etc.). Cere ofertă.",
-            "sursa": "isu"
+            "sursa": "isu",
+            "acte": [
+              "Certificat de urbanism",
+              "Documentație întocmită de proiectanți autorizați, datată, semnată și ștampilată",
+              "Scenariu de securitate la incendiu",
+              "Referate ale verificatorilor atestați (dacă se cer)"
+            ],
+            "acte_nota": "În unele cazuri ajunge doar scenariul de securitate. Verifică la ISU județean dacă ai nevoie de aviz sau autorizație."
           },
           {
             "id": "dsp",
@@ -1211,7 +1235,12 @@
             "cost_tipic": 20,
             "durata_zile": 30,
             "nota": "Gratuită, cu taxă de timbru de aproximativ 20 lei. Termen 30 de zile de la dosar complet.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Cerere tip",
+              "Plan de încadrare în zonă",
+              "Memoriu tehnic cu date despre interiorul și exteriorul clădirii și dotările specifice"
+            ]
           },
           {
             "id": "dsvsa",
@@ -1223,7 +1252,16 @@
             "cost_tipic": 0,
             "durata_zile": 30,
             "nota": "Înregistrare gratuită. Autorizarea completă e doar pentru producție livrată altor unități.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Contract neutralizare deșeuri animale (SNCU)",
+              "Contract colectare uleiuri uzate",
+              "Contract de deratizare și dezinsecție (DDD)",
+              "Contract de igienizare a separatoarelor de grăsimi (după caz)",
+              "Declarație de conformitate pentru separatorul de grăsimi (după caz)",
+              "Diplomele cursurilor de igienă ale angajaților",
+              "Fișele de aptitudini (medicina muncii) ale angajaților"
+            ]
           },
           {
             "id": "haccp",
@@ -1235,7 +1273,15 @@
             "cost_tipic": 2500,
             "durata_zile": 15,
             "nota": "Cerut de Reg. CE 852/2004. Îl face un specialist.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Plan HACCP sau ghid de bune practici (se elaborează, nu se emite)",
+              "Fișe de monitorizare a temperaturii",
+              "Evidența furnizorilor și documentele de trasabilitate",
+              "Lista alergenilor",
+              "Program de curățenie și dezinfecție",
+              "Instruirea personalului"
+            ]
           },
           {
             "id": "functionare",
@@ -1247,7 +1293,12 @@
             "cost_tipic": 250,
             "durata_zile": 30,
             "nota": "Unele primării cer doar notificare. Se obține ultima, după celelalte.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Toate avizele și autorizațiile obținute înainte (sanitar, DSVSA, PSI), incluse în dosar",
+              "Programul de funcționare (se aprobă la primărie)"
+            ],
+            "acte_nota": "Lista exactă o stabilește primăria. O sursă menționează o taxă anuală de 3.000–4.000 lei, în funcție de suprafață, iar alta 0–500 lei. Întreabă la primăria ta."
           },
           {
             "id": "casa_marcat",
@@ -1259,7 +1310,9 @@
             "cost_tipic": 2500,
             "durata_zile": 7,
             "nota": "Plus 200–500 lei pe an mentenanță.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [],
+            "acte_nota": "Sursele consultate nu listează acte. Firma autorizată care montează casa de marcat te ghidează și o conectează la ANAF."
           },
           {
             "id": "mediu",
@@ -1272,7 +1325,11 @@
             "cost_tipic": 0,
             "durata_zile": 45,
             "nota": "Plus documentație, dacă e cazul.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Fișă de prezentare: date generale, surse de poluanți, protecția mediului, gestionarea deșeurilor și a substanțelor periculoase"
+            ],
+            "acte_nota": "O sursă spune că se cere doar la restaurante cu peste 100 de locuri."
           },
           {
             "id": "vecini",
@@ -1281,7 +1338,9 @@
             "obligatoriu": "depinde",
             "conditie": "zone rezidențiale sau parter de bloc, mai ales cu program de noapte",
             "nota": "Costul și termenul nu apar în surse consultate.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [],
+            "acte_nota": "Sursele consultate nu detaliază. Cere modelul la asociația de proprietari."
           },
           {
             "id": "program_noapte",
@@ -1290,7 +1349,9 @@
             "obligatoriu": "depinde",
             "conditie": "doar dacă lucrezi noaptea (22:00–08:00)",
             "nota": "Costul și termenul nu apar în surse consultate.",
-            "sursa": "immexpert"
+            "sursa": "immexpert",
+            "acte": [],
+            "acte_nota": "Sursele consultate nu detaliază actele. Întreabă la primărie."
           },
           {
             "id": "muzica",
@@ -1299,7 +1360,9 @@
             "obligatoriu": "depinde",
             "conditie": "doar dacă pui muzică în local",
             "nota": "Costul nu apare în surse consultate. Cere o ofertă.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [],
+            "acte_nota": "Sursele consultate nu detaliază actele. Cere ofertă la UCMR-ADA și UPFR."
           },
           {
             "id": "salubrizare",
@@ -1307,13 +1370,27 @@
             "emitent": "Furnizori privați",
             "obligatoriu": "da",
             "nota": "Costul nu apare în surse consultate. Cere oferte.",
-            "sursa": "incasez"
+            "sursa": "incasez",
+            "acte": [
+              "Contract cu firmă autorizată pentru colectarea deșeurilor",
+              "Contract pentru colectarea uleiului uzat"
+            ]
           }
         ],
         "surse": [
           "incasez",
           "isu",
-          "immexpert"
+          "immexpert",
+          "metro",
+          "checklist"
+        ],
+        "acte_generale": [
+          "Contract de închiriere sau act de proprietate, cu destinație potrivită activității",
+          "Firmă înregistrată, cu punctul de lucru la adresa localului (Registrul Comerțului)",
+          "Contracte de muncă înregistrate (Revisal / REGES)",
+          "Control de medicina muncii pentru fiecare angajat",
+          "Instruire SSM și PSI, cu fișe semnate",
+          "Curs de igienă pentru personalul care lucrează cu alimente"
         ]
       }
     ],

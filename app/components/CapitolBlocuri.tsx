@@ -12,12 +12,13 @@ type Optiune = { id: string; eticheta: string; text: string; icon?: string; zone
 export type Element = {
   id: string; nume: string; emitent: string; obligatoriu: 'da' | 'depinde'; conditie?: string;
   cost_min?: number; cost_max?: number; cost_tipic?: number; durata_zile?: number; nota?: string; sursa?: string;
+  acte?: string[]; acte_nota?: string;
 };
 type StareAut = 'nu_am' | 'in_lucru' | 'obtinut' | 'nu_se_aplica';
 type Coloana = { id: string; eticheta: string; tip: 'text' | 'numar'; scurt?: boolean };
 export type Bloc = {
   id: string; tip: 'alege_una' | 'alege_multi' | 'misiune' | 'tabel' | 'autorizatii';
-  elemente?: Element[]; surse?: string[];
+  elemente?: Element[]; surse?: string[]; acte_generale?: string[];
   label?: string; ajutor?: string; nu_stiu?: boolean; custom?: boolean; obligatoriu?: boolean; optiuni?: Optiune[];
   icon?: string; titlu?: string; instructiune?: string; input?: 'bifa' | 'numar';
   eticheta?: string; unitate?: string; compara_pret?: boolean;
@@ -390,6 +391,15 @@ export default function CapitolBlocuri({
         <div key={b.id}>
           <div style={{ fontWeight: 600, fontSize: '0.9375rem', marginBottom: 2 }}>{b.label}</div>
           {b.ajutor && <div style={{ fontSize: '0.8125rem', color: '#6b7280', marginBottom: 10 }}>{b.ajutor}</div>}
+          {b.acte_generale && b.acte_generale.length > 0 && (
+            <details style={{ ...card, marginBottom: 10, backgroundColor: '#f9fafb' }}>
+              <summary style={{ cursor: 'pointer', fontSize: '0.875rem', fontWeight: 600 }}>📄 Acte generale, cerute la mai multe instituții</summary>
+              <ul style={{ margin: '8px 0', paddingLeft: 18, fontSize: '0.8125rem', color: '#374151' }}>
+                {b.acte_generale.map((x, i) => <li key={i}>{x}</li>)}
+              </ul>
+              <p style={{ margin: 0, fontSize: '0.8125rem', color: '#6b7280', fontStyle: 'italic' }}>Informativ: lista și formularele diferă de la o primărie la alta, de la județ la județ și după tipul și mărimea localului. Confirmă lista la instituția care emite documentul înainte să depui dosarul.</p>
+            </details>
+          )}
           <div style={{ display: 'grid', gap: 10 }}>
             {els.map(e => {
               const st = stareAut(b, e);
@@ -410,6 +420,20 @@ export default function CapitolBlocuri({
                   </div>
                   {e.conditie && <div style={{ fontSize: '0.8125rem', color: '#92400e', marginTop: 4 }}>Se aplică: {e.conditie}.</div>}
                   {e.nota && <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: 4 }}>{e.nota}</div>}
+                  <details style={{ marginTop: 8 }}>
+                    <summary style={{ cursor: 'pointer', fontSize: '0.8125rem', color: ACCENT, fontWeight: 600 }}>📄 Acte necesare (informativ)</summary>
+                    <div style={{ marginTop: 6, fontSize: '0.8125rem', color: '#374151' }}>
+                      {e.acte && e.acte.length > 0 ? (
+                        <ul style={{ margin: '0 0 6px', paddingLeft: 18 }}>
+                          {e.acte.map((x, i) => <li key={i}>{x}</li>)}
+                        </ul>
+                      ) : (
+                        <p style={{ margin: '0 0 6px' }}>Sursele consultate nu detaliază actele pentru acest document.</p>
+                      )}
+                      {e.acte_nota && <p style={{ margin: '0 0 6px', color: '#92400e' }}>{e.acte_nota}</p>}
+                      <p style={{ margin: 0, color: '#6b7280', fontStyle: 'italic' }}>Informativ: lista și formularele diferă de la o primărie la alta, de la județ la județ și după tipul și mărimea localului. Confirmă lista la instituția care emite documentul înainte să depui dosarul.</p>
+                    </div>
+                  </details>
                   {st !== 'nu_se_aplica' && st !== 'obtinut' && (
                     <div style={{ marginTop: 10, padding: 10, borderRadius: 8, backgroundColor: pretReal(b, e) !== null ? '#f0fdf4' : '#f9fafb' }}>
                       <div style={{ fontSize: '0.8125rem', fontWeight: 600, marginBottom: 4 }}>
