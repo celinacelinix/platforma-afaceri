@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { PLATA_ACTIVA } from '@/lib/domenii';
+import { PLATA_ACTIVA, DOMENII } from '@/lib/domenii';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
@@ -51,12 +51,6 @@ const SIM_CONFIG = {
     cost_variabil_pct: 55, personal: 25000,
     unitateVolum: 'proiecte', zile: 1,
     volumMin: 1, volumMax: 15, pretMin: 2000, pretMax: 20000
-  },
-  servicii: {
-    volum: 10, pret: 300, chirie: 2000,
-    cost_variabil_pct: 20, personal: 10000,
-    unitateVolum: 'clienți', zile: 22,
-    volumMin: 3, volumMax: 30, pretMin: 100, pretMax: 1000
   }
 };
 
@@ -166,6 +160,7 @@ export default function LandingPage() {
       case 'constructii': return 'Echipe, lucrări, materiale și subcontractori; valorile de pornire sunt estimări pe care le ajustezi';
       case 'spalatorie_auto': return 'Boxe self-service sau cu personal, spălări pe zi, apă și chimicale; suprafața e cea a terenului';
       case 'magazin_online': return 'Conversie, reclame, retururi și curier; vezi imediat cât rămâne dintr-o comandă. Suprafața o poți lăsa goală dacă nu ai depozit';
+      case 'retail': return 'Scrie la „Concept” ce fel de magazin e (proximitate, băcănie, pet shop, plafar, neperisabile); îl poți schimba apoi în dashboard';
       case 'agentie_turism': return 'Intermediară sau organizatoare, cu vitrină sau online; comisioane și calculator de excursii';
       default: return '';
     }
@@ -249,13 +244,7 @@ export default function LandingPage() {
                 <select id="tip_afacere" name="tip_afacere" value={form.tip_afacere}
                   onChange={handleChange} required style={styles.select}>
                   <option value="" disabled>Selectează tipul</option>
-                  <option value="restaurant">Restaurant, bistro, cafenea</option>
-                  <option value="pensiune">Pensiune / cazare</option>
-                  <option value="salon">Salon de înfrumusețare</option>
-                  <option value="spalatorie_auto">Spălătorie auto</option>
-                  <option value="constructii">Construcții și renovări</option>
-                  <option value="magazin_online">Magazin online</option>
-                  <option value="agentie_turism">Agenție de turism</option>
+                  {DOMENII.filter(d => d.stare === 'activ').map(d => <option key={d.id} value={d.id}>{d.nume}</option>)}
                 </select>
                 {hint && (
                   <p className="fade-in" style={styles.hintText}>{hint}</p>
@@ -353,7 +342,6 @@ export default function LandingPage() {
                       <option value="salon">Salon</option>
                       <option value="magazin_online">Magazin online</option>
                       <option value="constructii">Construcții</option>
-                      <option value="servicii">Servicii profesionale</option>
                     </select>
                   </div>
                   <div style={styles.simControlGrp}>

@@ -5,10 +5,11 @@ export type Domeniu = { id: string; nume: string; grup: string; stare: 'activ' |
 export const PLATA_ACTIVA = false;
 
 // Domeniile care au dashboard propriu
-export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii' | 'magazin' | 'agentie';
+export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii' | 'magazin' | 'agentie' | 'retail';
 export function domeniuDin(tip: string | null | undefined): DomeniuDash {
   const t = String(tip || '');
   if (/agenti.*turism|turism.*agenti/i.test(t)) return 'agentie';
+  if (/retail|fizic|proximitate|b[aă]c[aă]nie|pet ?shop|plafar|neperisabil|minimarket/i.test(t)) return 'retail';
   if (/magazin|e-?commerce|dropship/i.test(t)) return 'magazin';
   if (/pensiun|cazare/i.test(t)) return 'pensiune';
   if (/salon/i.test(t)) return 'salon';
@@ -20,7 +21,7 @@ export function domeniuDin(tip: string | null | undefined): DomeniuDash {
 export const UNITATE: Record<DomeniuDash, { plural: string; per: 'zi' | 'lună' }> = {
   restaurant: { plural: 'clienți', per: 'zi' }, pensiune: { plural: 'camere ocupate', per: 'zi' }, salon: { plural: 'programări', per: 'zi' },
   spalatorie: { plural: 'spălări', per: 'zi' }, constructii: { plural: 'lucrări', per: 'lună' },
-  magazin: { plural: 'comenzi', per: 'zi' }, agentie: { plural: 'rezervări', per: 'lună' },
+  magazin: { plural: 'comenzi', per: 'zi' }, agentie: { plural: 'rezervări', per: 'lună' }, retail: { plural: 'bonuri', per: 'zi' },
 };
 // Etichete pe domeniu, pentru Planul financiar
 export const ETICHETE: Record<DomeniuDash, { volum: string; pret: string; marfa: string; pas0: string; titlu: string; personal: string }> = {
@@ -30,6 +31,7 @@ export const ETICHETE: Record<DomeniuDash, { volum: string; pret: string; marfa:
   spalatorie: { volum: 'Spălări pe zi', pret: 'Încasare medie pe spălare', marfa: 'Apă, curent și chimicale pe spălare', pas0: 'Spălătoria ta', titlu: 'Planul spălătoriei tale', personal: 'Boxele le setezi în Spălătoria ta și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
   constructii: { volum: 'Lucrări pe lună', pret: 'Valoare medie lucrare', marfa: 'Materiale', pas0: 'Firma ta', titlu: 'Planul firmei tale de construcții', personal: 'Echipele le setezi în Firma ta și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
   magazin: { volum: 'Comenzi pe zi', pret: 'Încasat pe comandă (după retururi)', marfa: 'Produse, curier, ambalaj și reclame', pas0: 'Magazinul tău', titlu: 'Planul magazinului tău online', personal: 'Echipa crește cu numărul de comenzi; apasă „Propune echipa” după ce schimbi traficul în Venituri.' },
+  retail: { volum: 'Bonuri pe zi', pret: 'Bon mediu', marfa: 'Marfă (cost de achiziție și pierderi)', pas0: 'Magazinul tău', titlu: 'Planul magazinului tău', personal: 'Casierii se calculează din bonuri pe oră și program; apasă „Propune echipa” după ce le schimbi.' },
   agentie: { volum: 'Rezervări pe lună', pret: 'Câștig mediu pe rezervare', marfa: 'Cost direct', pas0: 'Agenția ta', titlu: 'Planul agenției tale de turism', personal: 'Agenții îi setezi în Agenția ta; apasă „Propune echipa” după ce îi schimbi.' },
 };
 export const PRET_PRIMUL = 149;
@@ -47,7 +49,7 @@ export const DOMENII: Domeniu[] = [
   { id: 'apartamente', nume: 'Apartamente în regim hotelier', grup: 'Turism', stare: 'curand', descriere: '' },
   { id: 'catering', nume: 'Catering', grup: 'HoReCa', stare: 'curand', descriere: '' },
   { id: 'patiserie', nume: 'Brutărie / laborator cofetărie', grup: 'Alimentație', stare: 'curand', descriere: '' },
-  { id: 'minimarket', nume: 'Minimarket', grup: 'Comerț', stare: 'curand', descriere: '' },
+  { id: 'retail', nume: 'Magazin fizic (proximitate, băcănie, pet shop, plafar, neperisabile)', grup: 'Comerț', stare: 'activ', descriere: 'Rulaj și marjă pe categorii, SKU, zile de stoc, termen la furnizori, pierderi.' },
   { id: 'stomatologie', nume: 'Cabinet stomatologic', grup: 'Servicii pe programare', stare: 'curand', descriere: '' },
   { id: 'clinica', nume: 'Clinică medicală', grup: 'Servicii pe programare', stare: 'curand', descriere: '' },
   { id: 'veterinar', nume: 'Cabinet veterinar', grup: 'Servicii pe programare', stare: 'curand', descriere: '' },
