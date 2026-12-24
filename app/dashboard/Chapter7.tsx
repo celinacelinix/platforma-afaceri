@@ -31,6 +31,7 @@ import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import type { Canale } from '@/lib/canale';
 import { CanaleCards } from './Canale';
 import { Rezumat, RezItem } from './Rezumat';
+import { CapacitateCard, Capacitate } from './Capacitate';
 import { SimulareCard, FinantareCard, ScenariuRez } from './Decizie';
 import type { Finantare, Verdict } from '@/lib/decizie';
 import comunTaxe from '@/configs/comun/taxe.json';
@@ -107,7 +108,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, capacitate, setCapacitate, suprafata, locuriImplicit, echipaPentru, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -119,6 +120,7 @@ export function Chapter7({
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
   canale: Canale; setCanale: (c: Canale) => void; costLivrari: number;
+  capacitate: Capacitate; setCapacitate: (c: Capacitate) => void; suprafata: number; locuriImplicit: number; echipaPentru: (l: number) => PostPersonal[];
   finantare: Finantare; setFinantare: (f: Finantare) => void; verdict: Verdict; scenariiDecizie: ScenariuRez[];
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
   calcCu: (m: ModSim) => Record<string, unknown>; aplicaActiune: (id: string) => void; anuleazaActiune: () => void;
@@ -370,6 +372,10 @@ export function Chapter7({
       {activeTab === 'personal' && (
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
+          {renderBlurred(<CapacitateCard suprafata={suprafata} locuriImplicit={locuriImplicit} cap={capacitate} setCap={setCapacitate}
+            locuriTerasa={canale.terasa.locuri} setLocuriTerasa={n => setCanale({ ...canale, terasa: { ...canale.terasa, locuri: n } })} program={program}
+            investitie={investitie} setInvestitie={setInvestitie} cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
+            echipaPentru={echipaPentru} setPersonal={setPersonal} />)}
           {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}
         </section>
       )}

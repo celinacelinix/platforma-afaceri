@@ -114,7 +114,7 @@ function numarPost(r: Regula, locuri: number): number {
 }
 
 export function derivaRestaurant(input: {
-  concept: string; localitate: string; tipZona: string; suprafata: number; program?: Program;
+  concept: string; localitate: string; tipZona: string; suprafata: number; program?: Program; locuri?: number;
 }): DateRestaurant {
   const g = cfgRestaurant.general;
   const curs = g.curs_eur_ron.valoare;
@@ -128,7 +128,7 @@ export function derivaRestaurant(input: {
 
   type Profil = { program?: Program; locuri_fix?: number; clienti_zi_fix?: number; personal_exclus?: string[]; personal_regula?: Record<string, Regula>; personal_nume?: Record<string, string>; personal_extra?: unknown[]; investitie_exclus?: string[]; investitie_doar?: string[]; investitie_extra?: unknown[]; cheltuieli_exclus?: number[]; cheltuieli_extra?: unknown[]; chirie_fixa?: { nume: string; valoare: number; nota: string } };
   const profil: Profil = ((cfgDet.profiluri as unknown) as Record<string, Profil>)[ck] ?? {};
-  const locuri = profil.locuri_fix != null ? profil.locuri_fix : Math.max(10, Math.round((mp * g.pondere_sala_din_suprafata.valoare) / g.mp_per_loc.valoare));
+  const locuri = profil.locuri_fix != null ? profil.locuri_fix : input.locuri && input.locuri > 0 ? Math.round(input.locuri) : Math.max(10, Math.round((mp * g.pondere_sala_din_suprafata.valoare) / g.mp_per_loc.valoare));
 
   const chirieTbl = (cfgRestaurant.chirie_eur_per_mp as Record<string, Record<string, { valoare: number; sursa?: string }>>)[tier][zona];
   const chirieEurMp = chirieTbl.valoare;
