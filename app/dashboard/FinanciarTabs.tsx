@@ -114,7 +114,7 @@ export function InvestitieTable({
   return (
     <div>
       <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
-        Lista e un deviz pe lucrări și echipamente, făcut din răspunsurile din „Localul tău”. Modifici cantitatea sau prețul, ștergi ce nu-ți trebuie, adaugi ce lipsește.
+        Lista e un deviz pe lucrări și echipamente, făcut din răspunsurile tale de la început (capitolul 0). Modifici cantitatea sau prețul, ștergi ce nu-ți trebuie, adaugi ce lipsește.
         La fiecare categorie ai o misiune: când primești o ofertă reală, pune suma și ea înlocuiește estimarea. Etichetele „estimat” înseamnă că nu avem un preț verificat.
       </p>
       <div style={t.tableWrap}>
@@ -224,7 +224,7 @@ export function InvestitieTable({
       </div>
       {ramas < 0 && (
         <p style={{ ...t.mixWarn, color: '#b91c1c' }}>
-          Investiția depășește bugetul cu {fmt(-ramas)} lei. Reduci elementele (ex.: echipamente second-hand, mai puține locuri) sau crești bugetul.
+          Investiția depășește bugetul cu {fmt(-ramas)} lei. Reduci elementele (ex.: echipamente second-hand) sau crești bugetul.
         </p>
       )}
       {ramas >= 0 && ramas < rezervaRecomandata && (
@@ -241,8 +241,9 @@ export function InvestitieTable({
 }
 
 export function PersonalTable({
-  personal, onChange, venitLunar, program, setProgram, propuneEchipa, locuri,
+  personal, onChange, venitLunar, program, setProgram, propuneEchipa, locuri, rest = true,
 }: {
+  rest?: boolean;
   personal: PostPersonal[]; onChange: (p: PostPersonal[]) => void; venitLunar: number;
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void; locuri: number;
 }) {
@@ -266,10 +267,10 @@ export function PersonalTable({
   return (
     <div>
       <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 10, padding: 16, marginBottom: 20 }}>
-        <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>Programul localului</h3>
+        <h3 style={{ margin: '0 0 4px', fontSize: '1rem' }}>{rest ? 'Programul localului' : 'Programul de lucru'}</h3>
         <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px', lineHeight: 1.5 }}>
-          Câți oameni îți trebuie depinde de cât timp ții localul deschis. Alege programul, apoi apasă „Propune echipa” și lista de mai jos se completează după număr de locuri ({locuri}) și program.
-          Numărul de zile deschise influențează și venitul lunar.
+          {rest ? <>Câți oameni îți trebuie depinde de cât timp ții localul deschis. Alege programul, apoi apasă „Propune echipa” și lista de mai jos se completează după număr de locuri ({locuri}) și program. Numărul de zile deschise influențează și venitul lunar.</>
+            : <>„Propune echipa” pune la loc echipa recomandată pentru ce ai ales la început și în Venituri.</>}
         </p>
         <Slider id="prog-zile" label="Zile deschise pe săptămână" min={1} max={7} step={1} value={program.zile} unit="zile" onChange={v => setProgram({ ...program, zile: v })} />
         <Slider id="prog-ore" label="Ore deschise pe zi" min={4} max={18} step={1} value={program.ore} unit="ore" onChange={v => setProgram({ ...program, ore: v })} />
@@ -278,7 +279,7 @@ export function PersonalTable({
         </p>
         <button onClick={propuneEchipa} className="btn-accent-ghost" style={{ ...t.addBtn, marginTop: 0 }}>Propune echipa pentru acest program</button>
         <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '10px 0 0', lineHeight: 1.5 }}>
-          Cum calculăm: {ACOPERIRE_PROGRAM.nota} Aceasta este o estimare a platformei, nu o sursă publică. Apăsarea butonului înlocuiește lista de mai jos.
+          {rest && <>Cum calculăm: {ACOPERIRE_PROGRAM.nota} </>}Aceasta este o estimare a platformei, nu o sursă publică. Apăsarea butonului înlocuiește lista de mai jos.
         </p>
       </div>
 
@@ -356,11 +357,11 @@ export function PersonalTable({
       <div style={{ marginTop: 20, display: 'grid', gap: 6, fontSize: '0.875rem' }}>
         <div>Cost total personal (cu contribuția angajatorului 2,25%): <strong>{fmt(costLunar)} lei / lună</strong></div>
         <div>
-          Pondere în venit: <strong style={{ color: pct > hi ? '#b91c1c' : '#111' }}>{pct.toFixed(0)}%</strong>
-          {' '}(reper {lo}–{hi}%)
+          Pondere în venit: <strong style={{ color: rest && pct > hi ? '#b91c1c' : '#111' }}>{pct.toFixed(0)}%</strong>
+          {rest && <>{' '}(reper {lo}–{hi}%)</>}
         </div>
       </div>
-      {pct > hi && (
+      {rest && pct > hi && (
         <p style={t.mixWarn}>
           Costul cu personalul depășește reperul de {hi}%. Verifică programul, numărul de angajați sau crește încasările.
         </p>
@@ -440,7 +441,7 @@ export function TaxeTable({
       <div style={card}>
         <div style={{ fontWeight: 600, marginBottom: 8 }}>TVA</div>
         <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap', alignItems: 'center' }}>
-          <label style={{ fontSize: '0.875rem' }}>Cotă la mâncare (%):{' '}
+          <label style={{ fontSize: '0.875rem' }}>Cotă redusă de TVA (%):{' '}
             <input type="number" min={0} step="1" value={setari.cotaTva} onChange={e => set({ cotaTva: Number(e.target.value) })} style={inp} />
           </label>
           <label style={{ fontSize: '0.875rem' }}>Vânzări la {C.tva.standard.valoare}% (alcool, băuturi cu zahăr), din total (%):{' '}

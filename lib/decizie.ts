@@ -57,7 +57,7 @@ export type Verdict = {
 type R = Record<string, unknown>;
 const num = (v: unknown) => Number(v) || 0;
 
-export function evalueaza(rez: R, rezPesimist: R, buget: number, f: Finantare): Verdict {
+export function evalueaza(rez: R, rezPesimist: R, buget: number, f: Finantare, et: { prost: string; prag?: string | null; ani?: number } = { prost: 'cu 32% mai puțini clienți' }): Verdict {
   const profit = num(rez.profitNet);
   const profitP = num(rezPesimist.profitNet);
   const rec = rez.lunaRecuperare as number | null;
@@ -79,11 +79,12 @@ export function evalueaza(rez: R, rezPesimist: R, buget: number, f: Finantare): 
 
   if (profit > 0) motive.push(`În estimarea de bază îți rămân ${lei(profit)} pe lună după toate cheltuielile și impozit.`);
   else motive.push(`În estimarea de bază pierzi ${lei(-profit)} pe lună: cheltuielile sunt mai mari decât încasările.`);
-  if (profitP >= 0) motive.push(`Chiar dacă vin cu 32% mai puțini clienți, nu intri pe pierdere (${lei(profitP)} pe lună).`);
-  else motive.push(`Dacă vin cu 32% mai puțini clienți, pierzi ${lei(-profitP)} pe lună.`);
+  if (profitP >= 0) motive.push(`Chiar dacă merge prost (${et.prost}), nu intri pe pierdere (${lei(profitP)} pe lună).`);
+  else motive.push(`Dacă merge prost (${et.prost}), pierzi ${lei(-profitP)} pe lună.`);
   if (rec != null) motive.push(`Investiția se recuperează din profit în circa ${rec} luni de la deschidere.`);
-  else if (profit > 0) motive.push('Investiția nu se recuperează în primii 3 ani.');
-  if (prag != null && czf > 0) motive.push(`Ca să nu pierzi bani îți trebuie cam ${Math.round(prag)} clienți pe zi; tu ai estimat ${Math.round(czf)}.`);
+  else if (profit > 0) motive.push(`Investiția nu se recuperează în primii ${et.ani ?? 3} ani.`);
+  if (et.prag !== undefined) { if (et.prag) motive.push(et.prag); }
+  else if (prag != null && czf > 0) motive.push(`Ca să nu pierzi bani îți trebuie cam ${Math.round(prag)} clienți pe zi; tu ai estimat ${Math.round(czf)}.`);
 
   if (lipsaRealist > 0) conditii.push(`Îți mai trebuie cel puțin ${lei(lipsaRealist)} peste bugetul de ${lei(buget)}, ca să nu rămâi fără bani în primele luni.`);
   if (lipsaPrudent > lipsaRealist) conditii.push(`Ca să fii acoperit și dacă primul an merge prost, ar fi bine să ai ${lei(lipsaPrudent)} în plus.`);
@@ -106,7 +107,7 @@ export function evalueaza(rez: R, rezPesimist: R, buget: number, f: Finantare): 
     nivel = 'galben';
     titlu = 'Poate merita, cu condiții';
     scurt = 'Planul aduce profit în estimarea de bază, dar are puncte slabe pe care trebuie să le rezolvi înainte.';
-    if (profitP < 0) conditii.push('Ai nevoie de o rezervă de bani pentru lunile slabe sau de costuri mai mici, pentru cazul în care vin mai puțini clienți.');
+    if (profitP < 0) conditii.push('Ai nevoie de o rezervă de bani pentru lunile slabe sau de costuri mai mici, pentru cazul în care merge mai prost decât ai estimat.');
   }
   if (f.credit + f.alteSurse > 0 && cashMinimFin < 0) conditii.push(`Chiar și cu finanțarea pusă, soldul coboară la ${lei(cashMinimFin)}. Mărește finanțarea sau redu investiția.`);
   return { nivel, titlu, scurt, motive, conditii, lipsaRealist, lipsaPrudent, cashMinimFin, rata, profitDupaRata, recuperare: rec };

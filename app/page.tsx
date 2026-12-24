@@ -16,6 +16,7 @@ type FormData = {
   suprafata: string;
   cultura: string;
   teren: string;
+  oameni: string;
 };
 
 const initialForm: FormData = {
@@ -28,6 +29,7 @@ const initialForm: FormData = {
   suprafata: '',
   cultura: '',
   teren: '',
+  oameni: '',
 };
 
 import { createBrowserClient } from '@supabase/ssr';

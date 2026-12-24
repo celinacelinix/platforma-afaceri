@@ -36,8 +36,12 @@ export const idCurent = () => { try { return localStorage.getItem(CURENT); } cat
 export const idNou = () => 'loc_' + Date.now().toString(36);
 
 // Aceleași date de bază? (domeniu, localitate, suprafață, concept)
-export function aceeasiBaza(s: Record<string, unknown> | null | undefined, p: { tip: string; localitate: string; suprafata: number; concept: string }) {
+export function aceeasiBaza(s: Record<string, unknown> | null | undefined, p: { tip: string; localitate: string; suprafata: number; concept: string; cultura?: string | null; nume?: string | null }) {
   if (!s) return false;
+  // altă cultură sau alt nume de afacere = alt proiect
+  const cult = (s.modelAgro as { cultura?: string } | undefined)?.cultura;
+  if (p.tip === 'agro' && p.cultura && cult && cult !== p.cultura) return false;
+  if (p.nume && s.numeLocal && String(s.numeLocal) !== p.nume) return false;
   return String(s.tipAfacere ?? 'restaurant') === p.tip && String(s.localitate ?? '') === p.localitate
     && Number(s.suprafata ?? 0) === Number(p.suprafata) && String(s.concept ?? '') === p.concept;
 }

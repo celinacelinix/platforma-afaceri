@@ -26,7 +26,7 @@ import { sens } from './styles';
 
 export const SENS_VAR_LABELS: Record<string, string> = {
   pret_mediu:    'Preț mediu vânzare',
-  clienti_zi:    'Număr clienți/zi',
+  clienti_zi:    'Număr de clienți (volum)',
   cost_mediu:    'Cost mediu marfă',
   cost_personal: 'Cost personal',
   chirie:        'Chirie',

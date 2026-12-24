@@ -261,6 +261,9 @@ export function agroRezultat(m: ModelAgro, c: AgroCtx) {
     cashMinim: min, lunaCashMinim: lunaMin, lunaBreakeven: lunaBe, lunaRecuperare: lunaRec,
     pragRupere: prag, clientiZiFinal: re, marjaSigurantaPct: prag != null && re > 0 ? (re - prag) / re * 100 : null,
     meniu: { pretMediu: m.pret, costMediu: re > 0 ? inputAn / (m.unitati * re) : 0, foodCostPct: venitAn > 0 ? inputAn / venitAn * 100 : 0 },
+    marjaNetaPct: venitAn > 0 ? (profitAn - impAn) / venitAn * 100 : 0, investitieTotala: c.investitie, capitalBlocatStoc: 0, creditFurnizor: 0,
+    sprijinLunar: sprijinAn / 12, chirieLunar: arendaAn / 12,
+    anexa: [['Produs', 'Preț fără TVA (lei)', 'Randament pe an', 'Pierderi'], [`${tplDin(m).nume} (${tplDin(m).produs})`, m.pret.toLocaleString('ro-RO'), `${Math.round(re).toLocaleString('ro-RO')} ${tplDin(m).produs} pe ${UNITATE_NUME[tplDin(m).unitate].scurt}`, `${m.pierderi}%`], ...(m.procesat.activ ? [[tplDin(m).procesare.nume, m.procesat.pret.toLocaleString('ro-RO'), `${m.procesat.pct}% din recoltă`, '–']] : [])],
     luniProiectie, aniAgro: ani, anTipAgro: at, sprijinAnAgro: sprijinAn,
   };
 }

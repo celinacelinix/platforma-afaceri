@@ -1,5 +1,5 @@
 'use client';
-import { UNITATE, type DomeniuDash } from '@/lib/domenii';
+import { UNITATE, ETICHETE, scenarii as scenariiDom, arePropriu, type DomeniuDash } from '@/lib/domenii';
 
 import React from 'react';
 import { createPortal } from 'react-dom';
@@ -37,7 +37,7 @@ const pctf = (n: number) => `${(Number(n) || 0).toLocaleString('ro-RO', { maximu
 const GRUPURI = [...GRUPURI_GHID, ...(cfgDet.grupuri_investitie as { id: string; nume: string }[]).filter(g => !GRUPURI_GHID.some(x => x.id === g.id))];
 
 export default function PlanDocument(props: {
-  concept: string; numeLocal?: string; localitate: string; suprafata: number;
+  marime?: string; concept: string; numeLocal?: string; localitate: string; suprafata: number;
   chapters: Record<number, ChData | undefined>;
   chapterTitles: { id: number; title: string }[];
   cfg: Record<string, unknown>;
@@ -137,7 +137,9 @@ export default function PlanDocument(props: {
   const pretMediu = Number((rez.meniu as { pretMediu?: number })?.pretMediu) || 0;
   const foodCost = Number((rez.meniu as { foodCostPct?: number })?.foodCostPct) || 0;
   const dom: DomeniuDash = props.domeniu ?? 'restaurant';
-  const U = UNITATE[dom];
+  const U = UNITATE[dom], ET = ETICHETE[dom], propriu = arePropriu(dom), rest = dom === 'restaurant';
+  const oriz = propriu ? 'peste 5 ani' : 'peste 36 de luni';
+  const anexa = r.anexa as string[][] | undefined;
   // pragul exact (motorul rotunjește în sus la întreg; la unități fracționare contează)
   const pragMotor = r.pragRupere as number | null;
   const fixeP = Number(r.cheltuieliFixe) || 0, contribP = (Number(r.profitOperational) || 0) + fixeP, czP = Number(r.clientiZiFinal) || 0;
@@ -164,7 +166,7 @@ export default function PlanDocument(props: {
   const H = ({ n }: { n: number }) => <h2 className="pb">{n}. {titlu(n)}</h2>;
   const verdictCul = v ? { verde: '#166534', galben: '#92400e', rosu: '#b91c1c' }[v.nivel] : '#111';
   const anLabel = ['Anul 1', 'Anul 2', 'Anul 3'];
-  const anLabel5 = ['Anul 1', 'Anul 2', 'Anul 3', 'Anul 4*', 'Anul 5*'];
+  const anLabel5 = propriu ? ['Anul 1', 'Anul 2', 'Anul 3', 'Anul 4', 'Anul 5'] : ['Anul 1', 'Anul 2', 'Anul 3', 'Anul 4*', 'Anul 5*'];
 
   const Doc = (
     <div id="plan-print-root">
@@ -238,14 +240,14 @@ export default function PlanDocument(props: {
             <div className="eyebrow">PLAN DE AFACERI</div>
             <h1 style={{ marginTop: 18 }}>{nume || `${props.concept || 'Restaurant'}${props.localitate ? `, ${props.localitate}` : ''}`}</h1>
             <div className="sans" style={{ fontSize: '13pt', color: '#4b5563' }}>
-              {[props.concept, props.localitate, props.tipZona, props.suprafata ? `${Math.round(props.suprafata)} mp` : ''].filter(Boolean).join(' · ')}
+              {[props.concept, props.localitate, props.tipZona, props.marime ?? (props.suprafata ? `${Math.round(props.suprafata)} mp` : '')].filter(Boolean).join(' · ')}
             </div>
             <div className="kpis">
               <div className="kpi"><div className="l">Investiție inițială</div><div className="v">{lei(totalInv)}</div></div>
               <div className="kpi"><div className="l">Total surse de finanțare</div><div className="v">{lei(surseTot)}</div></div>
               <div className="kpi"><div className="l">Cifră de afaceri estimată, anul 2</div><div className="v">{lei(pl[1].venit)}</div></div>
               <div className="kpi"><div className="l">Profit net estimat, anul 2</div><div className="v">{lei(pl[1].net)}</div></div>
-              <div className="kpi"><div className="l">Recuperarea investiției</div><div className="v">{r.lunaRecuperare != null ? `${r.lunaRecuperare} luni` : 'peste 36 de luni'}</div></div>
+              <div className="kpi"><div className="l">Recuperarea investiției</div><div className="v">{r.lunaRecuperare != null ? `${r.lunaRecuperare} luni` : oriz}</div></div>
               <div className="kpi"><div className="l">Prag de rentabilitate</div><div className="v">{prag != null ? unit(prag) : '–'}</div></div>
             </div>
           </div>
@@ -263,7 +265,7 @@ export default function PlanDocument(props: {
         <ol className="cuprins">
           <li><span>Fișa proiectului</span></li>
           {props.chapterTitles.map(c => <li key={c.id}><span>{c.id}. {c.title}</span></li>)}
-          <li><span>Anexa A. Meniu și prețuri</span></li>
+          <li><span>Anexa A. {rest ? 'Meniu și prețuri' : 'Produse, servicii și prețuri'}</span></li>
           <li><span>Anexa B. Proiecția lunară, anul 1</span></li>
           <li><span>Precizări metodologice</span></li>
         </ol>
@@ -271,7 +273,7 @@ export default function PlanDocument(props: {
         <h2 className="pb">Fișa proiectului</h2>
         <Table cls="fisa" align={['l', 'l']} rows={[['Element', 'Detalii'],
           ['Denumire', info?.firma.denumire || nume || '–'],
-          ...(info?.firma.denumire && nume ? [['Numele localului', nume]] : []),
+          ...(info?.firma.denumire && nume ? [[rest ? 'Numele localului' : 'Numele comercial', nume]] : []),
           ['Forma juridică', info?.firma.forma || '–'],
           ['Cod CAEN', info?.firma.caen || '–'],
           ...(info?.firma.sediu ? [['Sediul', info.firma.sediu]] : []),
@@ -280,14 +282,14 @@ export default function PlanDocument(props: {
           ...(info?.firma.dataInfiintare ? [['Data înființării', info.firma.dataInfiintare]] : []),
           ['Tipul afacerii', props.concept || 'Restaurant'],
           ['Localitate și zonă', [props.localitate, props.tipZona].filter(Boolean).join(', ') || '–'],
-          ['Suprafață', props.suprafata ? `${Math.round(props.suprafata)} mp` : '–'],
+          ...(props.suprafata || rest ? [['Suprafață', props.suprafata ? `${Math.round(props.suprafata)} mp` : '–']] : props.marime ? [['Mărime', props.marime]] : []),
           ['Program', props.program ? `${props.program.zile} zile pe săptămână, ${props.program.ore} ore pe zi` : '–'],
           ['Număr de angajați', `${persNr}`],
           ['Investiție inițială', lei(totalInv)],
           ['Surse de finanțare', [`proprii ${lei(buget)}`, fin.credit > 0 ? `credit ${lei(fin.credit)}` : '', fin.alteSurse > 0 ? `${fin.numeAlteSurse.toLowerCase()} ${lei(fin.alteSurse)}` : ''].filter(Boolean).join('; ')],
           ['Cifră de afaceri (anul 1 / 2 / 3)', pl.slice(0, 3).map(a => lei(a.venit)).join(' / ')],
           ['Profit net (anul 1 / 2 / 3)', pl.slice(0, 3).map(a => lei(a.net)).join(' / ')],
-          ['Recuperarea investiției', r.lunaRecuperare != null ? `în circa ${r.lunaRecuperare} luni de la deschidere` : 'peste orizontul de 36 de luni'],
+          ['Recuperarea investiției', r.lunaRecuperare != null ? `în circa ${r.lunaRecuperare} luni de la deschidere` : oriz],
         ]} />
 
         {/* ===== 1 ===== */}
@@ -339,15 +341,15 @@ export default function PlanDocument(props: {
 
         {/* ===== 7 FINANCIAR ===== */}
         <H n={7} />
-        <p>Proiecțiile acoperă primii trei ani de funcționare. Anul 1 include perioada de creștere treptată a numărului de clienți și variația sezonieră; anii 2 și 3 sunt calculați la capacitatea estimată, fără creșteri de preț sau de volum (ipoteză prudentă).</p>
+        {propriu ? <p>Proiecțiile sunt calculate lună cu lună pe cinci ani: fiecare venit și fiecare cost apare în luna lui, iar banii intră și ies la datele de plată presupuse. Prețurile rămân la nivelul de azi.</p> : <p>Proiecțiile acoperă primii trei ani de funcționare. Anul 1 include perioada de creștere treptată a numărului de clienți și variația sezonieră; anii 2 și 3 sunt calculați la capacitatea estimată, fără creșteri de preț sau de volum (ipoteză prudentă).</p>}
 
         <h3>7.1 Ipoteze de calcul</h3>
         <Table align={['l', 'r']} rows={[['Ipoteză', 'Valoare'],
-          ['Clienți pe zi, la capacitate', `${Math.round(czf)}`],
+          [propriu ? (dom === 'agro' ? 'Randament' : `${ET.volum} (media anului 2)`) : `${ET.volum}, la capacitate`, propriu || !rest ? unit(czf) : `${Math.round(czf)}`],
           ['Zile lucrate pe lună', `${zileLuna}`],
-          ['Valoarea medie a unei comenzi (cu TVA)', lei(pretMediu)],
-          ['Costul mărfii, din prețul de vânzare', pctf(foodCost)],
-          ['Luni până la capacitate normală', `${props.rampaLuni ?? 3}`],
+          [propriu ? `${ET.pret}, fără TVA` : rest ? 'Valoarea medie a unei comenzi (cu TVA)' : `${ET.pret} (cu TVA)`, `${pretMediu.toLocaleString('ro-RO', { maximumFractionDigits: 2 })} lei`],
+          [rest ? 'Costul mărfii, din prețul de vânzare' : `${ET.marfa}, din venit`, pctf(foodCost)],
+          ...(propriu ? [] : [['Luni până la capacitate normală', `${props.rampaLuni ?? 3}`]]),
           ['Regim de impozitare', regim === 'micro' ? `microîntreprindere, ${cotaImp}% din venit` : `impozit pe profit, ${cotaImp}%`],
           ['TVA', props.taxe?.platitorTva ? `plătitor, cotă medie ${pctf(props.taxe.cotaTva)}` : 'neplătitor'],
           ['Contribuția angajatorului (CAM)', '2,25% din salariul brut'],
@@ -390,9 +392,9 @@ export default function PlanDocument(props: {
         <h3>7.6 Contul de profit și pierdere proiectat</h3>
         <Table align={['l', 'r', 'r', 'r', 'r', 'r']} rows={[['lei, fără TVA', ...anLabel5],
           ['Venituri', ...pl.map(a => lei(a.venit))],
-          ['Costul mărfii', ...pl.map(a => lei(a.marfa))],
+          [rest ? 'Costul mărfii' : ET.marfa, ...pl.map(a => lei(a.marfa))],
           ['Cheltuieli cu personalul', ...pl.map(a => lei(a.personal))],
-          ['Chirie', ...pl.map(a => lei(a.chirie))],
+          [dom === 'agro' ? 'Arendă' : 'Chirie', ...pl.map(a => lei(a.chirie))],
           ['Alte cheltuieli de funcționare', ...pl.map(a => lei(a.alte))],
           [<strong key="e">Rezultat operațional (înainte de amortizare)</strong>, ...pl.map(a => <strong key={a.an} className={a.profitBrut < 0 ? 'neg' : ''}>{lei(a.profitBrut)}</strong>)],
           ['Amortizare (liniar, 5 ani)', ...pl.map(a => lei(a.amort))],
@@ -400,7 +402,7 @@ export default function PlanDocument(props: {
           ['Rezultat înainte de impozit', ...pl.map(a => lei(a.pbDupaDob))],
           [regim === 'micro' ? `Impozit pe venit (${cotaImp}%)` : `Impozit pe profit (${cotaImp}%)`, ...pl.map(a => lei(a.imp))],
         ]} foot={['Profit net', ...pl.map(a => lei(a.net))]} />
-        <p className="mic">* Anii 4 și 5 sunt schițați la nivelul anului 3, fără creșteri. Amortizarea este liniară pe 5 ani pentru investiția fără garanția de chirie; duratele reale de amortizare diferă pe categorii și se stabilesc cu un contabil. Impozitul este calculat simplificat pe an. În platformă, profitul lunar este afișat fără amortizare (banii rămași efectiv).</p>
+        <p className="mic">{propriu ? '' : '* Anii 4 și 5 sunt schițați la nivelul anului 3, fără creșteri. '}Amortizarea este liniară pe 5 ani pentru investiția fără garanția de chirie; duratele reale de amortizare diferă pe categorii și se stabilesc cu un contabil. Impozitul este calculat simplificat pe an. În platformă, profitul lunar este afișat fără amortizare (banii rămași efectiv).</p>
 
         <h3>7.6.1 Bilanț simplificat previzionat</h3>
         <Table align={['l', 'r', 'r', 'r']} rows={[['lei, la final de an', ...anLabel],
@@ -425,7 +427,7 @@ export default function PlanDocument(props: {
         <Table align={['l', 'r', 'l']} rows={[['Indicator', 'Valoare', 'Ce înseamnă'],
           ['Marjă netă (anul 2)', pl[1].venit ? pctf((pl[1].net / pl[1].venit) * 100) : '–', 'Din 100 lei încasați, cât rămâne profit'],
           ['Rentabilitatea investiției (anul 2)', pctf(roi), 'Profitul net anual raportat la investiție'],
-          ['Recuperarea investiției', r.lunaRecuperare != null ? `${r.lunaRecuperare} luni` : 'peste 36 de luni', 'Când profitul cumulat acoperă investiția'],
+          ['Recuperarea investiției', r.lunaRecuperare != null ? `${r.lunaRecuperare} luni` : oriz, 'Când profitul cumulat acoperă investiția'],
           ['Prag de rentabilitate', prag != null ? unit(prag) : '–', 'Sub acest număr, afacerea pierde bani'],
           ['Marjă de siguranță', marjaSig != null ? pctf(marjaSig) : '–', `Cu cât pot scădea ${U.plural} până la prag`],
           ...(dscr != null ? [['Gradul de acoperire a ratelor (anul 2)', `${dscr.toLocaleString('ro-RO', { maximumFractionDigits: 2 })}`, 'Peste 1 înseamnă că profitul acoperă ratele']] : []),
@@ -434,7 +436,7 @@ export default function PlanDocument(props: {
         {props.scenarii && props.scenarii.length > 0 && <>
           <h3>7.9 Analiza pe scenarii</h3>
           <Table align={['l', 'r', 'r', 'r', 'r']} rows={[['Scenariu', 'Venit lunar', 'Profit net lunar', 'Recuperare', 'Finanțare suplimentară'],
-            ...props.scenarii.map(s => [`${s.eticheta} (${s.nota})`, lei(s.venit), <span key="p" className={s.profit < 0 ? 'neg' : ''}>{lei(s.profit)}</span>, s.rec != null ? `${s.rec} luni` : 'peste 36 luni', s.profit <= 0 ? 'pierde lunar' : s.lipsa > 0 ? lei(s.lipsa) : '–'])]} />
+            ...props.scenarii.map(s => [`${s.eticheta} (${s.nota})`, lei(s.venit), <span key="p" className={s.profit < 0 ? 'neg' : ''}>{lei(s.profit)}</span>, s.rec != null ? `${s.rec} luni` : oriz, s.profit <= 0 ? 'pierde lunar' : s.lipsa > 0 ? lei(s.lipsa) : '–'])]} />
         </>}
 
         {v && <>
@@ -465,22 +467,22 @@ export default function PlanDocument(props: {
         <Text n={10} />
 
         {/* ===== ANEXE ===== */}
-        <h2 className="pb">Anexa A. Meniu și prețuri</h2>
-        {props.produse && props.produse.length > 0
+        <h2 className="pb">Anexa A. {rest ? 'Meniu și prețuri' : 'Produse, servicii și prețuri'}</h2>
+        {anexa ? <Table align={['l', 'r', 'r', 'r']} rows={anexa} /> : props.produse && props.produse.length > 0
           ? <Table align={['l', 'r', 'r', 'r']} rows={[['Produs', 'Preț de vânzare', 'Cost marfă', 'Cost din preț'],
               ...props.produse.map(p => [p.nume, lei(p.pret), lei(p.cost), p.pret > 0 ? pctf((p.cost / p.pret) * 100) : '–'])]} />
           : <Table align={['l', 'r', 'r', 'r']} rows={[['Produs', 'Preț', 'Cost', 'Pondere'],
               ...props.meniu.map(m => [m.nume, lei(m.pret), lei(m.cost), `${m.mix_pct}%`])]} />}
 
         <h2 className="pb">Anexa B. Proiecția lunară, anul 1</h2>
-        <Table align={['l', 'r', 'r', 'r', 'r', 'r', 'r']} rows={[['Luna', 'Venituri', 'Marfă', 'Personal', 'Chirie', 'Alte', 'Rezultat'],
+        <Table align={['l', 'r', 'r', 'r', 'r', 'r', 'r']} rows={[['Luna', 'Venituri', rest || dom === 'retail' ? 'Marfă' : 'Costuri directe', 'Personal', dom === 'agro' ? 'Arendă' : 'Chirie', 'Alte', 'Rezultat'],
           ...luni.slice(0, 12).map(l => [`${l.idx}. ${l.eticheta}`, nr(l.venit), nr(l.marfa), nr(l.personal), nr(l.chirie), nr(l.alte), <span key="x" className={l.profitBrut < 0 ? 'neg' : ''}>{nr(l.profitBrut)}</span>])]}
           foot={['Total an 1', nr(ani[0].venit), nr(ani[0].marfa), nr(ani[0].personal), nr(ani[0].chirie), nr(ani[0].alte), nr(ani[0].profitBrut)]} />
         <p className="mic">Valori în lei, fără TVA, înainte de dobânzi și impozit.</p>
 
         <h2 className="pb">Precizări metodologice</h2>
         <p>Proiecțiile pornesc de la datele introduse de antreprenor și de la valori de referință ale platformei, marcate „estimat” în platformă. Ele nu sunt oferte ale furnizorilor și nici rezultate realizate.</p>
-        <p>Scenariul „dacă merge prost” presupune un volum cu 32% mai mic ({U.plural}), iar „dacă merge bine” cu 25% mai mare.</p>
+        <p>{scenariiDom(dom).metoda}</p>
         <p>Regulile fiscale (cote de TVA, impozite, contribuții) se modifică frecvent. Cifrele trebuie verificate cu oferte reale, cu instituțiile emitente și cu un contabil autorizat înainte de a lua decizii financiare.</p>
         <div className="semn" style={{ marginTop: 40 }}>
           <div>Semnătura antreprenorului</div>

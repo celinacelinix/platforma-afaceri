@@ -1,8 +1,9 @@
 // Câmpurile formularului de pe prima pagină, pe domeniu. Valorile ajung în dashboard ca parametri în adresă.
+import { VAR_DIGITAL, VAR_B2B, VAR_ATELIER } from './lunar';
 import { CULTURI, NUME_VARIANTA, UNITATE_NUME, type VariantaAgro } from './agro';
 
 export type CampForm = {
-  name: 'nume_local' | 'concept' | 'localitate' | 'tip_zona' | 'buget' | 'suprafata' | 'cultura' | 'teren';
+  name: 'nume_local' | 'concept' | 'localitate' | 'tip_zona' | 'buget' | 'suprafata' | 'cultura' | 'teren' | 'oameni';
   label: string; tip: 'text' | 'number' | 'select';
   placeholder?: string; optional?: boolean; suffix?: string;
   options?: { v: string; t: string }[];
@@ -15,6 +16,9 @@ const oras = (label = 'Localitate', placeholder = 'ex. Cluj-Napoca', optional = 
 const zona = (label = 'Tip zonă', options = ZONE_ORAS): CampForm => ({ name: 'tip_zona', label, tip: 'select', options });
 const mp = (label = 'Suprafață', placeholder = 'ex. 90', optional = true): CampForm => ({ name: 'suprafata', label, tip: 'number', placeholder, suffix: 'mp', optional });
 
+const variante = (label: string, v: Record<string, { nume: string }>): CampForm => ({ name: 'concept', label, tip: 'select', options: Object.entries(v).map(([k, x]) => ({ v: k, t: x.nume })) });
+const oameni = (label: string): CampForm => ({ name: 'oameni', label, tip: 'number', placeholder: 'ex. 2', suffix: 'oameni', optional: true });
+
 export function campuriPentru(tip: string, form: Record<string, string>): CampForm[] {
   switch (tip) {
     case 'restaurant': return [nume('Numele localului', 'ex. La Bunica'), { name: 'concept', label: 'Concept', tip: 'text', placeholder: 'ex. bistro, pizzerie, cafenea, food truck', optional: true }, oras(), zona(), buget, mp()];
@@ -25,6 +29,9 @@ export function campuriPentru(tip: string, form: Record<string, string>): CampFo
     case 'magazin_online': return [nume('Numele magazinului / brandul', 'ex. Natura Shop'), { name: 'concept', label: 'Ce vinzi', tip: 'text', placeholder: 'ex. cosmetice naturale, haine, jucării', optional: true }, buget, mp('Depozit', 'lasă gol dacă nu ai')];
     case 'agentie_turism': return [nume('Numele agenției', 'ex. Vacanțe Senine'), oras(), zona(), buget, mp('Suprafața biroului', 'ex. 30')];
     case 'retail': return [{ name: 'concept', label: 'Ce fel de magazin', tip: 'select', options: [{ v: 'proximitate', t: 'Magazin de proximitate' }, { v: 'bacanie', t: 'Băcănie' }, { v: 'pet shop', t: 'Pet shop' }, { v: 'plafar', t: 'Plafar / produse naturiste' }, { v: 'neperisabile', t: 'Produse neperisabile' }] }, nume('Numele magazinului', 'ex. Magazinul din colț'), oras(), zona(), buget, mp('Suprafața magazinului', 'ex. 80', false)];
+    case 'software': return [variante('Ce vinzi', VAR_DIGITAL), nume('Numele produsului', 'ex. Orar Simplu'), buget];
+    case 'servicii_b2b': return [variante('Ce servicii vinzi', VAR_B2B), oameni('Câți oameni lucrează pentru clienți'), nume('Numele firmei', 'ex. Studio Nord'), oras('Localitate', 'ex. Iași', true), buget];
+    case 'atelier': return [variante('Ce produci', VAR_ATELIER), oameni('Câți oameni în producție'), mp('Suprafața atelierului', 'ex. 120', false), nume('Numele atelierului', 'ex. Atelierul de Lemn'), oras('Localitate', 'ex. Sibiu', true), buget];
     case 'agro': {
       const v = (form.concept || 'cereale') as VariantaAgro;
       const culturi = CULTURI[v] ?? CULTURI.cereale;
@@ -52,5 +59,8 @@ export const HINT_DOMENIU: Record<string, string> = {
   magazin_online: 'Conversie, reclame, retururi și curier; vezi imediat cât rămâne dintr-o comandă.',
   agentie_turism: 'Intermediară sau organizatoare, cu vitrină sau online; comisioane și calculator de excursii.',
   retail: 'Rulaj și marjă pe categorii, produse diferite (SKU), zile de stoc, termen la furnizori, pierderi.',
+  software: 'Câți abonați îți trebuie, câți pleacă pe lună și cât te costă un client nou.',
+  servicii_b2b: 'Câte ore poți vinde, cât câștigi pe oră și când îți intră banii.',
+  atelier: 'Ce încape în program, ce produs merită și cine plătește materialele.',
   agro: 'Calendarul lucrărilor, recolta și încasările pe luni, ani până la rod; cifrele de pornire sunt estimări.',
 };

@@ -13,8 +13,8 @@ const TERMENI: [string, string][] = [
   ['TVA', 'Taxa adăugată la preț, încasată de la clienți și plătită statului. Nu e banul tău.'],
 ];
 
-export function Ghid({ capitolActiv, completate, total, mergi, deschidePdf }: {
-  capitolActiv: number; completate: number; total: number; mergi: (n: number) => void; deschidePdf: () => void;
+export function Ghid({ pas0 = 'Localul tău', capitolActiv, completate, total, mergi, deschidePdf }: {
+  pas0?: string; capitolActiv: number; completate: number; total: number; mergi: (n: number) => void; deschidePdf: () => void;
 }) {
   const [inchis, setInchis] = useState(false);
   useEffect(() => { try { setInchis(localStorage.getItem('ghid_inchis') === '1'); } catch { /* */ } }, []);
@@ -22,7 +22,7 @@ export function Ghid({ capitolActiv, completate, total, mergi, deschidePdf }: {
 
   const pasActiv = capitolActiv === 0 ? 1 : capitolActiv === 7 ? 2 : completate < total ? 3 : 4;
   const pasi = [
-    { n: 1, t: 'Localul tău', d: 'Câteva întrebări despre spațiu: se generează investiția, echipa și consumabilele.', act: () => mergi(0), btn: 'Începe' },
+    { n: 1, t: pas0, d: 'Câteva întrebări scurte: se generează investiția și echipa.', act: () => mergi(0), btn: 'Începe' },
     { n: 2, t: 'Planul financiar', d: 'Ajustezi investiția, echipa, cheltuielile și prețurile. Vezi imediat dacă iese profit.', act: () => mergi(7), btn: 'Deschide' },
     { n: 3, t: 'Descrierea afacerii', d: `Răspunzi la întrebări simple; textul se scrie singur. Completate: ${completate} din ${total}.`, act: () => mergi(2), btn: 'Continuă' },
     { n: 4, t: 'Planul în PDF', d: 'Vezi planul complet și îl salvezi ca PDF, gata de prezentat.', act: deschidePdf, btn: 'Vezi planul' },

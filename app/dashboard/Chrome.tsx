@@ -79,8 +79,9 @@ export function KpiCell({ label, value, accent }: { label: string;
 // ---------------------------------------------------------------------------
 
 export function Sidebar({
-  activeChapter, statuses, onSelect,
+  activeChapter, statuses, onSelect, pas0 = 'Localul tău',
 }: {
+  pas0?: string;
   activeChapter: number;
   statuses: Record<number, ChapterStatus>;
   onSelect: (id: number) => void;
@@ -108,7 +109,7 @@ export function Sidebar({
               >
                 <StatusDot status={statuses[ch.id]} />
                 <span style={lay.sidebarNum}>{ch.id}.</span>
-                <span style={lay.sidebarTitle}>{ch.title}</span>
+                <span style={lay.sidebarTitle}>{ch.id === 0 ? pas0 : ch.title}</span>
               </button>
             </li>
           );
@@ -133,8 +134,9 @@ export function Sidebar({
 // ---------------------------------------------------------------------------
 
 export function MobileChapterStrip({
-  activeChapter, statuses, onSelect,
+  activeChapter, statuses, onSelect, pas0 = 'Localul tău',
 }: {
+  pas0?: string;
   activeChapter: number;
   statuses: Record<number, ChapterStatus>;
   onSelect: (id: number) => void;
@@ -153,7 +155,7 @@ export function MobileChapterStrip({
             }}
           >
             <StatusDot status={statuses[ch.id]} />
-            <span style={{ marginLeft: 5 }}>{ch.id}. {ch.title}</span>
+            <span style={{ marginLeft: 5 }}>{ch.id}. {ch.id === 0 ? pas0 : ch.title}</span>
           </button>
         );
       })}

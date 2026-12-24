@@ -1,5 +1,5 @@
 'use client';
-import { UNITATE, ETICHETE, type DomeniuDash } from '@/lib/domenii';
+import { UNITATE, ETICHETE, arePropriu, type DomeniuDash } from '@/lib/domenii';
 
 import React from 'react';
 import { fmt } from './shared';
@@ -21,7 +21,9 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
   const profitOp = Number(rez.profitOperational) || 0;
   const profit = Number(rez.profitNet) || 0;
   const impozit = Math.max(0, profitOp - profit);
-  const alte = Math.max(0, venit - marfa - personalCost - profitOp);
+  const sprijin = Number(rez.sprijinLunar) || 0;
+  const propriu = arePropriu(domeniu);
+  const alte = Math.max(0, venit + sprijin - marfa - personalCost - profitOp);
   const czf = Number(rez.clientiZiFinal) || 0;
   const fixe = Number(rez.cheltuieliFixe) || 0, contrib = profitOp + fixe;
   const prag = domeniu === 'restaurant' ? rez.pragRupere as number | null : (czf > 0 && contrib > 0 ? fixe * czf / contrib : rez.pragRupere as number | null);
@@ -29,6 +31,7 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
   const rec = rez.lunaRecuperare as number | null;
   const randuri: { t: string; n: number; semn: '+' | '−'; tab: TabId; pas: string }[] = [
     { t: 'Încasări (fără TVA)', n: venit, semn: '+', tab: 'meniu', pas: 'pasul 4' },
+    ...(sprijin > 0 ? [{ t: 'Sprijin (subvenții), incert', n: sprijin, semn: '+' as const, tab: 'meniu' as const, pas: 'pasul 4' }] : []),
     { t: ETICHETE[domeniu].marfa, n: marfa, semn: '−', tab: 'stocuri', pas: 'pasul 6' },
     { t: 'Personal (salarii + contribuții)', n: personalCost, semn: '−', tab: 'personal', pas: 'pasul 2' },
     { t: 'Chirie și alte cheltuieli', n: alte, semn: '−', tab: 'cheltuieli', pas: 'pasul 3' },
@@ -66,7 +69,7 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
         </div>
         <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
           <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Îți recuperezi investiția</div>
-          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{rec != null ? `în ${rec} luni` : 'nu în primii 3 ani'}</div>
+          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{rec != null ? `în ${rec} luni` : propriu ? 'nu în primii 5 ani' : 'nu în primii 3 ani'}</div>
         </div>
         <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
           <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Bani în plus față de buget</div>
@@ -90,7 +93,7 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
               {sc.profit >= 0 ? 'profit ' : 'pierdere '}{lei(Math.abs(sc.profit))}<span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#6b7280' }}> / lună</span>
             </div>
             <div style={{ fontSize: '0.8125rem', color: '#374151', marginTop: 4 }}>
-              Recuperezi investiția: <strong>{sc.rec != null ? `în ${sc.rec} luni` : 'nu în 3 ani'}</strong>
+              Recuperezi investiția: <strong>{sc.rec != null ? `în ${sc.rec} luni` : propriu ? 'nu în 5 ani' : 'nu în 3 ani'}</strong>
             </div>
           </div>
         ))}
@@ -124,7 +127,7 @@ export function FinantareCard({ f, setF, v, buget, invTot }: { f: Finantare; set
     <div id="finantare" style={{ ...card, scrollMarginTop: 140 }}>
       <h3 style={{ fontSize: '1.0625rem', fontWeight: 600, margin: '0 0 4px' }}>De unde vin banii (finanțare)</h3>
       <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 14px', lineHeight: 1.5 }}>
-        Investiția plus primele luni (până se umple localul) costă bani. Dacă bugetul tău nu ajunge, aici vezi cât îți lipsește și cât te costă un credit.
+        Investiția plus primele luni (până vin destui clienți) costă bani. Dacă bugetul tău nu ajunge, aici vezi cât îți lipsește și cât te costă un credit.
       </p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginBottom: 14 }}>
         <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>

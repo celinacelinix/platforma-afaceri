@@ -1,5 +1,5 @@
 'use client';
-import { ETICHETE, UNITATE, SCENARII, type DomeniuDash } from '@/lib/domenii';
+import { ETICHETE, UNITATE, scenarii, arePropriu, titluCapitol, type DomeniuDash } from '@/lib/domenii';
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
@@ -187,7 +187,7 @@ export function Chapter7({
     clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
     preDeschidereMuni, setPreDeschidereMuni, angajati, salariuMediu, missionStatus, onConfirmMission,
     calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu,
-    cheltuieli, personal, investitie, produse, costLivrari, canale,
+    cheltuieli, personal, investitie, produse, costLivrari, canale, domeniu,
   };
   const pretMediu    = (rez.meniu as { pretMediu: number }).pretMediu;
   const foodCostPct  = (rez.meniu as { foodCostPct: number }).foodCostPct;
@@ -224,7 +224,7 @@ export function Chapter7({
     personal: [
       { label: 'Angajați', value: String(persN) },
       { label: 'Cost total pe lună', value: lei(persCost), tone: 'acc', sub: 'cu contribuții' },
-      { label: 'Din venit', value: venitLunar > 0 ? `${((persCost / venitLunar) * 100).toFixed(0)}%` : '–', tone: venitLunar > 0 && persCost / venitLunar > 0.35 ? 'bad' : undefined, sub: 'reper general 25–32%' },
+      { label: 'Din venit', value: venitLunar > 0 ? `${((persCost / venitLunar) * 100).toFixed(0)}%` : '–', tone: domeniu === 'restaurant' && venitLunar > 0 && persCost / venitLunar > 0.35 ? 'bad' : undefined, sub: domeniu === 'restaurant' ? 'reper general 25–32%' : undefined },
       { label: 'Program', value: `${program.zile} zile × ${program.ore} h` },
     ],
     cheltuieli: [
@@ -252,10 +252,15 @@ export function Chapter7({
     cashflow: [
       { label: 'Cel mai mic sold', value: lei(cashMinim), tone: cashMinim >= 0 ? 'ok' : 'bad' },
       { label: 'Primul profit în luna', value: lunaBe == null ? 'nu apare' : String(lunaBe) },
-      { label: 'Investiția se recuperează în', value: lunaRec == null ? 'peste 3 ani' : `${lunaRec} luni` },
+      { label: 'Investiția se recuperează în', value: lunaRec == null ? (arePropriu(domeniu) ? 'peste 5 ani' : 'peste 3 ani') : `${lunaRec} luni` },
       { label: 'Prag de rentabilitate', value: pragRupere == null ? '–' : domeniu === 'restaurant' ? `${Math.round(pragRupere)} clienți/zi` : UNITATE[domeniu].per === 'an' ? fmt(Math.round(pragRupere)) : UNITATE[domeniu].per === 'lună' ? `${(pragRupere * zileLucrateLuna(program)).toFixed(1).replace('.', ',')} ${UNITATE[domeniu].plural}/lună` : `${Math.round(pragRupere)} ${UNITATE[domeniu].plural}/zi`, sub: domeniu === 'agro' ? `tu ai estimat ${fmt(Math.round(Number(rez.clientiZiFinal) || 0))}` : `tu ai estimat ${Math.round(clientiZi)}` },
     ],
   };
+  const sce = scenarii(domeniu);
+  const propriu = arePropriu(domeniu);
+  const cuMarfa = domeniu === 'restaurant' || domeniu === 'retail' || domeniu === 'magazin';
+  const numeTab = (t: { id: Ch7Tab; label: string }) => t.id === 'stocuri' && !cuMarfa ? '6. Costuri' : t.label;
+  const sprijin = Number(rez.sprijinLunar) || 0;
   const urmator = CH7_TABS[CH7_TABS.findIndex(t => t.id === activeTab) + 1];
 
   return (
@@ -265,7 +270,7 @@ export function Chapter7({
         <div className="live-pill">
           <button type="button" onClick={() => mergi('calculator')} title="Vezi simularea generală" className="lp-calc"
             style={{ border: 0, background: 'transparent', color: '#475569', padding: 0, fontSize: '0.8125rem', cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, textAlign: 'left' }}>
-            Încasări {lei(venitLunar)} − cheltuieli {lei(Math.max(0, venitLunar - profitNet))} =
+            Încasări {lei(venitLunar + sprijin)} − cheltuieli {lei(Math.max(0, venitLunar + sprijin - profitNet))} =
           </button>
           <span>
             <span className="dot" style={{ background: profitNet >= 0 ? '#22c55e' : '#ef4444' }} />
@@ -275,9 +280,9 @@ export function Chapter7({
         <div className="ch7-tab-bar t7grid">
           {CH7_TABS.map((tab, i) => {
             const activ = activeTab === tab.id;
-            const scurt = tab.label.replace(/^\d+\.\s*/, '').replace(' generală', '');
+            const scurt = numeTab(tab).replace(/^\d+\.\s*/, '').replace(' generală', '');
             return (
-              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`t7${activ ? ' on' : ''}`} aria-current={activ ? 'step' : undefined} title={tab.label}>
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`t7${activ ? ' on' : ''}`} aria-current={activ ? 'step' : undefined} title={numeTab(tab)}>
                 <span className="t7n">{i + 1}</span>
                 <span className="t7l">{scurt}</span>
               </button>
@@ -340,7 +345,7 @@ export function Chapter7({
       {activeTab === 'cheltuieli' && (
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Cheltuieli lunare</h2>
-          <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>Aici sunt costurile localului, în afară de salarii (fila 2), marfă (se calculează din meniu) și taxe (fila 5).</p>
+          <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>Aici sunt cheltuielile lunare, în afară de salarii (fila 2), costurile directe (se calculează din Venituri) și taxe (fila 5).</p>
           {renderBlurred(
             <>
               <CheltuieliTable cheltuieli={cheltuieli} venitLunar={venitLunar} onChange={setCheltuieli} />
@@ -372,9 +377,9 @@ export function Chapter7({
           <h2 style={ch7.panelTitle}>Personal</h2>
           <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 12, padding: '12px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: '0.875rem' }}>
             <span>{ETICHETE[domeniu].personal}</span>
-            <button type="button" onClick={mergiLocal} style={{ border: 0, background: '#0f766e', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{domeniu === 'restaurant' ? 'Deschide Localul tău →' : 'Deschide Pasul 0 →'}</button>
+            <button type="button" onClick={mergiLocal} style={{ border: 0, background: '#0f766e', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{domeniu === 'restaurant' ? 'Deschide Localul tău →' : `Deschide ${titluCapitol(0, '', domeniu)} →`}</button>
           </div>
-          {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}
+          {renderBlurred(<PersonalTable rest={domeniu === 'restaurant'} personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}
         </section>
       )}
 
@@ -384,7 +389,7 @@ export function Chapter7({
           <h2 style={ch7.panelTitle}>Investiție inițială: ce cumperi înainte să deschizi</h2>
           {renderBlurred(<>
             <InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} grupuri={grupuriInv} />
-            <div style={{ marginTop: 24 }}><PreCard {...calcProps} /></div>
+            {!propriu && <div style={{ marginTop: 24 }}><PreCard {...calcProps} /></div>}
             <div style={{ marginTop: 16 }}><FinantareCard f={finantare} setF={setFinantare} v={verdict} buget={buget} invTot={totInv} /></div>
             <details style={{ marginTop: 20, background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 14px' }}>
               <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.9375rem' }}>Avansat: TVA pe investiție</summary>
@@ -415,10 +420,16 @@ export function Chapter7({
       {/* ── Tab: Stocuri ── */}
       {activeTab === 'stocuri' && (
         <section style={ch7.panelFull}>
-          <h2 style={ch7.panelTitle}>Marfă și stocuri</h2>
-          {renderBlurred(
-            <><PierderiCard {...calcProps} /><div style={{ marginTop: 16 }} />
-            <StocuriTable
+          <h2 style={ch7.panelTitle}>{cuMarfa ? 'Marfă și stocuri' : 'Costuri directe'}</h2>
+          {propriu ? (
+            <div style={{ background: '#f8fafc', borderRadius: 12, padding: 16, lineHeight: 1.6 }}>
+              <strong>{ETICHETE[domeniu].marfa}:</strong> {lei(Number(rez.consumLunar) || 0)} pe lună, adică {foodCostPct.toFixed(0)}% din venit.
+              <p style={{ margin: '8px 0 0', fontSize: '0.875rem', color: '#4b5563' }}>Se calculează singure din ce ai pus în Venituri; acolo le schimbi.</p>
+              <button type="button" onClick={() => mergi('meniu')} style={{ marginTop: 10, border: '1px solid #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Mergi la Venituri →</button>
+            </div>
+          ) : renderBlurred(
+            <>{domeniu === 'retail' ? <p style={{ fontSize: '0.875rem', color: '#4b5563' }}>Zilele de stoc, termenul la furnizori și pierderile vin din Venituri, pe fiecare categorie de produse; acolo le schimbi.</p> : <PierderiCard {...calcProps} />}<div style={{ marginTop: 16 }} />
+            <StocuriTable rest={domeniu === 'restaurant'}
               stocuri={stocuri}
               consumLunar={Number(rez.consumLunar) || 0}
               capitalBlocat={Number(rez.capitalBlocatStoc) || 0}
@@ -434,7 +445,7 @@ export function Chapter7({
       {/* ── Tab: Cash-flow ── */}
       {activeTab === 'cashflow' && (
         <div>
-          {renderBlurred(
+          {domeniu === 'restaurant' && renderBlurred(
             <CashFlowIndicators
               pragRupere={pragRupere}
               cashMinim={rez.cashMinim as number}
@@ -445,21 +456,21 @@ export function Chapter7({
             />
           )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, margin: '0 0 10px' }}>
-            {([['pesimist', SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].btnProst, ''], ['realist', 'Estimarea ta', ''], ['optimist', SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].btnBun, '']] as const).map(([id, t, n]) => (
+            {([['pesimist', sce.btnProst, ''], ['realist', 'Estimarea ta', ''], ['optimist', sce.btnBun, '']] as const).map(([id, t, n]) => (
               <button key={id} type="button" onClick={() => setCfScen(id)} className={`t7${cfScen === id ? ' on' : ''}`}>
                 <span className="t7l" style={{ whiteSpace: 'normal', textAlign: 'center' }}>{t}{n ? ` (${n})` : ''}</span>
               </button>
             ))}
           </div>
-          <CashFlowChart titlu={`Bani în cont, lună cu lună (${cfScen === 'realist' ? 'estimarea ta' : cfScen === 'pesimist' ? SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].prost : SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].bun}${finantare.credit + finantare.alteSurse > 0 ? ', cu finanțarea inclusă' : ''})`}
+          <CashFlowChart titlu={`Bani în cont, lună cu lună (${cfScen === 'realist' ? 'estimarea ta' : cfScen === 'pesimist' ? sce.prost : sce.bun}${finantare.credit + finantare.alteSurse > 0 ? ', cu finanțarea inclusă' : ''})`}
             serie={serieCuFinantare(((cfScen === 'realist' ? rez : (calcCu ? calcCu({ scen: cfScen }) : rez)).serieCash as CashPoint[]) || [], finantare) as CashPoint[]} />
-          {renderBlurred(<SensitivitateSection rows={(rez.sensibilitate as SensRow[]) ?? []} />)}
+          {!propriu && renderBlurred(<SensitivitateSection rows={(rez.sensibilitate as SensRow[]) ?? []} />)}
         </div>
       )}
 
       {urmator && (
         <button type="button" className="next-step" onClick={() => mergi(urmator.id)}>
-          Pasul următor: {urmator.label.replace(/^\d+\.\s*/, '')} →
+          Pasul următor: {numeTab(urmator).replace(/^\d+\.\s*/, '')} →
         </button>
       )}
     </div>

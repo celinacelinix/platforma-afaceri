@@ -289,8 +289,9 @@ export function CheltuieliTable({
 // ---------------------------------------------------------------------------
 
 export function StocuriTable({
-  stocuri, consumLunar, capitalBlocat, creditFurnizor, onChange, foodCostPct, venitLunar,
+  stocuri, consumLunar, capitalBlocat, creditFurnizor, onChange, foodCostPct, venitLunar, rest = true,
 }: {
+  rest?: boolean;
   stocuri: StocItem[]; consumLunar: number; capitalBlocat: number;
   creditFurnizor: number; onChange: (s: StocItem[]) => void; foodCostPct: number; venitLunar: number;
 }) {
@@ -317,9 +318,9 @@ export function StocuriTable({
   return (
     <div>
       <div style={{ background: '#f0fdfa', border: '1px solid #99f6e4', borderRadius: 10, padding: 16, marginBottom: 16, fontSize: '0.875rem', lineHeight: 1.6 }}>
-        <strong>Ce e pe această pagină?</strong> Marfa (ingredientele și băuturile) e cel mai mare cost al unui restaurant. Aici vezi trei lucruri:
+        <strong>Ce e pe această pagină?</strong> {rest ? 'Marfa (ingredientele și băuturile) e cel mai mare cost al unui restaurant.' : 'Ce cumperi ca să poți livra: marfă, produse, materiale, consumabile.'} Aici vezi trei lucruri:
         <ol style={{ margin: '8px 0 0 18px', padding: 0 }}>
-          <li><strong>Cât te costă marfa</strong> din fiecare leu vândut (food cost). Se calculează singur din costurile produselor din meniu.</li>
+          <li><strong>Cât te costă marfa</strong> din fiecare leu vândut. Se calculează singur din costurile puse în Venituri.</li>
           <li><strong>Cât din ea se pierde</strong> (se strică, se aruncă). Se setează mai sus.</li>
           <li><strong>Cât capital îți stă „în rafturi”</strong> înainte să vinzi marfa, minus cât primești credit de la furnizori (plătești după câteva zile). Se calculează din categoriile de mai jos.</li>
         </ol>
@@ -328,8 +329,8 @@ export function StocuriTable({
 
       <div style={sk.summary}>
         <div style={sk.summaryItem}>
-          <span style={sk.summaryLabel}>Food cost estimat (din meniu)</span>
-          <span style={{ ...sk.summaryValue, color: fcOk ? '#166534' : '#b91c1c' }}>{foodCostPct.toFixed(0)}%</span>
+          <span style={sk.summaryLabel}>{rest ? 'Food cost estimat (din meniu)' : 'Cost direct, din venit'}</span>
+          <span style={{ ...sk.summaryValue, color: !rest ? undefined : fcOk ? '#166534' : '#b91c1c' }}>{foodCostPct.toFixed(0)}%</span>
         </div>
         <div style={sk.summaryItem}>
           <span style={sk.summaryLabel}>Marfă consumată pe lună</span>
