@@ -231,6 +231,13 @@ function DashboardInner() {
       // Proiecte salvate înainte de listele detaliate: refacem listele de pornire
       const invSalvata = s.investitie as LinieInvestitie[] | undefined;
       const veche = !invSalvata || !invSalvata.some(l => l.grup);
+      // Listele vechi pe lei/mp: le înlocuim cu devizul pe lucrări, păstrând actele, sistemele și ce a adăugat utilizatorul
+      const peMp = !!invSalvata && invSalvata.some(l => ['i_finisaje', 'i_pardoseala', 'i_electric', 'i_sanitar', 'i_ventilatie'].includes(String(l.id))) && !invSalvata.some(l => String(l.id).startsWith('g_'));
+      if (peMp && !veche) {
+        const d0 = derivaRestaurant({ concept: String(s.concept ?? conceptParam ?? 'bistro'), localitate: String(s.localitate ?? ''), tipZona: String(s.tipZona ?? 'centru'), suprafata: Number(s.suprafata ?? suprafataParam) || 90 });
+        const pastrate = invSalvata!.filter(l => l.grup === 'sisteme' || String(l.id).startsWith('nou_') || l.id === 'depozit_chirie');
+        s.investitie = [...d0.investitie.filter(l => l.grup !== 'sisteme' && l.id !== 'depozit_chirie'), ...pastrate];
+      }
       const faraProduse = !s.produse;
       const faraProgram = !s.program;
       if ((veche || faraProduse || faraProgram) && String(s.tipAfacere ?? 'restaurant').toLowerCase().includes('restaurant')) {

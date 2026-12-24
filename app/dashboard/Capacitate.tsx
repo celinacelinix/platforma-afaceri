@@ -8,27 +8,9 @@ import type { LinieInvestitie, PostPersonal, Program } from '@/lib/financiar';
 export type Capacitate = { locuri: number | null; mese: number | null; marja: number };
 export const CAPACITATE_IMPLICITA: Capacitate = { locuri: null, mese: null, marja: 30 };
 
-type Art = { id: string; nume: string; per: 'loc' | 'masa' | 'locuri15' | 'locuri2'; x: number; pu: number; marja: boolean };
-const VASE: Art[] = [
-  { id: 'cap_farf_intinse', nume: 'Farfurii întinse', per: 'loc', x: 1, pu: 18, marja: true },
-  { id: 'cap_farf_adanci', nume: 'Farfurii adânci / boluri supă', per: 'loc', x: 1, pu: 18, marja: true },
-  { id: 'cap_farf_desert', nume: 'Farfurii desert', per: 'loc', x: 1, pu: 12, marja: true },
-  { id: 'cap_tacamuri', nume: 'Tacâmuri (set: furculiță, cuțit, lingură, linguriță)', per: 'loc', x: 1, pu: 30, marja: true },
-  { id: 'cap_pahare_apa', nume: 'Pahare apă / suc', per: 'loc', x: 1, pu: 10, marja: true },
-  { id: 'cap_pahare_vin', nume: 'Pahare vin / bere', per: 'loc', x: 1, pu: 15, marja: true },
-  { id: 'cap_cesti', nume: 'Cești cafea cu farfurioară', per: 'loc', x: 0.5, pu: 20, marja: true },
-  { id: 'cap_masa_set', nume: 'Set pe masă (solniță, coș pâine, suport șervețele)', per: 'masa', x: 1, pu: 45, marja: false },
-  { id: 'cap_textile', nume: 'Fețe de masă / naproane (2 pe masă)', per: 'masa', x: 2, pu: 40, marja: false },
-  { id: 'cap_tavi', nume: 'Tăvi pentru ospătari', per: 'locuri15', x: 1, pu: 60, marja: false },
-  { id: 'cap_meniuri', nume: 'Meniuri tipărite / suporturi', per: 'locuri2', x: 1, pu: 25, marja: false },
-];
-export function listaVase(total: number, meseTot: number, marja: number) {
-  const fM = 1 + marja / 100;
-  return VASE.map(a => {
-    const baza = a.per === 'loc' ? total * a.x : a.per === 'masa' ? meseTot * a.x : a.per === 'locuri15' ? Math.ceil(total / 15) : Math.ceil(total / 2);
-    return { id: a.id, nume: a.nume, n: Math.max(1, Math.ceil(baza * (a.marja ? fM : 1))), pu: a.pu };
-  });
-}
+import { VASE, listaVase } from '@/lib/ghidLocal';
+export { listaVase };
+type Art = (typeof VASE)[number];
 export const CONSUMABILE_PE_LOC = 25; // lei / loc / luna: servetele, detergenti, saci, ambalaje (estimare)
 const MOBILIER_TERASA_PE_LOC = 200; // lei / loc: scaun + parte din masa de terasa (estimare)
 

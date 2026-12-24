@@ -107,8 +107,10 @@ export function LocalTau(p: {
   const fluxBifat = ZONE_FLUX.filter(f => c.flux[f.id]).length;
 
   const aplica = () => {
+    const oferte = p.investitie.filter(l => String(l.id).startsWith('oferta_') && l.grup !== 'sisteme');
+    const grupeCuOferta = new Set(oferte.map(l => l.grup));
     const restul = p.investitie.filter(l => l.grup === 'sisteme' || String(l.id).startsWith('nou_') || l.id === 'depozit_chirie');
-    p.setInvestitie([...linii, ...restul]);
+    p.setInvestitie([...linii.filter(l => !grupeCuOferta.has(l.grup)), ...oferte, ...restul]);
     const idC = 9001;
     const linieC: CheltuialaItem = { id: idC, nume: 'Consumabile sală (șervețele, detergenți, saci, ambalaje)', categorie: 'operational', valoare: total * CONSUMABILE_PE_LOC, tip: 'fix', origine: 'estimat', nota: `Estimare: ${CONSUMABILE_PE_LOC} lei pe loc pe lună, pentru ${total} locuri.` };
     p.setCheltuieli(p.cheltuieli.some(x => x.id === idC) ? p.cheltuieli.map(x => x.id === idC ? linieC : x) : [...p.cheltuieli, linieC]);

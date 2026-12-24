@@ -1,5 +1,6 @@
 import cfgRestaurant from '@/configs/restaurant.financiar.json';
 import cfgDet from '@/configs/restaurant.detaliat.json';
+import { genereazaInvestitie, localImplicit, listaVase } from './ghidLocal';
 import cfgMeniu from '@/configs/restaurant.meniu.json';
 
 // Valori implicite pentru planul financiar, calculate din oras, zona, suprafata si concept.
@@ -18,6 +19,7 @@ export function zileLucrateLuna(p: Program) { return Math.round(p.zile * 4.345);
 export type LinieInvestitie = {
   id: string; nume: string; valoare: number; origine: Origine; nota?: string;
   grup?: string; cant?: number; pu?: number; unitate?: string; sursaId?: string;
+  inlocuite?: LinieInvestitie[]; // rândurile estimate înlocuite de o ofertă reală
 };
 export type ProdusMeniu = { id: string; cat: string; nume: string; pret: number; cost: number };
 export type MeniuDefault = { id: number; nume: string; pret: number; cost: number; mix_pct: number; compo?: string[] };
@@ -211,6 +213,16 @@ export function derivaRestaurant(input: {
     id: x.id, nume: x.nume,
     reperLei: x.reper_eur ? [Math.round(x.reper_eur[0] * s * curs / 100) * 100, Math.round(x.reper_eur[1] * s * curs / 100) * 100] : null,
   }));
+  // Lista detaliată pe lucrări concrete (ghidul „Localul tău” cu răspunsurile implicite), în loc de lei/mp.
+  // Food truck-ul își păstrează lista proprie din profil.
+  if (ck !== 'food_truck') {
+    const meseImpl = Math.max(1, Math.round(locuri / 3));
+    const gen = genereazaInvestitie(localImplicit(mp, input.concept), {
+      locuriSala: locuri, mese: meseImpl, locuriTerasa: 0, clientiZi, marjaVase: 30, vase: listaVase(locuri, meseImpl, 30),
+    });
+    const sisteme = investitie.filter(l => l.grup === 'sisteme');
+    investitie.splice(0, investitie.length, ...gen, ...sisteme);
+  }
   investitie.push({ id: 'depozit_chirie', grup: 'sisteme', nume: 'Depozit / garanție chirie',
     valoare: Math.round(chirieLunara * cfgRestaurant.depozit_chirie_luni.valoare / 100) * 100,
     origine: 'estimat',

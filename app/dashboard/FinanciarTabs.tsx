@@ -26,6 +26,61 @@ function Badge({ origine, nota }: { origine: Origine; nota?: string }) {
 }
 
 let nextInvId = 1000;
+
+const MISIUNE_GRUP: Record<string, string> = {
+  proiectare: 'Cere oferte de la 2 arhitecți sau proiectanți. Întreabă ce avize îți trebuie și cât durează.',
+  constructie: 'Cere 3 oferte de la constructori, cu materialele și manopera trecute separat.',
+  instalatii: 'Cere oferte de la un electrician și un instalator autorizați. Verifică la furnizorul de energie ce putere ai disponibilă.',
+  amenajare: 'Cere oferte pentru finisaje; mergi într-un magazin de materiale și notează prețurile alese.',
+  exterior: 'Întreabă la primărie ce aviz trebuie pentru fațadă, firmă și terasă, apoi cere oferte.',
+  bucatarie: 'Cere oferte de la 2 furnizori HoReCa pentru tot pachetul de bucătărie, cu transport, montaj și garanție.',
+  refrigerare: 'Cere la aceiași furnizori oferta pentru frigidere și congelatoare; întreabă de consumul de curent.',
+  bar: 'Întreabă furnizorii de cafea și de bere dacă dau aparatele în comodat (gratuit, dacă le cumperi produsele).',
+  mobilier: 'Cere oferte de la 2 producători de mobilier HoReCa; cere mostre de scaune.',
+  vesela: 'Cere oferta unui distribuitor HoReCa pentru tot pachetul; întreabă de reduceri.',
+  siguranta: 'Întreabă o firmă de consultanță HACCP cât costă planul și instruirea echipei.',
+  sisteme: 'Cere oferte pentru POS și casa de marcat; întreabă și de abonamentele lunare.',
+};
+
+function MisiuneGrup({ id, nume, linii, toate, onChange }: { id: string; nume: string; linii: LinieInvestitie[]; toate: LinieInvestitie[]; onChange: (i: LinieInvestitie[]) => void }) {
+  const [deschis, setDeschis] = React.useState(false);
+  const [suma, setSuma] = React.useState('');
+  const oferta = linii.find(l => String(l.id).startsWith('oferta_'));
+  if (oferta) {
+    return (
+      <span style={{ marginLeft: 8, fontWeight: 400, fontSize: '0.75rem' }}>
+        <span style={{ color: '#166534', background: '#dcfce7', borderRadius: 999, padding: '2px 8px' }}>✓ ofertă reală</span>
+        {oferta.inlocuite && oferta.inlocuite.length > 0 && (
+          <button type="button" onClick={() => onChange([...toate.filter(l => l.id !== oferta.id), ...oferta.inlocuite!])}
+            style={{ marginLeft: 6, border: 0, background: 'none', color: '#0f766e', cursor: 'pointer', fontSize: '0.75rem', padding: 0, minHeight: 0, textDecoration: 'underline' }}>revino la estimare</button>
+        )}
+      </span>
+    );
+  }
+  return (
+    <div style={{ marginTop: 6 }}>
+      <button type="button" onClick={() => setDeschis(!deschis)}
+        style={{ border: '1px solid #fcd34d', background: '#fffbeb', color: '#92400e', borderRadius: 999, padding: '3px 10px', fontSize: '0.75rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>
+        🎯 Misiune: cere ofertă {deschis ? '▲' : '▼'}
+      </button>
+      {deschis && (
+        <div style={{ marginTop: 6, background: '#fffbeb', border: '1px solid #fde68a', borderRadius: 10, padding: '10px 12px', fontWeight: 400 }}>
+          <div style={{ fontSize: '0.8125rem', color: '#92400e', marginBottom: 8, lineHeight: 1.45 }}>{MISIUNE_GRUP[id] ?? 'Cere cel puțin 2 oferte pentru această categorie.'}</div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <input type="number" min={0} inputMode="numeric" placeholder="suma din ofertă" value={suma} onChange={e => setSuma(e.target.value)}
+              style={{ flex: '1 1 140px', padding: '8px 10px', border: '1px solid #d1d5db', borderRadius: 8, fontSize: '1rem' }} />
+            <button type="button" disabled={!(Number(suma) > 0)}
+              onClick={() => onChange([...toate.filter(l => !linii.includes(l)), { id: 'oferta_' + id, grup: id === 'altele' ? undefined : id, nume: `Ofertă primită: ${nume}`, valoare: Math.round(Number(suma)), origine: 'sursa', nota: 'Sumă dintr-o ofertă reală, introdusă de tine.', inlocuite: linii }])}
+              style={{ padding: '8px 14px', border: 0, borderRadius: 8, background: Number(suma) > 0 ? '#92400e' : '#d6d3d1', color: '#fff', fontWeight: 600, cursor: Number(suma) > 0 ? 'pointer' : 'default', fontFamily: 'inherit' }}>
+              Folosește oferta
+            </button>
+          </div>
+          <div style={{ fontSize: '0.6875rem', color: '#78716c', marginTop: 6 }}>Oferta înlocuiește rândurile estimate din această categorie ({linii.length}); le poți readuce oricând.</div>
+        </div>
+      )}
+    </div>
+  );
+}
 let nextPostId = 1000;
 
 export function InvestitieTable({
@@ -59,8 +114,8 @@ export function InvestitieTable({
   return (
     <div>
       <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
-        Lista de mai jos e completată dinainte cu elementele tipice unui restaurant. Cantitățile sunt calculate după numărul de locuri și suprafață;
-        modifici cantitatea sau prețul unitar, ștergi ce nu ai nevoie sau adaugi ce lipsește. Etichetele „estimat” înseamnă că nu avem un preț verificat.
+        Lista e un deviz pe lucrări și echipamente, făcut din răspunsurile din „Localul tău”. Modifici cantitatea sau prețul, ștergi ce nu-ți trebuie, adaugi ce lipsește.
+        La fiecare categorie ai o misiune: când primești o ofertă reală, pune suma și ea înlocuiește estimarea. Etichetele „estimat” înseamnă că nu avem un preț verificat.
       </p>
       <div style={t.tableWrap}>
         <table style={t.table}>
@@ -84,6 +139,7 @@ export function InvestitieTable({
                     {g.reperLei && (
                       <span style={{ fontWeight: 400, color: '#6b7280' }}> (reper orientativ pentru acest grup: {fmt(g.reperLei[0])}–{fmt(g.reperLei[1])} lei)</span>
                     )}
+                    <MisiuneGrup id={g.id} nume={g.nume} linii={rows} toate={investitie} onChange={onChange} />
                   </td>
                 </tr>,
                 ...rows.map(l => {
@@ -100,7 +156,10 @@ export function InvestitieTable({
                       </td>
                       <td style={t.tdRight}>
                         {detaliat ? (
-                          <input type="number" value={l.cant || ''} onChange={e => update(l.id, 'cant', e.target.value)} style={{ ...t.inputNum, width: 60 }} min={0} placeholder="0" />
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                            <input type="number" value={l.cant || ''} onChange={e => update(l.id, 'cant', e.target.value)} style={{ ...t.inputNum, width: 64 }} min={0} placeholder="0" />
+                            {l.unitate && <span style={{ fontSize: '0.75rem', color: '#6b7280' }}>{l.unitate}</span>}
+                          </span>
                         ) : <span style={{ color: '#9ca3af' }}>–</span>}
                       </td>
                       <td style={t.tdRight}>
