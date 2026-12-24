@@ -56,7 +56,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
     <div>
       <div style={{ ...card, borderColor: e.ramane >= 0 ? '#99f6e4' : '#fecaca', background: e.ramane >= 0 ? '#f0fdfa' : '#fef2f2' }}>
         <Pas n={1} t="Ce rămâne dintr-o comandă" />
-        <p style={nota}>Aici se vede capcana în care cad mulți: marja produsului pare bună, dar reclama, curierul și retururile o mănâncă. Cifre fără TVA, pentru o comandă medie.</p>
+        <p style={nota}>Aici se vede capcana în care cad mulți: marja produsului pare bună, dar reclama, curierul și retururile o mănâncă. Cifrele sunt pentru o comandă medie.</p>
         {rand('Valoarea coșului', e.pret, '+', `${nr1(m.articoleComanda)} produse în medie, marjă ${Math.round(e.marjaPct)}%`)}
         {rand('Bani dați înapoi la retururi', e.pret - e.incasat, '−', `${m.returPct}% din comenzi se returnează`)}
         {rand('Costul produselor', e.costProdus, '−', m.pierdereReturPct > 0 ? `inclusiv ${m.pierdereReturPct}% din produsele returnate, care nu se mai pot vinde` : undefined)}
@@ -72,6 +72,19 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
             : <>Din acești bani plătești salariile, contabilitatea și abonamentele.</>}
           {' '}O comandă din reclame îți poate costa cel mult <strong>{lei(e.cacMaxim)}</strong> ca să nu pierzi pe ea.
         </p>
+        <div style={{ marginTop: 12 }}>
+          <div style={{ fontWeight: 700, fontSize: '0.875rem', marginBottom: 6 }}>Ce schimbă rezultatul pe comandă</div>
+          {[
+            { t: 'Conversia crește cu 0,5 puncte', x: { conversiePct: m.conversiePct + 0.5 } },
+            { t: m.curierPlatitClient ? 'Livrare gratuită (o plătești tu)' : 'Clientul plătește livrarea', x: { curierPlatitClient: !m.curierPlatitClient } },
+            { t: 'Prețurile cresc cu 10%', x: { produse: m.produse.map(p => ({ ...p, pret: Math.round(p.pret * 1.1) })) } },
+            { t: 'Retururile scad la jumătate', x: { returPct: m.returPct / 2 } },
+          ].map(o => { const r = economieComanda({ ...m, ...o.x } as ModelMagazin).ramane; return (
+            <button key={o.t} type="button" onClick={() => setM({ ...m, ...o.x } as ModelMagazin)} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, width: '100%', textAlign: 'left', border: '1px solid #e5e7eb', background: '#fff', borderRadius: 10, padding: '8px 10px', marginBottom: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.875rem', minHeight: 0 }}>
+              <span>{o.t}</span><strong style={{ color: r >= 0 ? '#15803d' : '#b91c1c', whiteSpace: 'nowrap' }}>{lei(r)} pe comandă</strong>
+            </button>); })}
+          <p style={{ ...nota, margin: '2px 0 0' }}>Apasă pe o variantă ca s-o aplici; o poți schimba înapoi din pașii de mai jos.</p>
+        </div>
       </div>
 
       <Minim titlu="Câte comenzi îți trebuie ca să nu pierzi bani" unitate="Comenzi" prag={prag} estimat={comenziZi} pretMediu={e.incasat} zileSapt={program.zile} zileLuna={zileLuna} />
@@ -132,7 +145,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
           <Num l="Plăți cu cardul / ramburs" unit="%" step={0.1} v={m.comisionPlataPct} on={v => setM({ ...m, comisionPlataPct: v })} />
           <Num l="Comision marketplace (0 dacă nu vinzi acolo)" unit="%" v={m.marketplacePct} on={v => setM({ ...m, marketplacePct: v })} />
         </div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Reclamele și comisioanele intră automat în Cheltuieli.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>Comisioanele intră automat în Cheltuieli. Reclamele intră în costul fiecărei comenzi (pasul 6, Marfă), pentru că cresc odată cu vânzările.</p>
       </div>
 
       <LuniCard n={7} c={canale} setCanale={setCanale} eticheta="pentru comenzi" presete={[

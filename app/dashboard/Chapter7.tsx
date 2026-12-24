@@ -1,5 +1,5 @@
 'use client';
-import type { DomeniuDash } from '@/lib/domenii';
+import { ETICHETE, UNITATE, type DomeniuDash } from '@/lib/domenii';
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
@@ -233,9 +233,9 @@ export function Chapter7({
       { label: 'Venit estimat pe lună', value: lei(venitLunar) },
     ],
     meniu: [
-      { label: domeniu === 'pensiune' ? 'Camere ocupate pe noapte' : domeniu === 'salon' ? 'Programări pe zi' : domeniu === 'spalatorie' ? 'Spălări pe zi' : domeniu === 'constructii' ? 'Lucrări pe lună' : 'Clienți pe zi', value: domeniu === 'constructii' ? (clientiZi * zileLucrateLuna(program)).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
-      { label: domeniu === 'pensiune' ? 'Tarif mediu pe noapte' : domeniu === 'salon' ? 'Bon mediu' : domeniu === 'spalatorie' ? 'Încasare medie pe spălare' : domeniu === 'constructii' ? 'Valoare medie lucrare' : 'Preț mediu pe client', value: `${pretMediu.toFixed(0)} lei` },
-      { label: 'Cost marfă', value: `${foodCostPct.toFixed(0)}%`, tone: foodCostPct > 40 ? 'bad' : undefined, sub: 'din preț' },
+      { label: ETICHETE[domeniu].volum, value: UNITATE[domeniu].per === 'lună' ? (clientiZi * zileLucrateLuna(program)).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
+      { label: ETICHETE[domeniu].pret, value: `${pretMediu.toFixed(0)} lei` },
+      { label: domeniu === 'restaurant' ? 'Cost marfă' : 'Cost direct pe unitate', value: `${foodCostPct.toFixed(0)}%`, tone: foodCostPct > (domeniu === 'restaurant' ? 40 : 100) ? 'bad' : undefined, sub: 'din preț' },
       { label: 'Venit pe lună', value: lei(venitLunar), tone: 'acc' },
     ],
     taxe: [
@@ -371,9 +371,7 @@ export function Chapter7({
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
           <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 12, padding: '12px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: '0.875rem' }}>
-            <span>{domeniu === 'restaurant' ? <>Locurile, mesele și terasa le setezi în <strong>Localul tău</strong>; de acolo se calculează și echipa recomandată.</> : domeniu === 'pensiune' ? <>Camerele le setezi în <strong>Pensiunea ta</strong> și în Venituri; apasă „Propune echipa” după ce le schimbi.</> : domeniu === 'salon' ? <>Posturile le setezi în <strong>Salonul tău</strong> și în Venituri; apasă „Propune echipa” după ce le schimbi.</>
-              : domeniu === 'spalatorie' ? <>Boxele le setezi în <strong>Spălătoria ta</strong> și în Venituri; apasă „Propune echipa” după ce le schimbi.</>
-              : <>Echipele le setezi în <strong>Firma ta</strong> și în Venituri; apasă „Propune echipa” după ce le schimbi.</>}</span>
+            <span>{ETICHETE[domeniu].personal}</span>
             <button type="button" onClick={mergiLocal} style={{ border: 0, background: '#0f766e', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{domeniu === 'restaurant' ? 'Deschide Localul tău →' : 'Deschide Pasul 0 →'}</button>
           </div>
           {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}

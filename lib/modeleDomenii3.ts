@@ -67,10 +67,11 @@ export function economieComanda(m: ModelMagazin) {
   const ramane = incasat - costProdus - livrare - reclama - comisioane;
   return { pret, cost, incasat, costProdus, livrare, reclama, comisioane, ramane, marjaPct: pret > 0 ? (1 - cost / pret) * 100 : 0, cacMaxim: Math.max(0, (incasat - costProdus - livrare - comisioane) / Math.max(0.01, m.platitPct / 100)) };
 }
-// Pentru motor: o „unitate” = o comandă; prețul e ce rămâne încasat după retururi, costul include produsul și livrarea
+// Pentru motor: o „unitate” = o comandă; prețul e ce rămâne încasat după retururi.
+// Costul include produsul, livrarea și reclama pe comandă: reclama crește odată cu comenzile, deci nu e cost fix.
 export function magazinMeniu(m: ModelMagazin) {
   const e = economieComanda(m);
-  return [{ id: 950, nume: 'Comandă medie (după retururi)', pret: Math.round(e.incasat * 100) / 100, cost: Math.round((e.costProdus + e.livrare) * 100) / 100, mix_pct: 100 }];
+  return [{ id: 950, nume: 'Comandă medie (după retururi)', pret: Math.round(e.incasat * 100) / 100, cost: Math.round((e.costProdus + e.livrare + e.reclama) * 100) / 100, mix_pct: 100 }];
 }
 export function magazinPersonal(m: ModelMagazin): PostPersonal[] {
   const cz = magazinComenziLuna(m) / 30;
@@ -130,14 +131,14 @@ export const EXCURSIE_NOUA = (): Excursie => ({ id: 'ex' + Date.now(), nume: 'Ex
 export const AGENTIE_IMPLICIT: ModelAgentie = {
   activitate: 'intermediara', punct: 'birou',
   revanzare: [
-    { id: 'pachete', nume: 'Pachete de vacanță de la touroperatori', valoare: 5500, comisionPct: 8, luna: 25 },
+    { id: 'pachete', nume: 'Pachete de vacanță de la touroperatori', valoare: 5500, comisionPct: 8, luna: 30 },
     { id: 'avion', nume: 'Bilete de avion (taxă de serviciu)', valoare: 900, comisionPct: 5, luna: 20 },
     { id: 'cazare', nume: 'Cazări individuale', valoare: 1800, comisionPct: 10, luna: 10 },
     { id: 'asigurari', nume: 'Asigurări de călătorie', valoare: 150, comisionPct: 20, luna: 15 },
     { id: 'croaziere', nume: 'Croaziere', valoare: 9000, comisionPct: 10, luna: 1 },
   ],
   excursii: [],
-  agenti: 2, insolventaPct: 0.3, misiuni: {},
+  agenti: 1, insolventaPct: 0.3, misiuni: {},
 };
 
 export function calcExcursie(e: Excursie) {

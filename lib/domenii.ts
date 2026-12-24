@@ -5,9 +5,11 @@ export type Domeniu = { id: string; nume: string; grup: string; stare: 'activ' |
 export const PLATA_ACTIVA = false;
 
 // Domeniile care au dashboard propriu
-export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii';
+export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii' | 'magazin' | 'agentie';
 export function domeniuDin(tip: string | null | undefined): DomeniuDash {
   const t = String(tip || '');
+  if (/agenti.*turism|turism.*agenti/i.test(t)) return 'agentie';
+  if (/magazin|e-?commerce|dropship/i.test(t)) return 'magazin';
   if (/pensiun|cazare/i.test(t)) return 'pensiune';
   if (/salon/i.test(t)) return 'salon';
   if (/spalator/i.test(t)) return 'spalatorie';
@@ -18,6 +20,17 @@ export function domeniuDin(tip: string | null | undefined): DomeniuDash {
 export const UNITATE: Record<DomeniuDash, { plural: string; per: 'zi' | 'lună' }> = {
   restaurant: { plural: 'clienți', per: 'zi' }, pensiune: { plural: 'camere ocupate', per: 'zi' }, salon: { plural: 'programări', per: 'zi' },
   spalatorie: { plural: 'spălări', per: 'zi' }, constructii: { plural: 'lucrări', per: 'lună' },
+  magazin: { plural: 'comenzi', per: 'zi' }, agentie: { plural: 'rezervări', per: 'lună' },
+};
+// Etichete pe domeniu, pentru Planul financiar
+export const ETICHETE: Record<DomeniuDash, { volum: string; pret: string; marfa: string; pas0: string; titlu: string; personal: string }> = {
+  restaurant: { volum: 'Clienți pe zi', pret: 'Preț mediu pe client', marfa: 'Marfă (ingrediente, băuturi)', pas0: 'Localul tău', titlu: 'Planul restaurantului tău', personal: 'Locurile, mesele și terasa le setezi în Localul tău; de acolo se calculează și echipa recomandată.' },
+  pensiune: { volum: 'Camere ocupate pe noapte', pret: 'Tarif mediu pe noapte', marfa: 'Cost direct (mic dejun, consumabile)', pas0: 'Pensiunea ta', titlu: 'Planul pensiunii tale', personal: 'Camerele le setezi în Pensiunea ta și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
+  salon: { volum: 'Programări pe zi', pret: 'Bon mediu', marfa: 'Cost direct (produse folosite)', pas0: 'Salonul tău', titlu: 'Planul salonului tău', personal: 'Posturile le setezi în Salonul tău și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
+  spalatorie: { volum: 'Spălări pe zi', pret: 'Încasare medie pe spălare', marfa: 'Apă, curent și chimicale pe spălare', pas0: 'Spălătoria ta', titlu: 'Planul spălătoriei tale', personal: 'Boxele le setezi în Spălătoria ta și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
+  constructii: { volum: 'Lucrări pe lună', pret: 'Valoare medie lucrare', marfa: 'Materiale', pas0: 'Firma ta', titlu: 'Planul firmei tale de construcții', personal: 'Echipele le setezi în Firma ta și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
+  magazin: { volum: 'Comenzi pe zi', pret: 'Încasat pe comandă (după retururi)', marfa: 'Produse, curier, ambalaj și reclame', pas0: 'Magazinul tău', titlu: 'Planul magazinului tău online', personal: 'Echipa crește cu numărul de comenzi; apasă „Propune echipa” după ce schimbi traficul în Venituri.' },
+  agentie: { volum: 'Rezervări pe lună', pret: 'Câștig mediu pe rezervare', marfa: 'Cost direct', pas0: 'Agenția ta', titlu: 'Planul agenției tale de turism', personal: 'Agenții îi setezi în Agenția ta; apasă „Propune echipa” după ce îi schimbi.' },
 };
 export const PRET_PRIMUL = 149;
 export const PRET_DOMENIU = 99;
@@ -45,7 +58,8 @@ export const DOMENII: Domeniu[] = [
   { id: 'atelier', nume: 'Atelier de mobilier / tâmplărie', grup: 'Producție', stare: 'curand', descriere: '' },
   { id: 'constructii', nume: 'Firmă de construcții și renovări', grup: 'Servicii', stare: 'activ', descriere: 'Echipe, lucrări cu durată și valoare, materiale, subcontractori, scule și mașini.' },
   { id: 'ferma', nume: 'Fermă vegetală / solarii', grup: 'Agricultură', stare: 'curand', descriere: '' },
-  { id: 'magazin_online', nume: 'Magazin online', grup: 'Comerț', stare: 'curand', descriere: '' },
+  { id: 'magazin_online', nume: 'Magazin online', grup: 'Comerț', stare: 'activ', descriere: 'Stoc, dropshipping sau brand propriu: conversie, reclame, retururi, curier.' },
+  { id: 'agentie_turism', nume: 'Agenție de turism', grup: 'Turism', stare: 'activ', descriere: 'Intermediară sau organizatoare, cu vitrină sau online: comisioane și calculator de excursii.' },
 ];
 
 export const numeDomeniu = (id: string | null | undefined) => DOMENII.find(d => d.id === (id || '').toLowerCase())?.nume ?? (id || 'Altele');

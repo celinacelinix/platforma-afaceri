@@ -165,7 +165,8 @@ export default function LandingPage() {
       case 'pensiune': return 'Camere, tarife, grad de ocupare pe luni; valorile de pornire sunt estimări pe care le ajustezi';
       case 'constructii': return 'Echipe, lucrări, materiale și subcontractori; valorile de pornire sunt estimări pe care le ajustezi';
       case 'spalatorie_auto': return 'Boxe self-service sau cu personal, spălări pe zi, apă și chimicale; suprafața e cea a terenului';
-      case 'magazin_online': return 'Costuri reale de logistică și marketing digital incluse';
+      case 'magazin_online': return 'Conversie, reclame, retururi și curier; vezi imediat cât rămâne dintr-o comandă. Suprafața o poți lăsa goală dacă nu ai depozit';
+      case 'agentie_turism': return 'Intermediară sau organizatoare, cu vitrină sau online; comisioane și calculator de excursii';
       default: return '';
     }
   };
@@ -254,6 +255,7 @@ export default function LandingPage() {
                   <option value="spalatorie_auto">Spălătorie auto</option>
                   <option value="constructii">Construcții și renovări</option>
                   <option value="magazin_online">Magazin online</option>
+                  <option value="agentie_turism">Agenție de turism</option>
                 </select>
                 {hint && (
                   <p className="fade-in" style={styles.hintText}>{hint}</p>
