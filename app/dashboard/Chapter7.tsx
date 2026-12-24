@@ -31,6 +31,8 @@ import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import type { Canale } from '@/lib/canale';
 import { CanaleCards } from './Canale';
 import { Rezumat, RezItem } from './Rezumat';
+import { DecizieCard, FinantareCard, ScenariuRez } from './Decizie';
+import type { Finantare, Verdict } from '@/lib/decizie';
 import comunTaxe from '@/configs/comun/taxe.json';
 import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
 
@@ -105,7 +107,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -117,6 +119,7 @@ export function Chapter7({
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
   canale: Canale; setCanale: (c: Canale) => void; costLivrari: number;
+  finantare: Finantare; setFinantare: (f: Finantare) => void; verdict: Verdict; scenariiDecizie: ScenariuRez[];
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
   calcCu: (m: ModSim) => Record<string, unknown>; aplicaActiune: (id: string) => void; anuleazaActiune: () => void;
   poateAnula: boolean; personalMinusPosibil: boolean; scenariu: string;
@@ -240,9 +243,9 @@ export function Chapter7({
     ],
     cashflow: [
       { label: 'Cel mai mic sold', value: lei(cashMinim), tone: cashMinim >= 0 ? 'ok' : 'bad' },
-      { label: 'Primul profit în luna', value: lunaBe == null ? 'nu apare' : String(lunaBe + 1) },
-      { label: 'Investiția se recuperează în', value: lunaRec == null ? 'peste orizont' : `${lunaRec + 1} luni` },
-      { label: 'Prag de rentabilitate', value: pragRupere == null ? '–' : lei(pragRupere), sub: 'încasări pe lună' },
+      { label: 'Primul profit în luna', value: lunaBe == null ? 'nu apare' : String(lunaBe) },
+      { label: 'Investiția se recuperează în', value: lunaRec == null ? 'peste 3 ani' : `${lunaRec} luni` },
+      { label: 'Prag de rentabilitate', value: pragRupere == null ? '–' : `${Math.round(pragRupere)} clienți/zi`, sub: `tu ai estimat ${Math.round(clientiZi)}` },
     ],
   };
   const urmator = CH7_TABS[CH7_TABS.findIndex(t => t.id === activeTab) + 1];
@@ -252,7 +255,10 @@ export function Chapter7({
       {/* ── Bară fixă: rezultat live + taburi ── */}
       <div className="ch7-sticky">
         <div className="live-pill">
-          <span>Rezultat estimat, pe lună</span>
+          <button type="button" onClick={() => mergi('calculator')} title="Vezi analiza completă"
+            style={{ border: 0, background: { verde: '#dcfce7', galben: '#fef3c7', rosu: '#fee2e2' }[verdict.nivel], color: { verde: '#166534', galben: '#92400e', rosu: '#b91c1c' }[verdict.nivel], borderRadius: 999, padding: '4px 12px', fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>
+            {verdict.titlu} →
+          </button>
           <span>
             <span className="dot" style={{ background: profitNet >= 0 ? '#22c55e' : '#ef4444' }} />
             <strong style={{ color: profitNet >= 0 ? '#15803d' : '#dc2626' }}>{profitNet >= 0 ? 'profit' : 'pierdere'} {lei(Math.abs(profitNet))}</strong>
@@ -279,7 +285,7 @@ export function Chapter7({
       {/* ── Tab: Rezultate ── */}
       {activeTab === 'calculator' && (
         <>
-          <Calculator {...calcProps} />
+          <Calculator {...calcProps} decizie={<DecizieCard v={verdict} scenarii={scenariiDecizie} finantat={finantare.credit + finantare.alteSurse} onFinantare={() => { setActiveTab('investitie'); setTimeout(() => document.getElementById('finantare')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} />} />
           <details style={{ ...ch7.panelFull, padding: 16 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.9375rem' }}>Verdict detaliat și încrederea în date</summary>
             <div style={{ marginTop: 14 }}>
@@ -377,6 +383,7 @@ export function Chapter7({
           {renderBlurred(<>
             <InvestitieTable investitie={investitie} onChange={setInvestitie} buget={buget} rezervaRecomandata={rezervaRecomandata} grupuri={grupuriInv} />
             <div style={{ marginTop: 24 }}><PreCard {...calcProps} /></div>
+            <div style={{ marginTop: 16 }}><FinantareCard f={finantare} setF={setFinantare} v={verdict} buget={buget} invTot={totInv} /></div>
             <details style={{ marginTop: 20, background: '#f8fafc', border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 14px' }}>
               <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.9375rem' }}>Avansat: TVA pe investiție</summary>
               <div style={{ marginTop: 12, fontSize: '0.875rem', lineHeight: 1.6 }}>

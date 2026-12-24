@@ -88,7 +88,9 @@ function evalueazaVerdict(rez, state, config) {
   if (rez.lunaRecuperare === null || rez.lunaRecuperare > 24) {
     alerte.push({
       id: 'breakeven_lung', nivel: 'danger', blocheazaGenerare: false,
-      mesaj: 'Investiția nu se recuperează în 24 de luni.'
+      mesaj: rez.lunaRecuperare === null
+        ? 'Investiția nu se recuperează în primii 3 ani.'
+        : `Investiția se recuperează abia în luna ${rez.lunaRecuperare}, după mai mult de 2 ani.`
     });
   }
 

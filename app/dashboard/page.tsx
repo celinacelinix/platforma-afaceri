@@ -1,5 +1,6 @@
 'use client';
 
+import { Finantare, FINANTARE_IMPLICITA, normalizeazaFinantare, evalueaza } from '@/lib/decizie';
 import { Canale, CANALE_IMPLICIT, normalizeazaCanale, livrari } from '@/lib/canale';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
@@ -157,6 +158,7 @@ function DashboardInner() {
   const [meniu, setMeniu]                           = useState<MenuItem[]>(DEFAULT_MENU);
   const [program, setProgram] = useState<Program>({ zile: 7, ore: 12 });
   const [canale, setCanale] = useState<Canale>(CANALE_IMPLICIT);
+  const [finantare, setFinantare] = useState<Finantare>(FINANTARE_IMPLICITA);
   const [produse, setProduseRaw]                     = useState<ProdusMeniu[]>([]);
   const setProduse = (p: ProdusMeniu[]) => {
     setProduseRaw(p);
@@ -199,6 +201,7 @@ function DashboardInner() {
       if (s.produse) setProduseRaw(s.produse as ProdusMeniu[]);
       if (s.program) setProgram(s.program as Program);
       if (s.canale) setCanale(normalizeazaCanale(s.canale as Partial<Canale>));
+      if (s.finantare) setFinantare(normalizeazaFinantare(s.finantare as Partial<Finantare>));
       if (s.cheltuieli) setCheltuieli(s.cheltuieli as CheltuialaItem[]);
       if (s.stocuri) setStocuri(s.stocuri as StocItem[]);
       if (s.clientiZi != null) setClientiZi(s.clientiZi as number);
@@ -295,7 +298,7 @@ function DashboardInner() {
     const projectState = {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni,
-      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale,
+      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare,
     };
     const numeProiect = [tipAfacere, concept, localitate].filter(Boolean).join(' · ') || 'Proiect nou';
     supabase.from('proiecte').insert({
@@ -321,7 +324,7 @@ function DashboardInner() {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale,
+      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare,
     };
     
     // Always save to localStorage as backup
@@ -356,7 +359,7 @@ function DashboardInner() {
     setTimeout(() => setSaveStatus('idle'), 2000);
   }, [user, proiectId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare]);
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
@@ -370,7 +373,7 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, loaded, proiectId]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, loaded, proiectId]);
 
   const onConfirmMission = (key: string, val: number) => {
     setMissionStatus(prev => ({ ...prev, [key]: 'verificat' }));
@@ -429,6 +432,15 @@ function DashboardInner() {
     const st = buildState(buget, suprafata, meniuM, chM, stocuri, clientiZi * (m.clienti ?? 1), pierderiPct, rampaMuni, preDeschidereMuni, ang, sal, m.scen ?? scenariu, investitie, taxeState, zileLuna, canale);
     return calculeaza(st, config, TAXE, []) as unknown as Record<string, unknown>;
   };
+  const rezRealist = calcCu({ scen: 'realist' });
+  const rezPesimist = calcCu({ scen: 'pesimist' });
+  const rezOptimist = calcCu({ scen: 'optimist' });
+  const verdict = evalueaza(rezRealist, rezPesimist, buget, finantare);
+  const scenariiDecizie = [
+    { eticheta: 'Dacă merge prost', nota: 'cu 32% mai puțini clienți', r: rezPesimist },
+    { eticheta: 'Estimarea de bază', nota: 'clienții estimați de tine', r: rezRealist },
+    { eticheta: 'Dacă merge bine', nota: 'cu 25% mai mulți clienți', r: rezOptimist },
+  ].map(x => ({ eticheta: x.eticheta, nota: x.nota, profit: Number(x.r.profitNet) || 0, rec: x.r.lunaRecuperare as number | null, lipsa: Math.ceil(Math.max(0, -(Number(x.r.cashMinim) || 0)) / 1000) * 1000, venit: Number(x.r.venitLunar) || 0, cashMinim: Number(x.r.cashMinim) || 0 }));
   const [snapshot, setSnapshot] = useState<{ produse: ProdusMeniu[]; meniu: MenuItem[]; personal: PostPersonal[]; clientiZi: number } | null>(null);
   const aplicaActiune = (id: string) => {
     setSnapshot({ produse, meniu, personal, clientiZi });
@@ -573,6 +585,7 @@ function DashboardInner() {
               rez={rez as Record<string, unknown>}
               alerte={alerte as { id: string; nivel: string; mesaj: string }[]}
               meniu={meniu} setMeniu={setMeniu} produse={produse} setProduse={setProduse} program={program} setProgram={setProgram} canale={canale} setCanale={setCanale} costLivrari={costLivrari}
+              finantare={finantare} setFinantare={setFinantare} verdict={verdict} scenariiDecizie={scenariiDecizie}
               calcCu={calcCu} aplicaActiune={aplicaActiune} anuleazaActiune={anuleazaActiune} poateAnula={!!snapshot} personalMinusPosibil={personalMinusUnu(personal) !== null} scenariu={scenariu}
               propuneEchipa={() => setPersonal(derivaRestaurant({ concept, localitate, tipZona, suprafata, program }).personal)} locuri={locuriPentru(concept, suprafata)}
               cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
@@ -676,6 +689,8 @@ function DashboardInner() {
           alerte={alerte as unknown as { nivel: string; mesaj: string }[]}
           taxe={taxeEf}
           surse={[]}
+          produse={produse} program={program} buget={buget} finantare={finantare} verdict={verdict} scenarii={scenariiDecizie}
+          clientiZi={clientiZi} rampaLuni={rampaMuni} canale={canale} tipZona={tipZona} rezRealist={rezRealist}
           onClose={() => setShowFullPlanPreview(false)}
         />
       )}

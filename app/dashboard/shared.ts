@@ -161,7 +161,7 @@ export function buildState(
     domeniu: 'restaurant', tip_zona: 'fara_config', tier: 'tier_3',
     meniu: meniu.map(({ nume, pret, cost, mix_pct }) => ({ nume, pret, cost, mix_pct })),
     clienti_zi: ap.clientiZi, sezonalitate_luni: ap.sezonalitate, luna_start: ap.lunaStart, zile_lucrate_luna: zileLucrate && zileLucrate > 0 ? zileLucrate : 28, pierderi_pct: pierderiPct,
-    rampa_luni: rampaMuni, pre_deschidere_luni: preDeschidereMuni,
+    rampa_luni: rampaMuni, pre_deschidere_luni: preDeschidereMuni, orizont_luni: 36,
     angajati, salariu_mediu_brut: salariuMediu,
     cheltuieli: [
       ...cheltuieliFaraChirie.map(({ nume, categorie, valoare, tip }) => ({ nume, categorie, valoare, tip })),

@@ -33,6 +33,7 @@ type Props = {
   scenariu?: string;
   costLivrari?: number;
   canale?: Canale;
+  decizie?: React.ReactNode;
 };
 
 const card: React.CSSProperties = {
@@ -302,17 +303,21 @@ export default function Calculator(p: Props) {
 
   return (
     <div>
-      <div style={{ ...card, background: culori[0], borderColor: culori[1] }}>
+      {p.decizie}
+      <div style={{ ...card, ...(p.decizie ? {} : { background: culori[0], borderColor: culori[1] }) }}>
+        {!p.decizie && <>
         <div style={{ fontSize: '0.75rem', fontWeight: 700, color: culori[2], letterSpacing: '0.04em' }}>
           {stare === 'verde' ? '● VERDE' : stare === 'galben' ? '● GALBEN' : '● ROȘU'}
         </div>
         <h2 style={{ fontSize: '1.25rem', margin: '4px 0 8px', color: culori[2] }}>{titlu}</h2>
+        </>}
+        {p.decizie && <h3 style={{ ...qTitle, fontSize: '1.0625rem', marginBottom: 8 }}>Pe scurt, la capacitate</h3>}
         <p style={{ margin: 0, fontSize: '0.9375rem', lineHeight: 1.6, color: '#111' }}>
           Cu {Math.round(p.clientiZi)} clienți pe zi, încasezi <strong>{lei(venit)}</strong> pe lună, cheltuiești <strong>{lei(totalCheltuieli + impozit)}</strong> (cu taxe)
           și {profit >= 0 ? <>îți rămân <strong>{lei(profit)}</strong></> : <>pierzi <strong>{lei(Math.abs(profit))}</strong></>}.
           {' '}Pe an: <strong>{lei(profit * 12)}</strong>.
         </p>
-        {probleme.length > 0 && (
+        {!p.decizie && probleme.length > 0 && (
           <ul style={{ margin: '10px 0 0', paddingLeft: 18, fontSize: '0.8125rem', lineHeight: 1.6 }}>
             {probleme.map(x => <li key={x}>{x}</li>)}
           </ul>

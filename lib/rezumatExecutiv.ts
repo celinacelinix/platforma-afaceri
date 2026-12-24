@@ -45,7 +45,7 @@ export function construiesteRezumat(cfg: CfgRezumat, chapters: Record<number, Ch
   if (r.pragRupere != null && Number(r.clientiZiFinal) > 0)
     f.push(`Pragul de rentabilitate este atins la aproximativ ${Math.round(Number(r.pragRupere))} clienți pe zi, față de ${Math.round(Number(r.clientiZiFinal))} clienți pe zi planificați.`);
   if (r.lunaRecuperare != null) f.push(`Recuperarea investiției este estimată în luna ${r.lunaRecuperare} de la deschidere.`);
-  else f.push('În orizontul de 24 de luni al proiecției, investiția nu se recuperează integral.');
+  else f.push('În orizontul de 36 de luni al proiecției, investiția nu se recuperează integral.');
   const cm = Number(r.cashMinim) || 0;
   if (cm < 0) f.push(`Proiecția arată un deficit de lichiditate de ${lei(-cm)} lei, în luna ${r.lunaCashMinim}. Este nevoie de un capital de lucru suplimentar sau de ajustarea planului.`);
   else f.push(`Soldul de numerar minim din proiecție este de ${lei(cm)} lei, în luna ${r.lunaCashMinim}, deci proiecția nu intră pe minus.`);
