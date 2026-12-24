@@ -119,13 +119,13 @@ export function CustomTooltip({ active, payload }: { active?: boolean; payload?:
   );
 }
 
-export function CashFlowChart({ serie }: { serie: CashPoint[] }) {
+export function CashFlowChart({ serie, titlu }: { serie: CashPoint[]; titlu?: string }) {
   return (
     <div style={{...sl.chartPanel, position: 'relative' }}>
-      <p style={sl.chartTitle}>Bani în cont, lună cu lună</p>
+      <p style={sl.chartTitle}>{titlu ?? 'Bani în cont, lună cu lună'}</p>
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={serie} margin={{ top: 4, right: 4, left: 0, bottom: 0 }} barCategoryGap="15%">
-          <XAxis dataKey="luna" ticks={[-3, 0, 6, 12, 18, 24]}
+          <XAxis dataKey="luna" ticks={[0, 6, 12, 18, 24, 30, 36]}
             tickFormatter={v => v === 0 ? 'deschidere' : `L${v}`}
             tick={{ fontSize: 11, fill: '#9ca3af' }} axisLine={false} tickLine={false} />
           <YAxis tickFormatter={fmtY} tick={{ fontSize: 11, fill: '#9ca3af' }}

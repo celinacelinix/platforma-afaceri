@@ -302,7 +302,8 @@ function proiectieCash(state, cfg, taxe, meniuCalc, cap) {
 
       // achiziții = consum net + variație stoc (în faza de rampă)
       const variatieStoc = m < rampaLuni ? stocInfo.blocat * 0.08 : 0;
-      const achizitii = consumNet + variatieStoc;
+      // furnizorii se platesc cu TVA; TVA-ul dedus e deja scazut prin tvaPlata
+      const achizitii = consumBrut + variatieStoc;
       coadaAchizitii.push(achizitii);
 
       const plataMarfa = coadaAchizitii.length > lag

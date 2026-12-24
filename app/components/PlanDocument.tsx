@@ -6,6 +6,8 @@ import type { CapitolCfg, Bloc } from './CapitolBlocuri';
 import cfgDet from '@/configs/restaurant.detaliat.json';
 import { Finantare, Verdict, rataLunara, serieCuFinantare, proiectie36, peAni } from '@/lib/decizie';
 import type { Canale } from '@/lib/canale';
+import type { InfoPlan } from '@/app/dashboard/InfoPlan';
+import { ZONE_PERSONAL } from '@/lib/financiar';
 
 // Documentul complet al planului, formatat pentru tipar. "Salveaza ca PDF" = dialogul de tiparire al browserului.
 const ACCENT = '#0f766e';
@@ -13,7 +15,7 @@ const ACCENT = '#0f766e';
 type Par = { titlu: string; text: string };
 type ChData = { formData?: Record<string, unknown>; assembledData?: Par[] | null; isSaved?: boolean };
 type Linie = { id: string | number; nume: string; valoare: number; origine?: string; nota?: string; grup?: string };
-type Post = { id: string; nume: string; nr: number; brut: number; origine?: string };
+type Post = { id: string; nume: string; nr: number; brut: number; origine?: string; zona?: string };
 type Chelt = { id: number; nume: string; categorie: string; valoare: number; tip: 'fix' | 'pct_venit' };
 type Meniu = { id: number; nume: string; pret: number; cost: number; mix_pct: number };
 type Sursa = { titlu: string; url: string };
@@ -45,6 +47,7 @@ export default function PlanDocument(props: {
   surse: Sursa[];
   produse?: Produs[]; program?: { zile: number; ore: number }; buget?: number;
   finantare?: Finantare; verdict?: Verdict; scenarii?: Scen[];
+  info?: InfoPlan;
   lipsa?: number[]; onMergiCapitol?: (n: number) => void;
   clientiZi?: number; rampaLuni?: number; canale?: Canale; tipZona?: string; rezRealist?: Record<string, unknown>;
   onClose: () => void;
@@ -61,6 +64,9 @@ export default function PlanDocument(props: {
   const fin: Finantare = props.finantare ?? { credit: 0, dobanda: 0, ani: 5, alteSurse: 0, numeAlteSurse: 'Alte surse' };
   const v = props.verdict;
   const nume = props.numeLocal?.trim() || '';
+  const info = props.info;
+  const Para = ({ t, x }: { t: string; x?: string }) => x && x.trim() ? <div className="par"><h3>{t}</h3>{x.split('\n').filter(Boolean).map((l, j) => <p key={j}>{l}</p>)}</div> : null;
+  const lista = (x: string) => x.split('\n').map(y => y.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
 
   const Text = ({ n }: { n: number }) => {
     const p = par(n);
@@ -106,13 +112,17 @@ export default function PlanDocument(props: {
   // dobanda si principal pe ani, din graficul de rambursare
   const rata = rataLunara(fin.credit, fin.dobanda, fin.ani);
   const nRate = Math.round(fin.ani * 12);
-  const credAn = [0, 0, 0].map(() => ({ dob: 0, princ: 0, sold: 0 }));
+  const credAn = [0, 0, 0, 0, 0].map(() => ({ dob: 0, princ: 0, sold: 0 }));
   { let sold = fin.credit; const i = fin.dobanda / 100 / 12;
-    for (let m = 0; m < 36; m++) { const a = Math.floor(m / 12); if (m < nRate && sold > 0) { const d = sold * i; const pr = Math.min(sold, rata - d); credAn[a].dob += d; credAn[a].princ += pr; sold -= pr; } credAn[a].sold = sold; } }
-  const pl = ani.map((a, k) => {
-    const pb = a.profitBrut - credAn[k].dob;
+    for (let m = 0; m < 60; m++) { const a = Math.floor(m / 12); if (m < nRate && sold > 0) { const d = sold * i; const pr = Math.min(sold, rata - d); credAn[a].dob += d; credAn[a].princ += pr; sold -= pr; } credAn[a].sold = sold; } }
+  const depozit = props.investitie.filter(l => /depozit|garanție/i.test(l.nume)).reduce((a, l) => a + l.valoare, 0);
+  const amortizabil = Math.max(0, totalInv - depozit);
+  const amortAn = amortizabil / 5;
+  const ani5 = [...ani, { ...ani[2], an: 4 }, { ...ani[2], an: 5 }];
+  const pl = ani5.map((a, k) => {
+    const pb = a.profitBrut - credAn[k].dob - amortAn;
     const imp = regim === 'micro' ? a.venit * cotaImp / 100 : Math.max(0, pb) * cotaImp / 100;
-    return { ...a, dob: credAn[k].dob, pbDupaDob: pb, imp, net: pb - imp };
+    return { ...a, dob: credAn[k].dob, amort: amortAn, pbDupaDob: pb, imp, net: pb - imp, numerarNet: pb - imp + amortAn };
   });
   const serieF = serieCuFinantare(((rez.serieCash as { luna: number; cash: number }[]) || []), fin);
   const soldLa = (m: number) => serieF.find(x => x.luna === m)?.cash;
@@ -124,7 +134,7 @@ export default function PlanDocument(props: {
   const czf = Number(r.clientiZiFinal) || 0;
   const marjaSig = prag && czf > 0 ? ((czf - prag) / czf) * 100 : null;
   const roi = totalInv > 0 ? (pl[1].net / totalInv) * 100 : 0;
-  const dscr = rata > 0 ? (pl[1].net + pl[1].dob) / (rata * 12) : null;
+  const dscr = rata > 0 ? (pl[1].numerarNet + pl[1].dob) / (rata * 12) : null;
   const zileLuna = Math.round((props.program?.zile ?? 6) * 4.345);
   const grupuri = GRUPURI.map(g => ({ g, linii: props.investitie.filter(l => l.grup === g.id) })).filter(x => x.linii.length > 0);
   const faraGrup = props.investitie.filter(l => !GRUPURI.some(g => g.id === l.grup));
@@ -142,6 +152,7 @@ export default function PlanDocument(props: {
   const H = ({ n }: { n: number }) => <h2 className="pb">{n}. {titlu(n)}</h2>;
   const verdictCul = v ? { verde: '#166534', galben: '#92400e', rosu: '#b91c1c' }[v.nivel] : '#111';
   const anLabel = ['Anul 1', 'Anul 2', 'Anul 3'];
+  const anLabel5 = ['Anul 1', 'Anul 2', 'Anul 3', 'Anul 4*', 'Anul 5*'];
 
   const Doc = (
     <div id="plan-print-root">
@@ -182,6 +193,8 @@ export default function PlanDocument(props: {
         #plan-print .verdict{border:1px solid #e5e7eb;border-left:5px solid ${ACCENT};padding:12px 16px;margin:8px 0 16px;background:#fafafa}
         #plan-print .verdict .t{font-family:system-ui,sans-serif;font-weight:700;color:${verdictCul};font-size:13pt}
         #plan-print .fisa td:first-child{color:#4b5563;width:45%}
+        #plan-print table.swot td{width:50%;border:1px solid #e5e7eb;padding:8px 10px}
+        #plan-print table.swot ul{margin:4px 0 0 16px;font-size:9.5pt}
         @media (max-width:700px){#plan-print{padding:24px 18px;margin:0}#plan-print h1{font-size:22pt}#plan-print table{display:block;overflow-x:auto}#plan-print .kpis{grid-template-columns:1fr}#plan-print .coperta{min-height:0}}
         @media print{
           html,body{height:auto !important;overflow:visible !important}
@@ -245,7 +258,14 @@ export default function PlanDocument(props: {
 
         <h2 className="pb">Fișa proiectului</h2>
         <Table cls="fisa" align={['l', 'l']} rows={[['Element', 'Detalii'],
-          ['Denumire', nume || '–'],
+          ['Denumire', info?.firma.denumire || nume || '–'],
+          ...(info?.firma.denumire && nume ? [['Numele localului', nume]] : []),
+          ['Forma juridică', info?.firma.forma || '–'],
+          ['Cod CAEN', info?.firma.caen || '–'],
+          ...(info?.firma.sediu ? [['Sediul', info.firma.sediu]] : []),
+          ...(info?.firma.asociati ? [['Asociați', info.firma.asociati]] : []),
+          ...(info?.firma.capital ? [['Capital social', `${info.firma.capital} lei`]] : []),
+          ...(info?.firma.dataInfiintare ? [['Data înființării', info.firma.dataInfiintare]] : []),
           ['Tipul afacerii', props.concept || 'Restaurant'],
           ['Localitate și zonă', [props.localitate, props.tipZona].filter(Boolean).join(', ') || '–'],
           ['Suprafață', props.suprafata ? `${Math.round(props.suprafata)} mp` : '–'],
@@ -253,8 +273,8 @@ export default function PlanDocument(props: {
           ['Număr de angajați', `${persNr}`],
           ['Investiție inițială', lei(totalInv)],
           ['Surse de finanțare', [`proprii ${lei(buget)}`, fin.credit > 0 ? `credit ${lei(fin.credit)}` : '', fin.alteSurse > 0 ? `${fin.numeAlteSurse.toLowerCase()} ${lei(fin.alteSurse)}` : ''].filter(Boolean).join('; ')],
-          ['Cifră de afaceri (anul 1 / 2 / 3)', pl.map(a => lei(a.venit)).join(' / ')],
-          ['Profit net (anul 1 / 2 / 3)', pl.map(a => lei(a.net)).join(' / ')],
+          ['Cifră de afaceri (anul 1 / 2 / 3)', pl.slice(0, 3).map(a => lei(a.venit)).join(' / ')],
+          ['Profit net (anul 1 / 2 / 3)', pl.slice(0, 3).map(a => lei(a.net)).join(' / ')],
           ['Recuperarea investiției', r.lunaRecuperare != null ? `în circa ${r.lunaRecuperare} luni de la deschidere` : 'peste orizontul de 36 de luni'],
         ]} />
 
@@ -270,10 +290,29 @@ export default function PlanDocument(props: {
           ['Necesar de finanțare peste bugetul propriu', v && v.lipsaRealist > 0 ? `${lei(v.lipsaRealist)} (prudent: ${lei(v.lipsaPrudent)})` : v && v.lipsaPrudent > 0 ? `0 lei (prudent: ${lei(v.lipsaPrudent)})` : 'nu este necesar'],
         ]} />
 
-        <H n={2} /><Text n={2} />
+        <H n={2} />
+        <Para t="Fondatorii" x={info?.fondatori} />
+        <Para t="Misiunea" x={info?.misiune} />
+        <Para t="Obiective" x={info?.obiective} />
+        <Text n={2} />
         <H n={3} /><Text n={3} />
+        <Para t="Piața" x={info?.piata} />
+        <Para t="Tendințe" x={info?.tendinte} />
         <H n={4} /><Text n={4} />
+        {info && (info.swot.s + info.swot.w + info.swot.o + info.swot.t).trim() && <>
+          <h3>Analiza SWOT</h3>
+          <table className="swot"><tbody>
+            <tr><td><strong>Puncte tari</strong><ul>{lista(info.swot.s).map(x => <li key={x}>{x}</li>)}</ul></td><td><strong>Puncte slabe</strong><ul>{lista(info.swot.w).map(x => <li key={x}>{x}</li>)}</ul></td></tr>
+            <tr><td><strong>Oportunități</strong><ul>{lista(info.swot.o).map(x => <li key={x}>{x}</li>)}</ul></td><td><strong>Amenințări</strong><ul>{lista(info.swot.t).map(x => <li key={x}>{x}</li>)}</ul></td></tr>
+          </tbody></table>
+        </>}
         <H n={5} /><Text n={5} />
+        {props.personal.some(p => p.nr > 0) && <>
+          <h3>Organigrama</h3>
+          <Table align={['l', 'l']} rows={[['Departament', 'Posturi'],
+            ...[...Object.entries(ZONE_PERSONAL), ['altele', 'Alte posturi'] as [string, string]].map(([z, n]) => [n, props.personal.filter(p => p.nr > 0 && (z === 'altele' ? !p.zona || !ZONE_PERSONAL[p.zona] : p.zona === z)).map(p => `${p.nr} × ${p.nume}`).join(', ')]).filter(x => x[1])]} />
+        </>}
+        <Para t="Instruirea personalului" x={info?.instruire} />
 
         <H n={6} />
         <Text n={6} />
@@ -320,9 +359,9 @@ export default function PlanDocument(props: {
             ? ` Soldul minim de numerar din proiecție rămâne pozitiv (${lei(v.cashMinimFin)}).`
             : ` Atenție: soldul de numerar coboară la ${lei(v.cashMinimFin)}, deci finanțarea trebuie mărită sau investiția redusă.`)}</p>
         {fin.credit > 0 && <Table cap="Creditul" align={['l', 'r', 'r', 'r']} rows={[['', anLabel[0], anLabel[1], anLabel[2]],
-          ['Dobândă plătită', ...credAn.map(c => lei(c.dob))],
-          ['Principal rambursat', ...credAn.map(c => lei(c.princ))],
-          ['Sold credit la final de an', ...credAn.map(c => lei(c.sold))],
+          ['Dobândă plătită', ...credAn.slice(0, 3).map(c => lei(c.dob))],
+          ['Principal rambursat', ...credAn.slice(0, 3).map(c => lei(c.princ))],
+          ['Sold credit la final de an', ...credAn.slice(0, 3).map(c => lei(c.sold))],
         ]} />}
         {fin.credit > 0 && <p className="mic">Credit de {lei(fin.credit)} pe {fin.ani} ani, dobândă anuală {pctf(fin.dobanda)}, rate lunare egale de {lei(rata)}. Dobânda este o ipoteză de lucru, nu o ofertă bancară.</p>}
 
@@ -337,18 +376,32 @@ export default function PlanDocument(props: {
           ...pct.map(c => [c.nume, props.catLabels[c.categorie] || c.categorie, `${pctf(c.valoare)} din venit`])]} />
 
         <h3>7.6 Contul de profit și pierdere proiectat</h3>
-        <Table align={['l', 'r', 'r', 'r']} rows={[['lei, fără TVA', ...anLabel],
+        <Table align={['l', 'r', 'r', 'r', 'r', 'r']} rows={[['lei, fără TVA', ...anLabel5],
           ['Venituri', ...pl.map(a => lei(a.venit))],
           ['Costul mărfii', ...pl.map(a => lei(a.marfa))],
           ['Cheltuieli cu personalul', ...pl.map(a => lei(a.personal))],
           ['Chirie', ...pl.map(a => lei(a.chirie))],
           ['Alte cheltuieli de funcționare', ...pl.map(a => lei(a.alte))],
-          [<strong key="e">Rezultat operațional</strong>, ...pl.map(a => <strong key={a.an} className={a.profitBrut < 0 ? 'neg' : ''}>{lei(a.profitBrut)}</strong>)],
+          [<strong key="e">Rezultat operațional (înainte de amortizare)</strong>, ...pl.map(a => <strong key={a.an} className={a.profitBrut < 0 ? 'neg' : ''}>{lei(a.profitBrut)}</strong>)],
+          ['Amortizare (liniar, 5 ani)', ...pl.map(a => lei(a.amort))],
           ...(fin.credit > 0 ? [['Dobânzi', ...pl.map(a => lei(a.dob))]] : []),
           ['Rezultat înainte de impozit', ...pl.map(a => lei(a.pbDupaDob))],
           [regim === 'micro' ? `Impozit pe venit (${cotaImp}%)` : `Impozit pe profit (${cotaImp}%)`, ...pl.map(a => lei(a.imp))],
         ]} foot={['Profit net', ...pl.map(a => lei(a.net))]} />
-        <p className="mic">Impozitul este calculat simplificat pe an. Amortizarea contabilă a investiției nu este inclusă; un contabil o poate adăuga.</p>
+        <p className="mic">* Anii 4 și 5 sunt schițați la nivelul anului 3, fără creșteri. Amortizarea este liniară pe 5 ani pentru investiția fără garanția de chirie; duratele reale de amortizare diferă pe categorii și se stabilesc cu un contabil. Impozitul este calculat simplificat pe an. În platformă, profitul lunar este afișat fără amortizare (banii rămași efectiv).</p>
+
+        <h3>7.6.1 Bilanț simplificat previzionat</h3>
+        <Table align={['l', 'r', 'r', 'r']} rows={[['lei, la final de an', ...anLabel],
+          ['Imobilizări (investiția minus amortizarea)', ...[1, 2, 3].map(a => lei(Math.max(0, amortizabil - amortAn * a)))],
+          ['Garanții (depozit chirie)', ...[1, 2, 3].map(() => lei(depozit))],
+          ['Stocuri', ...[1, 2, 3].map(() => lei(Number(r.capitalBlocatStoc) || 0))],
+          ['Numerar', ...[1, 2, 3].map(a => lei(soldLa(12 * a) ?? 0))],
+          [<strong key="ta">Total active</strong>, ...[1, 2, 3].map(a => <strong key={a}>{lei(Math.max(0, amortizabil - amortAn * a) + depozit + (Number(r.capitalBlocatStoc) || 0) + (soldLa(12 * a) ?? 0))}</strong>)],
+          ['Credit bancar de rambursat', ...[0, 1, 2].map(k => lei(credAn[k].sold))],
+          ['Datorii către furnizori', ...[1, 2, 3].map(() => lei(Number(r.creditFurnizor) || 0))],
+          [<strong key="cp">Capitaluri proprii</strong>, ...[1, 2, 3].map(a => { const act = Math.max(0, amortizabil - amortAn * a) + depozit + (Number(r.capitalBlocatStoc) || 0) + (soldLa(12 * a) ?? 0); return <strong key={a}>{lei(act - credAn[a - 1].sold - (Number(r.creditFurnizor) || 0))}</strong>; })],
+        ]} />
+        <p className="mic">Bilanț orientativ. Capitalurile proprii sunt calculate ca diferență între active și datorii; TVA-ul de plată și alte datorii curente nu sunt detaliate, iar cheltuielile dinainte de deschidere apar în numerar, nu în contul de profit.</p>
 
         <h3>7.7 Fluxul de numerar</h3>
         <Table align={['l', 'r', 'r', 'r', 'r']} rows={[['Sold numerar (lei)', 'La deschidere', 'Final an 1', 'Final an 2', 'Final an 3'],

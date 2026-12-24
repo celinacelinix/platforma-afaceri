@@ -31,11 +31,11 @@ export function rataLunara(suma: number, dobandaAn: number, ani: number): number
 type Serie = { luna: number; cash: number }[];
 
 // Soldul de numerar cu finantarea adaugata: banii intra la inceput, ratele ies din luna 1.
-export function serieCuFinantare(serie: Serie, f: Finantare): Serie {
+export function serieCuFinantare<T extends { luna: number; cash: number }>(serie: T[], f: Finantare): T[] {
   const rata = rataLunara(f.credit, f.dobanda, f.ani);
   const n = Math.round(f.ani * 12);
   const plus = Math.max(0, f.credit) + Math.max(0, f.alteSurse);
-  return serie.map(s => ({ luna: s.luna, cash: s.cash + plus - rata * Math.min(n, Math.max(0, s.luna)) }));
+  return serie.map(s => ({ ...s, cash: s.cash + plus - rata * Math.min(n, Math.max(0, s.luna)) }));
 }
 
 const rotunjeste = (x: number) => Math.ceil(x / 1000) * 1000;

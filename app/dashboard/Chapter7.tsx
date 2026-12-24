@@ -34,6 +34,7 @@ import { Rezumat, RezItem } from './Rezumat';
 import { CapacitateCard, Capacitate } from './Capacitate';
 import { SimulareCard, FinantareCard, ScenariuRez } from './Decizie';
 import type { Finantare, Verdict } from '@/lib/decizie';
+import { serieCuFinantare } from '@/lib/decizie';
 import comunTaxe from '@/configs/comun/taxe.json';
 import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
 
@@ -145,6 +146,7 @@ export function Chapter7({
 }) {
   const [activeTab, setActiveTab] = useState<Ch7Tab>('investitie');
   const [invFaraTva, setInvFaraTva] = useState(true);
+  const [cfScen, setCfScen] = useState<'pesimist' | 'realist' | 'optimist'>('realist');
   const [cotaInv, setCotaInv] = useState<number>(comunTaxe.tva.standard.valoare);
   const radRef = useRef<HTMLDivElement>(null);
   // Pe mobil, tabelele devin carduri: punem eticheta coloanei pe fiecare celula
@@ -446,7 +448,15 @@ export function Chapter7({
               serieCash={serieCash}
             />
           )}
-          <CashFlowChart serie={serieCash}   />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, margin: '0 0 10px' }}>
+            {([['pesimist', 'Mai puțini clienți', '−32%'], ['realist', 'Estimarea ta', ''], ['optimist', 'Mai mulți clienți', '+25%']] as const).map(([id, t, n]) => (
+              <button key={id} type="button" onClick={() => setCfScen(id)} className={`t7${cfScen === id ? ' on' : ''}`}>
+                <span className="t7l" style={{ whiteSpace: 'normal', textAlign: 'center' }}>{t}{n ? ` (${n})` : ''}</span>
+              </button>
+            ))}
+          </div>
+          <CashFlowChart titlu={`Bani în cont, lună cu lună (${cfScen === 'realist' ? 'estimarea ta' : cfScen === 'pesimist' ? 'cu 32% mai puțini clienți' : 'cu 25% mai mulți clienți'}${finantare.credit + finantare.alteSurse > 0 ? ', cu finanțarea inclusă' : ''})`}
+            serie={serieCuFinantare(((cfScen === 'realist' ? rez : (calcCu ? calcCu({ scen: cfScen }) : rez)).serieCash as CashPoint[]) || [], finantare) as CashPoint[]} />
           {renderBlurred(<SensitivitateSection rows={(rez.sensibilitate as SensRow[]) ?? []} />)}
         </div>
       )}
