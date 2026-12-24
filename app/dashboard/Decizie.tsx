@@ -6,50 +6,92 @@ import { Finantare, Verdict, rataLunara } from '@/lib/decizie';
 
 const lei = (n: number) => `${fmt(Math.round(n))} lei`;
 const card: React.CSSProperties = { background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 20, marginBottom: 16 };
-const CUL = { verde: ['#f0fdf4', '#86efac', '#166534'], galben: ['#fffbeb', '#fcd34d', '#92400e'], rosu: ['#fef2f2', '#fca5a5', '#b91c1c'] } as const;
 
 export type ScenariuRez = { eticheta: string; nota: string; profit: number; rec: number | null; lipsa: number };
 
-export function DecizieCard({ v, scenarii, onFinantare, finantat }: { v: Verdict; scenarii: ScenariuRez[]; onFinantare?: () => void; finantat: number }) {
-  const c = CUL[v.nivel];
-  return (
-    <div style={{ ...card, background: c[0], borderColor: c[1] }}>
-      <div style={{ fontSize: '0.75rem', fontWeight: 700, color: c[2], letterSpacing: '0.05em' }}>MERITĂ SĂ INVESTEȘTI?</div>
-      <h2 style={{ fontSize: '1.375rem', margin: '4px 0 6px', color: c[2] }}>{v.titlu}</h2>
-      <p style={{ margin: '0 0 12px', fontSize: '0.9375rem', lineHeight: 1.6, color: '#111' }}>{v.scurt}</p>
+type TabId = 'investitie' | 'personal' | 'cheltuieli' | 'meniu' | 'taxe' | 'stocuri' | 'calculator' | 'cashflow';
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10, margin: '0 0 14px' }}>
-        {scenarii.map(s => (
-          <div key={s.eticheta} style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px' }}>
-            <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{s.eticheta}</div>
-            <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: 6 }}>{s.nota}</div>
-            <div style={{ fontSize: '1.125rem', fontWeight: 700, color: s.profit >= 0 ? '#15803d' : '#dc2626' }}>
-              {s.profit >= 0 ? '+' : '−'}{lei(Math.abs(s.profit))}<span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#6b7280' }}> / lună</span>
+export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi }: {
+  rez: Record<string, unknown>; personalCost: number; investitie: number; v: Verdict; scenarii: ScenariuRez[]; mergi: (t: TabId) => void;
+}) {
+  const venit = Number(rez.venitLunar) || 0;
+  const marfa = Number(rez.consumLunar) || 0;
+  const profitOp = Number(rez.profitOperational) || 0;
+  const profit = Number(rez.profitNet) || 0;
+  const impozit = Math.max(0, profitOp - profit);
+  const alte = Math.max(0, venit - marfa - personalCost - profitOp);
+  const prag = rez.pragRupere as number | null;
+  const czf = Number(rez.clientiZiFinal) || 0;
+  const rec = rez.lunaRecuperare as number | null;
+  const randuri: { t: string; n: number; semn: '+' | '−'; tab: TabId; pas: string }[] = [
+    { t: 'Încasări (fără TVA)', n: venit, semn: '+', tab: 'meniu', pas: 'pasul 4' },
+    { t: 'Marfă (ingrediente, băuturi)', n: marfa, semn: '−', tab: 'stocuri', pas: 'pasul 6' },
+    { t: 'Personal (salarii + contribuții)', n: personalCost, semn: '−', tab: 'personal', pas: 'pasul 2' },
+    { t: 'Chirie și alte cheltuieli', n: alte, semn: '−', tab: 'cheltuieli', pas: 'pasul 3' },
+    { t: 'Impozit', n: impozit, semn: '−', tab: 'taxe', pas: 'pasul 5' },
+  ];
+  const bun = profit >= 0;
+  const ln: React.CSSProperties = { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, padding: '10px 4px', borderTop: '1px solid #f1f5f9' };
+  const pasBtn: React.CSSProperties = { border: 0, background: '#f0fdfa', color: '#0f766e', borderRadius: 999, padding: '2px 10px', fontSize: '0.75rem', cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, whiteSpace: 'nowrap' };
+  return (
+    <div style={card}>
+      <h2 style={{ fontSize: '1.25rem', margin: '0 0 4px', color: '#0f172a' }}>Simularea generală</h2>
+      <p style={{ margin: '0 0 12px', fontSize: '0.875rem', color: '#4b5563', lineHeight: 1.5 }}>
+        Aici se adună tot ce ai completat în pașii 1–6, pentru o lună obișnuită (după ce localul s-a umplut). Schimbi o cifră într-un pas și simularea se recalculează.
+      </p>
+      <div>
+        {randuri.map(x => (
+          <div key={x.t} style={ln}>
+            <span style={{ fontSize: '0.9375rem' }}>{x.t} <button type="button" style={pasBtn} onClick={() => mergi(x.tab)}>{x.pas}</button></span>
+            <strong style={{ whiteSpace: 'nowrap', color: x.semn === '+' ? '#0f766e' : '#111827' }}>{x.semn} {lei(x.n)}</strong>
+          </div>
+        ))}
+        <div style={{ ...ln, borderTop: '2px solid #0f172a', background: bun ? '#f0fdf4' : '#fef2f2', borderRadius: 10, padding: '12px 10px', marginTop: 4 }}>
+          <span style={{ fontWeight: 700, fontSize: '1rem' }}>{bun ? 'Profit pe lună' : 'Pierdere pe lună'}</span>
+          <span style={{ textAlign: 'right' }}>
+            <strong style={{ fontSize: '1.375rem', color: bun ? '#15803d' : '#dc2626', whiteSpace: 'nowrap' }}>{lei(Math.abs(profit))}</strong>
+            <div style={{ fontSize: '0.75rem', color: '#4b5563' }}>pe an: {bun ? '' : '−'}{lei(Math.abs(profit * 12))}</div>
+          </span>
+        </div>
+      </div>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))', gap: 10, marginTop: 16 }}>
+        <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Investiția inițială <button type="button" style={pasBtn} onClick={() => mergi('investitie')}>pasul 1</button></div>
+          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{lei(investitie)}</div>
+        </div>
+        <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Îți recuperezi investiția</div>
+          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{rec != null ? `în ${rec} luni` : 'nu în primii 3 ani'}</div>
+        </div>
+        <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Bani în plus față de buget</div>
+          <div style={{ fontWeight: 700, fontSize: '1.0625rem', color: v.lipsaRealist > 0 ? '#b45309' : undefined }}>{profit <= 0 ? '–' : v.lipsaRealist > 0 ? lei(v.lipsaRealist) : 'nu ai nevoie'}</div>
+          {v.lipsaRealist > 0 && <button type="button" style={{ ...pasBtn, marginTop: 4 }} onClick={() => { mergi('investitie'); setTimeout(() => document.getElementById('finantare')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); }}>vezi finanțarea</button>}
+        </div>
+        <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
+          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Clienți pe zi ca să nu pierzi</div>
+          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{prag != null ? `${Math.round(prag)} (ai ${Math.round(czf)})` : '–'}</div>
+        </div>
+      </div>
+
+      <h3 style={{ fontSize: '1rem', margin: '20px 0 4px' }}>Ce se întâmplă în situații diferite</h3>
+      <p style={{ margin: '0 0 10px', fontSize: '0.8125rem', color: '#4b5563' }}>Aceleași cifre, dar cu mai puțini sau mai mulți clienți.</p>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
+        {scenarii.map(sc => (
+          <div key={sc.eticheta} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px' }}>
+            <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{sc.eticheta}</div>
+            <div style={{ fontSize: '0.75rem', color: '#6b7280', marginBottom: 6 }}>{sc.nota}</div>
+            <div style={{ fontSize: '1.125rem', fontWeight: 700, color: sc.profit >= 0 ? '#15803d' : '#dc2626' }}>
+              {sc.profit >= 0 ? 'profit ' : 'pierdere '}{lei(Math.abs(sc.profit))}<span style={{ fontSize: '0.75rem', fontWeight: 400, color: '#6b7280' }}> / lună</span>
             </div>
-            <div style={{ fontSize: '0.8125rem', color: '#374151', marginTop: 4, lineHeight: 1.5 }}>
-              Recuperezi investiția: <strong>{s.rec != null ? `în ${s.rec} luni` : 'nu în 3 ani'}</strong><br />
-              Bani în plus necesari: <strong>{s.profit <= 0 ? 'pierde lunar' : s.lipsa > 0 ? lei(s.lipsa) : 'nu'}</strong>
+            <div style={{ fontSize: '0.8125rem', color: '#374151', marginTop: 4 }}>
+              Recuperezi investiția: <strong>{sc.rec != null ? `în ${sc.rec} luni` : 'nu în 3 ani'}</strong>
             </div>
           </div>
         ))}
       </div>
-
-      <div style={{ fontSize: '0.875rem', lineHeight: 1.6 }}>
-        <strong>De ce:</strong>
-        <ul style={{ margin: '4px 0 10px', paddingLeft: 18 }}>{v.motive.map(m => <li key={m}>{m}</li>)}</ul>
-        {v.conditii.length > 0 && <>
-          <strong>Ce trebuie să rezolvi:</strong>
-          <ul style={{ margin: '4px 0 10px', paddingLeft: 18 }}>{v.conditii.map(m => <li key={m}>{m}</li>)}</ul>
-        </>}
-      </div>
-      {v.nivel !== 'rosu' && (v.lipsaRealist > 0 || v.lipsaPrudent > 0) && onFinantare && (
-        <button type="button" onClick={onFinantare} style={{ padding: '10px 16px', borderRadius: 10, border: 0, background: '#0f766e', color: '#fff', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.9375rem' }}>
-          {finantat > 0 ? 'Vezi finanțarea' : 'Calculează de unde iei banii în plus →'}
-        </button>
-      )}
-      <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '10px 0 0' }}>
-        Verdictul folosește reguli ale platformei (profit, rezistență la 32% mai puțini clienți, recuperare în 2 ani, bani suficienți). Nu e o garanție; cifrele sunt estimări.
-      </p>
+      <p style={{ fontSize: '0.75rem', color: '#6b7280', margin: '12px 0 0' }}>Cifrele sunt estimări pe baza datelor tale; nu sunt o garanție.</p>
     </div>
   );
 }

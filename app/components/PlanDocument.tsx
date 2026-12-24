@@ -45,6 +45,7 @@ export default function PlanDocument(props: {
   surse: Sursa[];
   produse?: Produs[]; program?: { zile: number; ore: number }; buget?: number;
   finantare?: Finantare; verdict?: Verdict; scenarii?: Scen[];
+  lipsa?: number[]; onMergiCapitol?: (n: number) => void;
   clientiZi?: number; rampaLuni?: number; canale?: Canale; tipZona?: string; rezRealist?: Record<string, unknown>;
   onClose: () => void;
 }) {
@@ -63,7 +64,7 @@ export default function PlanDocument(props: {
 
   const Text = ({ n }: { n: number }) => {
     const p = par(n);
-    if (!p.length) return <p className="gol">Capitol necompletat. Completează-l în platformă pentru a apărea în plan.</p>;
+    if (!p.length) return <p className="gol">[De completat] Acest capitol nu a fost încă scris. Completează-l în platformă înainte de a prezenta planul.</p>;
     return <>{p.map((x, i) => (
       <div key={i} className="par">
         {(n !== 1 || x.titlu !== 'Pe scurt') && <h3>{x.titlu}</h3>}
@@ -178,7 +179,7 @@ export default function PlanDocument(props: {
         #plan-print .semn div{border-top:1px solid #9ca3af;padding-top:6px;color:#4b5563}
         #plan-print .cuprins{list-style:none;margin:0;padding:0;font-family:system-ui,sans-serif}
         #plan-print .cuprins li{display:flex;justify-content:space-between;border-bottom:1px dotted #cbd5e1;padding:5px 0}
-        #plan-print .verdict{border:1px solid #e5e7eb;border-left:5px solid ${verdictCul};padding:12px 16px;margin:8px 0 16px;background:#fafafa}
+        #plan-print .verdict{border:1px solid #e5e7eb;border-left:5px solid ${ACCENT};padding:12px 16px;margin:8px 0 16px;background:#fafafa}
         #plan-print .verdict .t{font-family:system-ui,sans-serif;font-weight:700;color:${verdictCul};font-size:13pt}
         #plan-print .fisa td:first-child{color:#4b5563;width:45%}
         @media (max-width:700px){#plan-print{padding:24px 18px;margin:0}#plan-print h1{font-size:22pt}#plan-print table{display:block;overflow-x:auto}#plan-print .kpis{grid-template-columns:1fr}#plan-print .coperta{min-height:0}}
@@ -198,7 +199,9 @@ export default function PlanDocument(props: {
         }
       `}</style>
       <div className="bara">
-        <span>În fereastra de tipărire alege „Salvează ca PDF”.</span>
+        {props.lipsa && props.lipsa.length > 0
+          ? <span style={{ color: '#92400e' }}>Previzualizare: mai ai de completat {props.lipsa.map((n, i) => <React.Fragment key={n}>{i > 0 ? ', ' : ''}<a href="#" onClick={e => { e.preventDefault(); props.onMergiCapitol?.(n); }} style={{ color: '#92400e', fontWeight: 600 }}>{n}. {titlu(n)}</a></React.Fragment>)}. Le găsești marcate și în document.</span>
+          : <span>În fereastra de tipărire alege „Salvează ca PDF”.</span>}
         <button onClick={props.onClose}>Închide</button>
         <button className="p" onClick={() => window.print()}>Salvează ca PDF</button>
       </div>
@@ -241,7 +244,6 @@ export default function PlanDocument(props: {
         </ol>
 
         <h2 className="pb">Fișa proiectului</h2>
-        {v && <div className="verdict"><div className="t">Concluzia analizei: {v.titlu}</div><p style={{ margin: '4px 0 0' }}>{v.scurt}</p></div>}
         <Table cls="fisa" align={['l', 'l']} rows={[['Element', 'Detalii'],
           ['Denumire', nume || '–'],
           ['Tipul afacerii', props.concept || 'Restaurant'],
@@ -371,10 +373,8 @@ export default function PlanDocument(props: {
         </>}
 
         {v && <>
-          <h3>7.10 Concluzia analizei financiare</h3>
+          <h3>7.10 Concluzii financiare</h3>
           <div className="verdict">
-            <div className="t">{v.titlu}</div>
-            <p style={{ margin: '4px 0 6px' }}>{v.scurt}</p>
             <ul>{v.motive.map(m => <li key={m}>{m}</li>)}</ul>
             {v.conditii.length > 0 && <><strong className="sans" style={{ fontSize: '10pt' }}>Condiții și puncte de atenție</strong><ul>{v.conditii.map(m => <li key={m}>{m}</li>)}</ul></>}
           </div>
@@ -415,7 +415,7 @@ export default function PlanDocument(props: {
 
         <h2 className="pb">Precizări metodologice</h2>
         <p>Proiecțiile pornesc de la datele introduse de antreprenor și de la valori de referință ale platformei, marcate „estimat” în platformă. Ele nu sunt oferte ale furnizorilor și nici rezultate realizate.</p>
-        <p>Scenariul „dacă merge prost” presupune cu 32% mai puțini clienți, iar „dacă merge bine” cu 25% mai mulți. Concluzia analizei folosește reguli ale platformei: profit în estimarea de bază, rezistență în scenariul prudent, recuperarea investiției în cel mult 24 de luni și numerar suficient.</p>
+        <p>Scenariul „dacă merge prost” presupune cu 32% mai puțini clienți, iar „dacă merge bine” cu 25% mai mulți.</p>
         <p>Regulile fiscale (cote de TVA, impozite, contribuții) se modifică frecvent. Cifrele trebuie verificate cu oferte reale, cu instituțiile emitente și cu un contabil autorizat înainte de a lua decizii financiare.</p>
         <div className="semn" style={{ marginTop: 40 }}>
           <div>Semnătura antreprenorului</div>

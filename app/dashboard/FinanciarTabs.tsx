@@ -80,7 +80,7 @@ export function InvestitieTable({
               return [
                 <tr key={'h' + g.id}>
                   <td colSpan={6} style={{ padding: '10px 8px 4px', fontWeight: 600, fontSize: '0.8125rem', background: '#f9fafb' }}>
-                    {g.nume} · {fmt(sub)} lei
+                    {g.nume}
                     {g.reperLei && (
                       <span style={{ fontWeight: 400, color: '#6b7280' }}> (reper orientativ pentru acest grup: {fmt(g.reperLei[0])}–{fmt(g.reperLei[1])} lei)</span>
                     )}
@@ -120,18 +120,43 @@ export function InvestitieTable({
                     </tr>
                   );
                 }),
+                <tr key={'f' + g.id}>
+                  <td colSpan={6} style={{ padding: '6px 8px 14px', borderBottom: '1px solid #e5e7eb' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <button type="button" onClick={() => onChange([...investitie, { id: 'nou_' + nextInvId++, grup: g.id === 'altele' ? undefined : g.id, nume: 'Element nou', cant: 1, pu: 0, valoare: 0, origine: 'estimat' as Origine }])} className="btn-accent-ghost"
+                        style={{ border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '6px 12px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                        + Adaugă rând aici
+                      </button>
+                      <span style={{ fontSize: '0.875rem' }}>Subtotal {g.nume.toLowerCase()}: <strong>{fmt(sub)} lei</strong></span>
+                    </div>
+                  </td>
+                </tr>,
               ];
             })}
           </tbody>
         </table>
       </div>
       <button
-        onClick={() => onChange([...investitie, { id: 'nou_' + nextInvId++, nume: 'Element nou', valoare: 0, origine: 'estimat' }])}
+        onClick={() => onChange([...investitie, { id: 'nou_' + nextInvId++, nume: 'Element nou', cant: 1, pu: 0, valoare: 0, origine: 'estimat' }])}
         className="btn-accent-ghost" style={t.addBtn}
-      >+ Adaugă element</button>
+      >+ Adaugă element într-o categorie nouă</button>
 
-      <div style={{ marginTop: 20, display: 'grid', gap: 6, fontSize: '0.875rem' }}>
-        <div>Total investiție inițială: <strong>{fmt(total)} lei</strong></div>
+      <div style={{ marginTop: 20, border: '1px solid #e5e7eb', borderRadius: 12, overflow: 'hidden' }}>
+        <div style={{ padding: '10px 14px', background: '#f0fdfa', fontWeight: 600, fontSize: '0.9375rem' }}>Totalul investiției, pe categorii</div>
+        {sectiuni.map(({ g, rows }) => {
+          const sub = rows.reduce((s, l) => s + (Number(l.valoare) || 0), 0);
+          return (
+            <div key={'r' + g.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, padding: '8px 14px', borderTop: '1px solid #f1f5f9', fontSize: '0.875rem' }}>
+              <span>{g.nume}</span><span style={{ whiteSpace: 'nowrap' }}>{fmt(sub)} lei <span style={{ color: '#9ca3af' }}>({total > 0 ? Math.round((sub / total) * 100) : 0}%)</span></span>
+            </div>
+          );
+        })}
+        <div style={{ display: 'flex', justifyContent: 'space-between', padding: '10px 14px', borderTop: '2px solid #0f766e', fontWeight: 700 }}>
+          <span>Total investiție</span><span>{fmt(total)} lei</span>
+        </div>
+      </div>
+
+      <div style={{ marginTop: 14, display: 'grid', gap: 6, fontSize: '0.875rem' }}>
         <div>Buget disponibil: <strong>{fmt(buget)} lei</strong></div>
         <div>
           Rămas pentru capital de lucru: <strong style={{ color: ramas < 0 ? '#b91c1c' : '#111' }}>{fmt(ramas)} lei</strong>
@@ -217,7 +242,7 @@ export function PersonalTable({
               return [
                 <tr key={'h' + z}>
                   <td colSpan={7} style={{ padding: '8px 8px 4px', fontWeight: 600, fontSize: '0.8125rem', background: '#f9fafb' }}>
-                    {nume} · {fmt(sub)} lei / lună
+                    {nume}
                   </td>
                 </tr>,
                 ...rows.map(p => {
@@ -248,6 +273,17 @@ export function PersonalTable({
                     </tr>
                   );
                 }),
+                <tr key={'f' + z}>
+                  <td colSpan={7} style={{ padding: '6px 8px 14px', borderBottom: '1px solid #e5e7eb' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <button type="button" onClick={() => onChange([...personal, { id: 'post_' + nextPostId++, zona: z === 'altele' ? undefined : z, nume: 'Post nou', nr: 1, brut: 4325, origine: 'estimat' }])} className="btn-accent-ghost"
+                        style={{ border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '6px 12px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                        + Adaugă rând aici
+                      </button>
+                      <span style={{ fontSize: '0.875rem' }}>Subtotal {nume.toLowerCase()}: <strong>{fmt(sub)} lei</strong> / lună</span>
+                    </div>
+                  </td>
+                </tr>,
               ];
             })}
           </tbody>
@@ -256,7 +292,7 @@ export function PersonalTable({
       <button
         onClick={() => onChange([...personal, { id: 'post_' + nextPostId++, nume: 'Post nou', nr: 1, brut: 4325, origine: 'estimat' }])}
         className="btn-accent-ghost" style={t.addBtn}
-      >+ Adaugă post</button>
+      >+ Adaugă post într-un departament nou</button>
 
       <div style={{ marginTop: 20, display: 'grid', gap: 6, fontSize: '0.875rem' }}>
         <div>Cost total personal (cu contribuția angajatorului 2,25%): <strong>{fmt(costLunar)} lei / lună</strong></div>

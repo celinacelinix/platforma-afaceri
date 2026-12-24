@@ -31,7 +31,7 @@ import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import type { Canale } from '@/lib/canale';
 import { CanaleCards } from './Canale';
 import { Rezumat, RezItem } from './Rezumat';
-import { DecizieCard, FinantareCard, ScenariuRez } from './Decizie';
+import { SimulareCard, FinantareCard, ScenariuRez } from './Decizie';
 import type { Finantare, Verdict } from '@/lib/decizie';
 import comunTaxe from '@/configs/comun/taxe.json';
 import { GrupInvestitie, LinieInvestitie, PostPersonal, ProdusMeniu, Program } from '@/lib/financiar';
@@ -46,7 +46,7 @@ export const CH7_TABS: { id: Ch7Tab; label: string }[] = [
   { id: 'meniu',      label: '4. Venituri' },
   { id: 'taxe',       label: '5. Taxe' },
   { id: 'stocuri',    label: '6. Marfă' },
-  { id: 'calculator', label: '7. Rezultate' },
+  { id: 'calculator', label: '7. Simulare generală' },
   { id: 'cashflow',   label: '8. Cash-flow' },
 ];
 
@@ -255,13 +255,13 @@ export function Chapter7({
       {/* ── Bară fixă: rezultat live + taburi ── */}
       <div className="ch7-sticky">
         <div className="live-pill">
-          <button type="button" onClick={() => mergi('calculator')} title="Vezi analiza completă"
-            style={{ border: 0, background: { verde: '#dcfce7', galben: '#fef3c7', rosu: '#fee2e2' }[verdict.nivel], color: { verde: '#166534', galben: '#92400e', rosu: '#b91c1c' }[verdict.nivel], borderRadius: 999, padding: '4px 12px', fontWeight: 600, fontSize: '0.8125rem', cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>
-            {verdict.titlu} →
+          <button type="button" onClick={() => mergi('calculator')} title="Vezi simularea generală" className="lp-calc"
+            style={{ border: 0, background: 'transparent', color: '#475569', padding: 0, fontSize: '0.8125rem', cursor: 'pointer', fontFamily: 'inherit', minHeight: 0, textAlign: 'left' }}>
+            Încasări {lei(venitLunar)} − cheltuieli {lei(Math.max(0, venitLunar - profitNet))} =
           </button>
           <span>
             <span className="dot" style={{ background: profitNet >= 0 ? '#22c55e' : '#ef4444' }} />
-            <strong style={{ color: profitNet >= 0 ? '#15803d' : '#dc2626' }}>{profitNet >= 0 ? 'profit' : 'pierdere'} {lei(Math.abs(profitNet))}</strong>
+            <strong style={{ color: profitNet >= 0 ? '#15803d' : '#dc2626' }}>{profitNet >= 0 ? 'profit' : 'pierdere'} {lei(Math.abs(profitNet))}<span style={{ fontWeight: 400, fontSize: '0.75rem' }}> / lună</span></strong>
           </span>
         </div>
         <div style={ch7.tabBar} className="ch7-tab-bar">
@@ -285,7 +285,7 @@ export function Chapter7({
       {/* ── Tab: Rezultate ── */}
       {activeTab === 'calculator' && (
         <>
-          <Calculator {...calcProps} decizie={<DecizieCard v={verdict} scenarii={scenariiDecizie} finantat={finantare.credit + finantare.alteSurse} onFinantare={() => { setActiveTab('investitie'); setTimeout(() => document.getElementById('finantare')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80); }} />} />
+          <Calculator {...calcProps} decizie={<SimulareCard rez={rez} personalCost={persCost} investitie={totInv} v={verdict} scenarii={scenariiDecizie} mergi={mergi} />} />
           <details style={{ ...ch7.panelFull, padding: 16 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 600, fontSize: '0.9375rem' }}>Verdict detaliat și încrederea în date</summary>
             <div style={{ marginTop: 14 }}>

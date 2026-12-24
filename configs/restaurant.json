@@ -458,20 +458,20 @@
             "necesita": [
               "tip_local"
             ],
-            "text": "Proiectul este {tip_local}."
+            "text": "Proiectul are în vedere {tip_local}."
           },
           {
             "necesita": [
               "localitate"
             ],
-            "text": "Localul va fi deschis în {localitate}."
+            "text": "Activitatea se va desfășura în {localitate}."
           },
           {
             "necesita": [
               "suprafata",
               "locuri"
             ],
-            "text": "Spațiul are {suprafata} mp și aproximativ {locuri} locuri în sală (estimare)."
+            "text": "Spațiul vizat are o suprafață de {suprafata} mp, cu o capacitate estimată de aproximativ {locuri} locuri."
           }
         ]
       },
@@ -482,19 +482,19 @@
             "necesita": [
               "povestea"
             ],
-            "text": "Ideea a pornit {povestea}."
+            "text": "Inițiativa a pornit {povestea}."
           },
           {
             "necesita": [
               "echipa"
             ],
-            "text": "Proiectul pornește {echipa}."
+            "text": "Proiectul este inițiat {echipa}."
           },
           {
             "necesita": [
               "experienta"
             ],
-            "text": "Experiența fondatorului: {experienta}."
+            "text": "Experiența în domeniu a fondatorului: {experienta}."
           }
         ]
       },
@@ -505,13 +505,13 @@
             "necesita": [
               "public_tinta"
             ],
-            "text": "Publicul țintă este format din: {public_tinta}."
+            "text": "Publicul țintă este format din {public_tinta}."
           },
           {
             "necesita": [
               "ocazie"
             ],
-            "text": "Clienții vor veni pentru: {ocazie}."
+            "text": "Principalele ocazii de consum vizate sunt: {ocazie}."
           }
         ]
       },
@@ -522,19 +522,19 @@
             "necesita": [
               "ce_vinzi"
             ],
-            "text": "Oferta se bazează pe: {ce_vinzi}."
+            "text": "Oferta de produse se bazează pe {ce_vinzi}."
           },
           {
             "necesita": [
               "pret_nivel"
             ],
-            "text": "Prețurile vor fi {pret_nivel}."
+            "text": "Nivelul prețurilor va fi {pret_nivel}."
           },
           {
             "necesita": [
               "stil"
             ],
-            "text": "Atmosfera dorită este {stil}."
+            "text": "Ambianța localului va fi {stil}."
           }
         ]
       },
@@ -545,13 +545,13 @@
             "necesita": [
               "terasa"
             ],
-            "text": "În ce privește terasa: {terasa}."
+            "text": "Referitor la spațiul exterior, {terasa}."
           },
           {
             "necesita": [
               "sezon"
             ],
-            "text": "Sezonalitate: {sezon}."
+            "text": "Din punct de vedere sezonier, se estimează că {sezon}."
           }
         ]
       },
@@ -562,7 +562,7 @@
             "necesita": [
               "ambitie"
             ],
-            "text": "Pe termen lung, intenția este {ambitie}."
+            "text": "Pe termen lung, obiectivul fondatorilor este {ambitie}."
           }
         ]
       },
@@ -573,7 +573,7 @@
             "necesita": [
               "validare_oameni"
             ],
-            "text": "Conceptul a fost discutat cu {validare_oameni} persoane din publicul țintă."
+            "text": "Conceptul a fost testat prin discuții cu {validare_oameni} persoane din publicul țintă."
           },
           {
             "necesita": [
@@ -959,7 +959,7 @@
             "necesita": [
               "misiune_trafic"
             ],
-            "text": "Prin numărare directă am estimat un flux de aproximativ {misiune_trafic} pietoni pe oră în fața spațiului."
+            "text": "Prin numărare directă, fluxul de pietoni din fața spațiului a fost estimat la aproximativ {misiune_trafic} persoane pe oră."
           }
         ]
       },
@@ -987,7 +987,7 @@
             "necesita": [
               "ore_varf"
             ],
-            "text": "Cei mai mulți clienți vin {ore_varf}."
+            "text": "Intervalele de vârf estimate sunt: {ore_varf}."
           }
         ]
       },
@@ -998,7 +998,7 @@
             "necesita": [
               "nr_concurenti"
             ],
-            "text": "În raza de 1 km am identificat {nr_concurenti} concurenți direcți."
+            "text": "În raza de 1 km au fost identificați {nr_concurenti} concurenți direcți."
           }
         ]
       }
@@ -1324,13 +1324,13 @@
             "necesita": [
               "puncte_slabe"
             ],
-            "text": "Am observat la concurență: {puncte_slabe}."
+            "text": "Punctele slabe observate la concurență sunt: {puncte_slabe}."
           },
           {
             "necesita": [
               "recenzii"
             ],
-            "text": "În recenziile clienților se repetă: {recenzii}."
+            "text": "Recenziile clienților concurenței menționează frecvent: {recenzii}."
           }
         ]
       },
@@ -1341,7 +1341,7 @@
             "necesita": [
               "diferentiatori"
             ],
-            "text": "Ne diferențiem prin {diferentiatori}."
+            "text": "Proiectul se diferențiază prin {diferentiatori}."
           }
         ]
       }
@@ -1574,19 +1574,19 @@
             "necesita": [
               "program"
             ],
-            "text": "Localul funcționează {program}."
+            "text": "Localul va funcționa {program}."
           },
           {
             "necesita": [
               "conducere"
             ],
-            "text": "Activitatea zilnică este condusă {conducere}."
+            "text": "Activitatea zilnică va fi coordonată {conducere}."
           },
           {
             "necesita": [
               "servire"
             ],
-            "text": "Clienții sunt serviți prin: {servire}."
+            "text": "Modalitățile de servire a clienților: {servire}."
           }
         ]
       },
@@ -1597,7 +1597,7 @@
             "necesita": [
               "furnizori"
             ],
-            "text": "Aprovizionarea se face din: {furnizori}."
+            "text": "Aprovizionarea se va realiza din: {furnizori}."
           },
           {
             "necesita": [

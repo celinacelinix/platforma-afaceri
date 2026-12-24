@@ -253,17 +253,15 @@ export function CheltuieliTable({
                   </tr>
                 )),
                 <tr key={`sub-${cat}`} style={cc.trSubtotal}>
-                  <td style={cc.tdCat} />
-                  <td style={{ ...cc.tdSubtotal, color: '#6b7280', fontSize: '0.75rem', fontStyle: 'italic' }}>
-                    Subtotal {CAT_LABELS[cat] ?? cat}
+                  <td colSpan={5} style={{ padding: '6px 8px 14px', borderBottom: '1px solid #e5e7eb' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                      <button type="button" onClick={() => onChange([...cheltuieli, { id: nextCheltuialaId++, nume: 'Cheltuială nouă', categorie: cat === 'other' ? 'operational' : cat, valoare: 0, tip: 'fix' }])}
+                        style={{ border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '6px 12px', fontSize: '0.8125rem', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>
+                        + Adaugă rând aici
+                      </button>
+                      <span style={{ fontSize: '0.875rem' }}>Subtotal {(CAT_LABELS[cat] ?? cat).toLowerCase()}: <strong>{fmt(sub)} lei</strong> <span style={{ color: '#6b7280' }}>({subPct.toFixed(1)}% din venit)</span></span>
+                    </div>
                   </td>
-                  <td style={{ ...cc.tdSubtotal, textAlign: 'right', fontWeight: 600 }}>
-                    {fmt(sub)} lei
-                  </td>
-                  <td style={{ ...cc.tdSubtotal, textAlign: 'right', color: '#6b7280', fontSize: '0.8125rem' }}>
-                    {subPct.toFixed(1)}%
-                  </td>
-                  <td style={cc.tdDel} />
                 </tr>,
               ];
             })}
@@ -281,7 +279,7 @@ export function CheltuieliTable({
           </tbody>
         </table>
       </div>
-      <button onClick={addRow} className="btn-accent-ghost" style={cc.addBtn}>+ Adaugă cheltuială</button>
+      <button onClick={addRow} className="btn-accent-ghost" style={cc.addBtn}>+ Adaugă cheltuială (alte cheltuieli)</button>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Ghid } from './Ghid';
 import { Finantare, FINANTARE_IMPLICITA, normalizeazaFinantare, evalueaza } from '@/lib/decizie';
 import { Canale, CANALE_IMPLICIT, normalizeazaCanale, livrari } from '@/lib/canale';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -580,6 +581,11 @@ function DashboardInner() {
 
         {/* Main content */}
         <main style={lay.content}>
+          <div className="ghid-wrap" style={{ maxWidth: 960, margin: '0 auto', padding: '16px 28px 0', boxSizing: 'border-box' }}>
+            <Ghid capitolActiv={activeChapter} completate={narrativeChapters.filter(n => chapterCompletion[n]).length} total={narrativeChapters.length}
+              mergi={(n: number) => { if (n === 2) { const urm = narrativeChapters.find(x => !chapterCompletion[x]); setActiveChapter(urm ?? 2); } else setActiveChapter(n); }}
+              deschidePdf={handleAssembleFullPlan} />
+          </div>
           {activeChapter === 7 ? (
             <Chapter7
               rez={rez as Record<string, unknown>}
@@ -664,16 +670,15 @@ function DashboardInner() {
       <div className="floating-assemble-btn" style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 100 }}>
         <button
           onClick={handleAssembleFullPlan}
-          disabled={!allNarrativeCompleted}
           style={{
-            backgroundColor: allNarrativeCompleted ? '#0f766e' : '#9ca3af',
+            backgroundColor: '#0f766e',
             color: 'white', padding: '12px 24px', borderRadius: 999,
-            fontWeight: 600, border: 'none', cursor: allNarrativeCompleted ? 'pointer' : 'not-allowed',
+            fontWeight: 600, border: 'none', cursor: 'pointer',
             boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)'
           }}
-          title={!allNarrativeCompleted ? "Completează toate capitolele narative (2,3,4,5,8,10) pentru a activa" : "Generare PDF"}
+          title={!allNarrativeCompleted ? "Poți vedea planul oricând; capitolele necompletate apar marcate" : "Generare PDF"}
         >
-          📄 Generare PDF
+          📄 {allNarrativeCompleted ? 'Generare PDF' : 'Previzualizare plan'}
         </button>
       </div>
 
@@ -690,6 +695,7 @@ function DashboardInner() {
           taxe={taxeEf}
           surse={[]}
           produse={produse} program={program} buget={buget} finantare={finantare} verdict={verdict} scenarii={scenariiDecizie}
+          lipsa={narrativeChapters.filter(n => !chapterCompletion[n])} onMergiCapitol={(n: number) => { setShowFullPlanPreview(false); setActiveChapter(n); }}
           clientiZi={clientiZi} rampaLuni={rampaMuni} canale={canale} tipZona={tipZona} rezRealist={rezRealist}
           onClose={() => setShowFullPlanPreview(false)}
         />
@@ -714,16 +720,12 @@ function DashboardInner() {
         <button
           className="bottom-nav-btn"
           onClick={() => { 
-            if (allNarrativeCompleted) {
-              handleAssembleFullPlan();
-              setShowChapterDrawer(false);
-            }
+            handleAssembleFullPlan();
+            setShowChapterDrawer(false);
           }}
-          disabled={!allNarrativeCompleted}
-          style={{ opacity: allNarrativeCompleted ? 1 : 0.5 }}
         >
           <span className="bottom-nav-icon">📄</span>
-          <span>Generare PDF</span>
+          <span>{allNarrativeCompleted ? 'Generare PDF' : 'Previzualizare'}</span>
         </button>
         <button
           className="bottom-nav-btn"

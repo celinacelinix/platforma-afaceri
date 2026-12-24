@@ -304,6 +304,7 @@ export default function Calculator(p: Props) {
   return (
     <div>
       {p.decizie}
+      {!p.decizie && (
       <div style={{ ...card, ...(p.decizie ? {} : { background: culori[0], borderColor: culori[1] }) }}>
         {!p.decizie && <>
         <div style={{ fontSize: '0.75rem', fontWeight: 700, color: culori[2], letterSpacing: '0.04em' }}>
@@ -323,6 +324,7 @@ export default function Calculator(p: Props) {
           </ul>
         )}
       </div>
+      )}
 
       <div style={card}>
         <h3 style={{ ...qTitle, fontSize: '1.0625rem' }}>Estimările tale, pe lună și pe an</h3>
