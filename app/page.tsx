@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { PLATA_ACTIVA } from '@/lib/domenii';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
@@ -61,6 +62,8 @@ const SIM_CONFIG = {
 
 export default function LandingPage() {
   const [form, setForm] = useState<FormData>(initialForm);
+  // Din catalog: /?tip=pensiune preselectează tipul
+  useEffect(() => { try { const t = new URLSearchParams(window.location.search).get('tip'); if (t) setForm(f => ({ ...f, tip_afacere: t })); } catch { /* */ } }, []);
   const router = useRouter();
   const [counter, setCounter] = useState(247);
   useEffect(() => {
@@ -123,7 +126,7 @@ export default function LandingPage() {
     
     // Save to localStorage for checkout
     localStorage.setItem('pendingSimParams', params.toString());
-    localStorage.removeItem('proiect_curent'); // proiect nou: pornim din valorile calculate
+    if (!PLATA_ACTIVA) { router.push(`/dashboard?${params.toString()}`); return; }
 
     // Check if user is logged in & paid
     const supabase = createBrowserClient(

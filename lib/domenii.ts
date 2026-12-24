@@ -1,6 +1,8 @@
 // Catalogul de domenii. „activ” = are dashboard; „in_lucru” = urmează; „curand” = planificat.
 export type Domeniu = { id: string; nume: string; grup: string; stare: 'activ' | 'in_lucru' | 'curand'; descriere: string };
 
+// Cât timp plata nu e activă, formularul duce direct în dashboard (fără cont)
+export const PLATA_ACTIVA = false;
 export const PRET_PRIMUL = 149;
 export const PRET_DOMENIU = 99;
 

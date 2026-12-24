@@ -4,6 +4,7 @@ import { Ghid } from './Ghid';
 import { VenituriPensiune, VenituriSalon, GhidPensiune, GhidSalon } from './DomeniuNou';
 import { ModelPensiune, ModelSalon, PENSIUNE_IMPLICIT, SALON_IMPLICIT, pensiuneMeniu, pensiuneClienti, comisionPlatformePct, salonMeniu, salonCalc, pensiunePersonal, salonPersonal, devizPensiune, devizSalon, GRUPURI_PENSIUNE, GRUPURI_SALON } from '@/lib/modeleDomenii';
 import { VarianteBar } from './Variante';
+import { listaLocale, citesteLocal, salveazaLocal, idCurent, idNou, aceeasiBaza } from '@/lib/proiecteLocale';
 import { Varianta, listeazaVariante, citesteVarianta, salveazaVarianta, LOCURI_INCLUSE } from '@/lib/variante';
 import { LocalTau } from './LocalTau';
 import { LocalCfg, localImplicit, normalizeazaLocal, GRUPURI_GHID, ROTATII_MAX } from '@/lib/ghidLocal';
@@ -60,6 +61,7 @@ function DashboardInner() {
   const tipAfacereParam = params.get('tip_afacere') || 'restaurant';
   const proiectIdParam = params.get('proiect_id') || null;
   const variantaParam = params.get('varianta') || null;
+  const localParam = params.get('local') || null;
 
   const [buget, setBuget] = useState(bugetParam);
   const [suprafata, setSuprafata] = useState(suprafataParam);
@@ -122,6 +124,7 @@ function DashboardInner() {
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [loaded, setLoaded] = useState(false);
   const [blocata, setBlocata] = useState<Varianta | null>(null);
+  const [localId, setLocalId] = useState<string | null>(localParam);
   const [variante, setVariante] = useState<Varianta[]>([]);
   const [locuriVariante, setLocuriVariante] = useState(LOCURI_INCLUSE);
   const [chaptersData, setChaptersData] = useState<Record<number, { formData: any, assembledData: any, isSaved: boolean }>>({});
@@ -322,23 +325,32 @@ function DashboardInner() {
       if (dom === 'salon') { const a = agregaPersonal(salonPersonal(SALON_IMPLICIT)); setAngajati(a.angajati); setSalariuMediu(a.salariuMediu); }
     };
 
+    // Fără cont: fiecare proiect din formular e un proiect separat în acest browser
     const fallbackLocal = () => {
-      const local = localStorage.getItem('proiect_curent');
-      if (local) {
-        try {
-          const s = JSON.parse(local);
-          applyState(s);
-        } catch(e) {}
-      } else if (params.get('buget') && tipAfacereParam === 'restaurant') {
-        aplicaDerivate();
-      } else if (params.get('buget') && /pensiun|cazare|salon/i.test(tipAfacereParam)) {
-        aplicaDerivateDomeniu(/salon/i.test(tipAfacereParam) ? 'salon' : 'pensiune');
+      const deschide = (id: string) => { const pl = citesteLocal(id); if (!pl) return false; applyState(pl.state); setLocalId(pl.id); return true; };
+      if (localParam && deschide(localParam)) { setLoaded(true); return; }
+      if (params.get('buget')) {
+        const cur = idCurent();
+        const pl = cur ? citesteLocal(cur) : null;
+        if (pl && aceeasiBaza(pl.state, { tip: tipAfacereParam, localitate: localitateParam, suprafata: suprafataParam, concept: conceptParam })) {
+          applyState(pl.state); setLocalId(pl.id);
+        } else {
+          const id = idNou();
+          setLocalId(id);
+          if (tipAfacereParam === 'restaurant') aplicaDerivate();
+          else if (/pensiun|cazare|salon/i.test(tipAfacereParam)) aplicaDerivateDomeniu(/salon/i.test(tipAfacereParam) ? 'salon' : 'pensiune');
+          try { localStorage.setItem('proiect_local_id', id); } catch { /* */ }
+          const u = new URL(window.location.href); u.searchParams.set('local', id); window.history.replaceState(null, '', u.pathname + u.search);
+        }
+      } else {
+        const cur = idCurent();
+        if (!(cur && deschide(cur))) { const prim = listaLocale()[0]; if (prim) deschide(prim.id); }
       }
       setLoaded(true);
     };
 
     if (variantaParam) {
-      citesteVarianta(proiectIdParam, variantaParam, !!proiectIdParam).then(v => {
+      citesteVarianta(proiectIdParam ?? localParam, variantaParam, !!proiectIdParam).then(v => {
         if (v) { applyState(v.stare); setBlocata(v); setLoaded(true); }
         else fallbackLocal();
       });
@@ -403,9 +415,8 @@ function DashboardInner() {
     };
     
     // Always save to localStorage as backup
-    try {
-      localStorage.setItem('proiect_curent', JSON.stringify(projectState));
-    } catch(e) {}
+    if (!proiectId) salveazaLocal(localId ?? 'local', projectState as unknown as Record<string, unknown>);
+    else { try { localStorage.setItem('proiect_curent', JSON.stringify(projectState)); } catch(e) {} }
 
     // If no user or no project ID, we only rely on localStorage (e.g. admin mode or new user)
     if (!user || !proiectId) {
@@ -432,7 +443,7 @@ function DashboardInner() {
       setSaveStatus('error');
     }
     setTimeout(() => setSaveStatus('idle'), 2000);
-  }, [user, proiectId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
+  }, [user, proiectId, localId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon]);
 
@@ -465,7 +476,7 @@ function DashboardInner() {
   }, [loaded, blocata, domeniu, modelPensiune, modelSalon, program.ore]);
 
   // ── Variante salvate ──
-  useEffect(() => { if (loaded) listeazaVariante(proiectId, !!(user && proiectId)).then(setVariante); }, [loaded, proiectId, user]);
+  useEffect(() => { if (loaded) listeazaVariante(proiectId ?? localId, !!(user && proiectId)).then(setVariante); }, [loaded, proiectId, localId, user]);
   const stareCurenta = () => ({
     buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
     meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
@@ -682,7 +693,7 @@ function DashboardInner() {
             <VarianteBar variante={variante} locuri={locuriVariante} blocata={blocata}
               sugestieTitlu={`${concept || tipAfacere} cu ${personal.reduce((a, x) => a + x.nr, 0)} angajați, investiție ${Math.round(investitie.reduce((a, l) => a + l.valoare, 0) / 1000)} mii lei`}
               onSalveaza={async (titlu) => {
-                const r = await salveazaVarianta(proiectId, !!(user && proiectId), user?.id ?? null, titlu, stareCurenta(), {
+                const r = await salveazaVarianta(proiectId ?? localId, !!(user && proiectId), user?.id ?? null, titlu, stareCurenta(), {
                   venit: Number(rez.venitLunar) || 0, profit: Number(rez.profitNet) || 0, investitie: investitie.reduce((a, l) => a + l.valoare, 0),
                   angajati: personal.reduce((a, x) => a + x.nr, 0), clientiZi,
                 }, locuriVariante);

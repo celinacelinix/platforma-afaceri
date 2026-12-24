@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase';
 import { isAdmin } from '@/lib/isAdmin';
 import { DOMENII, numeDomeniu, PRET_DOMENIU, PRET_PRIMUL } from '@/lib/domenii';
 import { LOCURI_INCLUSE, PRET_LOC_EXTRA } from '@/lib/variante';
+import { listaLocale } from '@/lib/proiecteLocale';
 
 type VarRow = { id: string; proiect_id: string; titlu: string; creat_la: string; rezumat: { profit?: number; venit?: number; investitie?: number } | null };
 type Proiect = {
@@ -52,13 +53,13 @@ export default function ProiectePage() {
       // fără răspuns de la server în 6 secunde, arătăm ce e pe acest dispozitiv
       await Promise.race([server(), new Promise(res => setTimeout(res, 6000))]);
     } catch { /* fără Supabase: doar proiectul local */ }
-    // Proiectul de pe acest dispozitiv (fără cont)
+    // Proiectele de pe acest dispozitiv (fără cont)
     try {
-      const s = JSON.parse(localStorage.getItem('proiect_curent') || 'null');
-      if (s && lista.length === 0) {
-        lista.push({ id: 'local', nume: 'Proiect pe acest dispozitiv', domeniu: s.tipAfacere || 'restaurant', localitate: s.localitate || null, actualizat_la: new Date().toISOString(), platit: false, concept: s.concept, suprafata: String(s.suprafata ?? ''), numeLocal: s.numeLocal, local: true });
-        const vl = JSON.parse(localStorage.getItem('variante_local') || '[]') as { id: string; titlu: string; creat_la: string; rezumat: VarRow['rezumat'] }[];
-        vars.push(...vl.map(v => ({ ...v, proiect_id: 'local' })));
+      for (const pl of listaLocale()) {
+        const st = pl.state as Record<string, string | number | undefined>;
+        lista.push({ id: pl.id, nume: 'Pe acest dispozitiv', domeniu: String(st.tipAfacere || 'restaurant'), localitate: (st.localitate as string) || null, actualizat_la: pl.actualizat, platit: false, concept: st.concept as string, suprafata: String(st.suprafata ?? ''), numeLocal: st.numeLocal as string, local: true });
+        const vl = JSON.parse(localStorage.getItem('variante_' + pl.id) || '[]') as { id: string; titlu: string; creat_la: string; rezumat: VarRow['rezumat'] }[];
+        vars.push(...vl.map(v => ({ ...v, proiect_id: pl.id })));
       }
     } catch { /* */ }
     setProiecte(lista);
@@ -68,13 +69,13 @@ export default function ProiectePage() {
 
   const deschide = (p: Proiect, varianta?: string) => {
     const q = new URLSearchParams();
-    if (!p.local) q.set('proiect_id', p.id);
+    if (!p.local) q.set('proiect_id', p.id); else q.set('local', p.id);
     if (varianta) q.set('varianta', varianta);
     router.push(`/dashboard${q.toString() ? '?' + q.toString() : ''}`);
   };
 
   const domeniiCuProiecte = Array.from(new Set(proiecte.map(p => (p.domeniu || 'restaurant').toLowerCase())));
-  const proiectNou = (dom: string) => router.push(admin || dom === 'restaurant' ? `/?tip=${dom}` : `/checkout?pret=${PRET_DOMENIU}&domeniu=${dom}`);
+  const proiectNou = (dom: string) => router.push(`/?tip=${dom}#formular`); // plata nu e încă activă
 
   return (
     <main style={{ minHeight: '100vh', background: '#f8fafc', padding: '32px 16px 64px' }}>
