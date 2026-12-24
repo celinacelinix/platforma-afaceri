@@ -1,4 +1,5 @@
 'use client';
+import { UNITATE, type DomeniuDash } from '@/lib/domenii';
 
 import React from 'react';
 import { fmt } from './shared';
@@ -11,21 +12,24 @@ export type ScenariuRez = { eticheta: string; nota: string; profit: number; rec:
 
 type TabId = 'investitie' | 'personal' | 'cheltuieli' | 'meniu' | 'taxe' | 'stocuri' | 'calculator' | 'cashflow';
 
-export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi }: {
-  rez: Record<string, unknown>; personalCost: number; investitie: number; v: Verdict; scenarii: ScenariuRez[]; mergi: (t: TabId) => void;
+export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi, domeniu = 'restaurant', zileLuna = 26 }: {
+  rez: Record<string, unknown>; personalCost: number; investitie: number; v: Verdict; scenarii: ScenariuRez[]; mergi: (t: TabId) => void; domeniu?: DomeniuDash; zileLuna?: number;
 }) {
+  const U = UNITATE[domeniu];
   const venit = Number(rez.venitLunar) || 0;
   const marfa = Number(rez.consumLunar) || 0;
   const profitOp = Number(rez.profitOperational) || 0;
   const profit = Number(rez.profitNet) || 0;
   const impozit = Math.max(0, profitOp - profit);
   const alte = Math.max(0, venit - marfa - personalCost - profitOp);
-  const prag = rez.pragRupere as number | null;
   const czf = Number(rez.clientiZiFinal) || 0;
+  const fixe = Number(rez.cheltuieliFixe) || 0, contrib = profitOp + fixe;
+  const prag = domeniu === 'restaurant' ? rez.pragRupere as number | null : (czf > 0 && contrib > 0 ? fixe * czf / contrib : rez.pragRupere as number | null);
+  const fx = (x: number) => U.per === 'lună' ? (x * zileLuna).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(x)) : x.toFixed(1).replace('.', ',');
   const rec = rez.lunaRecuperare as number | null;
   const randuri: { t: string; n: number; semn: '+' | '−'; tab: TabId; pas: string }[] = [
     { t: 'Încasări (fără TVA)', n: venit, semn: '+', tab: 'meniu', pas: 'pasul 4' },
-    { t: 'Marfă (ingrediente, băuturi)', n: marfa, semn: '−', tab: 'stocuri', pas: 'pasul 6' },
+    { t: domeniu === 'restaurant' ? 'Marfă (ingrediente, băuturi)' : domeniu === 'constructii' ? 'Materiale' : domeniu === 'spalatorie' ? 'Apă, curent și chimicale pe spălare' : 'Cost direct (produse, consumabile)', n: marfa, semn: '−', tab: 'stocuri', pas: 'pasul 6' },
     { t: 'Personal (salarii + contribuții)', n: personalCost, semn: '−', tab: 'personal', pas: 'pasul 2' },
     { t: 'Chirie și alte cheltuieli', n: alte, semn: '−', tab: 'cheltuieli', pas: 'pasul 3' },
     { t: 'Impozit', n: impozit, semn: '−', tab: 'taxe', pas: 'pasul 5' },
@@ -70,13 +74,13 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
           {v.lipsaRealist > 0 && <button type="button" style={{ ...pasBtn, marginTop: 4 }} onClick={() => { mergi('investitie'); setTimeout(() => document.getElementById('finantare')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120); }}>vezi finanțarea</button>}
         </div>
         <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}>
-          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Clienți pe zi ca să nu pierzi</div>
-          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{prag != null ? `${Math.round(prag)} (ai ${Math.round(czf)})` : '–'}</div>
+          <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{U.plural.charAt(0).toUpperCase() + U.plural.slice(1)} pe {U.per} ca să nu pierzi</div>
+          <div style={{ fontWeight: 700, fontSize: '1.0625rem' }}>{prag != null ? `${fx(prag)} (ai ${fx(czf)})` : '–'}</div>
         </div>
       </div>
 
       <h3 style={{ fontSize: '1rem', margin: '20px 0 4px' }}>Ce se întâmplă în situații diferite</h3>
-      <p style={{ margin: '0 0 10px', fontSize: '0.8125rem', color: '#4b5563' }}>Aceleași cifre, dar cu mai puțini sau mai mulți clienți.</p>
+      <p style={{ margin: '0 0 10px', fontSize: '0.8125rem', color: '#4b5563' }}>Aceleași cifre, dar cu un volum de vânzări mai mic sau mai mare.</p>
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
         {scenarii.map(sc => (
           <div key={sc.eticheta} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px' }}>

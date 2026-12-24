@@ -163,7 +163,8 @@ export default function LandingPage() {
       case 'restaurant': return 'Avem date reale de chirie și salarii pentru 8 orașe din România';
       case 'salon': return 'Posturi, servicii și programări; valorile de pornire sunt estimări pe care le ajustezi';
       case 'pensiune': return 'Camere, tarife, grad de ocupare pe luni; valorile de pornire sunt estimări pe care le ajustezi';
-      case 'constructii': return 'Configurare specifică pentru antreprenori în construcții';
+      case 'constructii': return 'Echipe, lucrări, materiale și subcontractori; valorile de pornire sunt estimări pe care le ajustezi';
+      case 'spalatorie_auto': return 'Boxe self-service sau cu personal, spălări pe zi, apă și chimicale; suprafața e cea a terenului';
       case 'magazin_online': return 'Costuri reale de logistică și marketing digital incluse';
       default: return '';
     }
@@ -250,7 +251,8 @@ export default function LandingPage() {
                   <option value="restaurant">Restaurant, bistro, cafenea</option>
                   <option value="pensiune">Pensiune / cazare</option>
                   <option value="salon">Salon de înfrumusețare</option>
-                  <option value="constructii">Construcții</option>
+                  <option value="spalatorie_auto">Spălătorie auto</option>
+                  <option value="constructii">Construcții și renovări</option>
                   <option value="magazin_online">Magazin online</option>
                 </select>
                 {hint && (

@@ -26,7 +26,7 @@ export function pragExact(rez: Record<string, unknown>, estimat: number): number
   return Math.round((fixe * estimat / contrib) * 10) / 10;
 }
 
-function Minim({ titlu, unitate, prag, estimat, pretMediu, zileSapt, zileLuna, extra }: { titlu: string; unitate: string; prag: number | null; estimat: number; pretMediu: number; zileSapt: number; zileLuna: number; extra?: React.ReactNode }) {
+export function Minim({ titlu, unitate, prag, estimat, pretMediu, zileSapt, zileLuna, extra }: { titlu: string; unitate: string; prag: number | null; estimat: number; pretMediu: number; zileSapt: number; zileLuna: number; extra?: React.ReactNode }) {
   const peste = prag != null ? estimat - prag : 0;
   return (
     <div style={{ ...card, borderColor: '#99f6e4', background: '#f0fdfa' }}>
@@ -51,7 +51,7 @@ function Minim({ titlu, unitate, prag, estimat, pretMediu, zileSapt, zileLuna, e
   );
 }
 
-function LuniCard({ c, setCanale, n, eticheta, presete }: { c: Canale; setCanale: (c: Canale) => void; n: number; eticheta: string; presete: { t: string; s: number[] }[] }) {
+export function LuniCard({ c, setCanale, n, eticheta, presete }: { c: Canale; setCanale: (c: Canale) => void; n: number; eticheta: string; presete: { t: string; s: number[] }[] }) {
   const set = (s: number[]) => setCanale({ ...c, sezon: s });
   return (
     <div style={card}>
@@ -73,7 +73,7 @@ function LuniCard({ c, setCanale, n, eticheta, presete }: { c: Canale; setCanale
   );
 }
 
-function Misiuni({ n, lista, bife, set }: { n: number; lista: { id: string; t: string; d: string }[]; bife: Record<string, boolean>; set: (b: Record<string, boolean>) => void }) {
+export function Misiuni({ n, lista, bife, set }: { n: number; lista: { id: string; t: string; d: string }[]; bife: Record<string, boolean>; set: (b: Record<string, boolean>) => void }) {
   return (
     <div style={card}>
       <Pas n={n} t="Misiuni: verifică cifrele pe teren" />
@@ -285,7 +285,7 @@ export function VenituriSalon({ rez, m, setM, canale, setCanale, program, setPro
 }
 
 // ======================= GHIDURI (Pas 0) =======================
-function Alege<T extends string | number>({ val, on, opt }: { val: T; on: (v: T) => void; opt: { v: T; t: string; d?: string }[] }) {
+export function Alege<T extends string | number>({ val, on, opt }: { val: T; on: (v: T) => void; opt: { v: T; t: string; d?: string }[] }) {
   return (
     <div style={grid(170)}>
       {opt.map(o => <button key={String(o.v)} type="button" onClick={() => on(o.v)} aria-pressed={o.v === val}
@@ -296,7 +296,7 @@ function Alege<T extends string | number>({ val, on, opt }: { val: T; on: (v: T)
   );
 }
 
-function RezultatDeviz({ linii, grupuri, pastrat, onAplica, aplicat, echipa, mergiLa }: { linii: LinieInvestitie[]; grupuri: { id: string; nume: string }[]; pastrat: number; onAplica: () => void; aplicat: boolean; echipa: PostPersonal[]; mergiLa: () => void }) {
+export function RezultatDeviz({ linii, grupuri, pastrat, onAplica, aplicat, echipa, mergiLa }: { linii: LinieInvestitie[]; grupuri: { id: string; nume: string }[]; pastrat: number; onAplica: () => void; aplicat: boolean; echipa: PostPersonal[]; mergiLa: () => void }) {
   const tot = linii.reduce((a, l) => a + l.valoare, 0);
   return (
     <div style={{ ...card, borderColor: '#0f766e' }}>
@@ -318,14 +318,14 @@ function RezultatDeviz({ linii, grupuri, pastrat, onAplica, aplicat, echipa, mer
   );
 }
 
-function aplicaDeviz(gen: LinieInvestitie[], investitie: LinieInvestitie[]) {
+export function aplicaDeviz(gen: LinieInvestitie[], investitie: LinieInvestitie[]) {
   const oferte = investitie.filter(l => String(l.id).startsWith('oferta_'));
   const cuOferta = new Set(oferte.map(l => l.grup));
   const pastrat = investitie.filter(l => String(l.id).startsWith('nou_') || l.id === 'depozit_chirie');
   return [...gen.filter(l => !cuOferta.has(l.grup)), ...oferte, ...pastrat];
 }
 
-type GhidProps<M> = { m: M; setM: (m: M) => void; suprafata: number; investitie: LinieInvestitie[]; setInvestitie: (i: LinieInvestitie[]) => void; setPersonal: (p: PostPersonal[]) => void; onCompletat: () => void; mergiLa: () => void; setChirieZero: (zero: boolean) => void };
+export type GhidProps<M> = { m: M; setM: (m: M) => void; suprafata: number; investitie: LinieInvestitie[]; setInvestitie: (i: LinieInvestitie[]) => void; setPersonal: (p: PostPersonal[]) => void; onCompletat: () => void; mergiLa: () => void; setChirieZero: (zero: boolean) => void };
 
 export function GhidPensiune(p: GhidProps<ModelPensiune>) {
   const { m, setM } = p;

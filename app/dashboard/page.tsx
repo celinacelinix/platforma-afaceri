@@ -4,6 +4,9 @@ import { Ghid } from './Ghid';
 import { VenituriPensiune, VenituriSalon, GhidPensiune, GhidSalon } from './DomeniuNou';
 import { ModelPensiune, ModelSalon, PENSIUNE_IMPLICIT, SALON_IMPLICIT, pensiuneMeniu, pensiuneClienti, comisionPlatformePct, salonMeniu, salonCalc, pensiunePersonal, salonPersonal, devizPensiune, devizSalon, GRUPURI_PENSIUNE, GRUPURI_SALON } from '@/lib/modeleDomenii';
 import { VarianteBar } from './Variante';
+import { VenituriSpalatorie, VenituriConstructii, GhidSpalatorie, GhidConstructii } from './DomeniuNou2';
+import { ModelSpalatorie, ModelConstructii, SPALATORIE_IMPLICIT, CONSTRUCTII_IMPLICIT, spalatorieMeniu, spalatorieCalc, spalatoriePersonal, devizSpalatorie, GRUPURI_SPALATORIE, constructiiMeniu, constructiiClienti, constructiiPersonal, devizConstructii, GRUPURI_CONSTRUCTII } from '@/lib/modeleDomenii2';
+import { DomeniuDash as Domeniu, domeniuDin, UNITATE } from '@/lib/domenii';
 import { listaLocale, citesteLocal, salveazaLocal, idCurent, idNou, aceeasiBaza } from '@/lib/proiecteLocale';
 import { Varianta, listeazaVariante, citesteVarianta, salveazaVarianta, LOCURI_INCLUSE } from '@/lib/variante';
 import { LocalTau } from './LocalTau';
@@ -73,7 +76,9 @@ function DashboardInner() {
   const [numeLocal, setNumeLocal] = useState(numeLocalParam);
   const [localitate, setLocalitate] = useState(localitateParam);
   const [tipAfacere, setTipAfacere] = useState(tipAfacereParam);
-  const domeniu: 'restaurant' | 'pensiune' | 'salon' = /pensiun|cazare/i.test(tipAfacere) ? 'pensiune' : /salon/i.test(tipAfacere) ? 'salon' : 'restaurant';
+  const domeniu: Domeniu = domeniuDin(tipAfacere);
+  const [modelSpalatorie, setModelSpalatorie] = useState<ModelSpalatorie>(SPALATORIE_IMPLICIT);
+  const [modelConstructii, setModelConstructii] = useState<ModelConstructii>(CONSTRUCTII_IMPLICIT);
   const [modelPensiune, setModelPensiune] = useState<ModelPensiune>(PENSIUNE_IMPLICIT);
   const [modelSalon, setModelSalon] = useState<ModelSalon>(SALON_IMPLICIT);
 
@@ -228,6 +233,8 @@ function DashboardInner() {
       if (s.localCfg) { setLocalCfg(s.localCfg as LocalCfg); if ((s.localCfg as LocalCfg).completat) setActiveChapter(7); }
       if (s.modelPensiune) setModelPensiune({ ...PENSIUNE_IMPLICIT, ...(s.modelPensiune as Partial<ModelPensiune>) });
       if (s.modelSalon) setModelSalon({ ...SALON_IMPLICIT, ...(s.modelSalon as Partial<ModelSalon>) });
+      if (s.modelSpalatorie) setModelSpalatorie({ ...SPALATORIE_IMPLICIT, ...(s.modelSpalatorie as Partial<ModelSpalatorie>) });
+      if (s.modelConstructii) setModelConstructii({ ...CONSTRUCTII_IMPLICIT, ...(s.modelConstructii as Partial<ModelConstructii>) });
       if (s.infoPlan) setInfoPlan(normalizeazaInfo(s.infoPlan as Partial<InfoPlan>));
       if (s.capacitate) setCapacitate({ ...CAPACITATE_IMPLICITA, ...(s.capacitate as Partial<Capacitate>) });
       if (s.cheltuieli) setCheltuieli(s.cheltuieli as CheltuialaItem[]);
@@ -293,7 +300,8 @@ function DashboardInner() {
     };
 
     // Pensiune / salon: pornim din modelul implicit al domeniului
-    const aplicaDerivateDomeniu = (dom: 'pensiune' | 'salon') => {
+    const aplicaDerivateDomeniu = (dom: Exclude<Domeniu, 'restaurant'>) => {
+      if (dom === 'spalatorie' || dom === 'constructii') { aplicaDerivateServicii(dom); return; }
       const d = derivaRestaurant({ concept: 'bistro', localitate: localitateParam, tipZona: tipZonaParam, suprafata: suprafataParam });
       // Costuri pe mp mai mici decât la restaurant (fără bucătărie mare); estimări
       const mpE = Math.max(Number(suprafataParam) || 90, 15);
@@ -325,6 +333,50 @@ function DashboardInner() {
       if (dom === 'salon') { const a = agregaPersonal(salonPersonal(SALON_IMPLICIT)); setAngajati(a.angajati); setSalariuMediu(a.salariuMediu); }
     };
 
+    // Spălătorie auto / construcții: cheltuieli proprii domeniului (estimări)
+    const aplicaDerivateServicii = (dom: 'spalatorie' | 'constructii') => {
+      const d = derivaRestaurant({ concept: 'bistro', localitate: localitateParam, tipZona: tipZonaParam, suprafata: suprafataParam });
+      const mpE = Math.max(Number(suprafataParam) || 300, 15);
+      const pastreaza = dom === 'spalatorie' ? [1, 2, 4, 5, 6, 7, 8, 11, 12, 13, 14, 15, 17, 19] : [1, 2, 6, 8, 11, 12, 13, 17, 19];
+      let ch = d.cheltuieli.filter(c => pastreaza.includes(c.id)).map(c => ({ ...c }));
+      if (dom === 'spalatorie') {
+        const m = SPALATORIE_IMPLICIT;
+        ch = ch.map(c => c.id === 1 ? { ...c, valoare: Math.round(mpE * 8), nume: 'Chirie teren', nota: 'Estimare: 8 lei pe mp de teren pe lună. Pune 0 dacă terenul e al tău.' }
+          : c.id === 2 ? { ...c, valoare: 2500, nota: 'Estimare; pompele și apa caldă consumă mult. Partea pe spălare e deja în costul pe spălare.' }
+          : c.id === 4 ? { ...c, valoare: 600, nota: 'Abonament și parte fixă; apa pe spălare e în costul pe spălare.' }
+          : c.id === 5 ? { ...c, nume: 'Salubritate și golire separator / nămol', valoare: 600, nota: 'Estimare; nămolul se ridică de firme autorizate.' }
+          : c.id === 7 ? { ...c, valoare: 250, nume: 'Program de plăți și gestiune', nota: 'Estimare, abonament lunar.' }
+          : c.id === 19 ? { ...c, nume: 'Service echipamente și piese de schimb', nota: 'Pompele și duzele se uzează.' } : c);
+        ch.push({ id: 9401, nume: 'Analize ale apei uzate', categorie: 'operational', valoare: 150, tip: 'fix', origine: 'estimat', nota: 'Dacă autorizația de mediu le cere; estimare.' });
+        setModelSpalatorie(m);
+        setTaxeSetari({ ...SETARI_TAXE_IMPLICITE, pondere21: 100 });
+        setProgram({ zile: 7, ore: 14 });
+        setMeniu(spalatorieMeniu(m, 14)); setClientiZi(spalatorieCalc(m, 14).spalari);
+        setInvestitie(devizSpalatorie(m)); setPersonalRaw(spalatoriePersonal(m, { zile: 7, ore: 14 }));
+        const ap = agregaPersonal(spalatoriePersonal(m, { zile: 7, ore: 14 })); setAngajati(ap.angajati); setSalariuMediu(ap.salariuMediu);
+      } else {
+        const m = CONSTRUCTII_IMPLICIT;
+        ch = ch.map(c => c.id === 1 ? { ...c, valoare: 2500, nume: 'Chirie depozit / birou', nota: 'Estimare. Pune 0 dacă nu ai.' }
+          : c.id === 2 ? { ...c, valoare: 300, nota: 'Pentru depozit; estimare.' }
+          : c.id === 13 ? { ...c, valoare: 600, nume: 'Asigurări (răspundere civilă profesională, scule)', nota: 'Estimare; cere o ofertă.' }
+          : c.id === 19 ? { ...c, nume: 'Reparații scule și utilaje', valoare: 1, nota: 'Procent din încasări.' } : c);
+        ch.push({ id: 9301, nume: 'Combustibil autoutilitare', categorie: 'operational', valoare: 1800 * m.autoutilitare, tip: 'fix', origine: 'estimat', nota: 'Estimare, circa 1.800 lei pe mașină pe lună.' });
+        ch.push({ id: 9302, nume: 'Leasing, asigurări auto, ITP, rovinietă', categorie: 'operational', valoare: 900 * m.autoutilitare, tip: 'fix', origine: 'estimat', nota: 'Estimare pe mașină; pune rata reală dacă iei în leasing.' });
+        ch.push({ id: 9303, nume: 'Subcontractori (din încasări)', categorie: 'operational', valoare: m.subcontractPct, tip: 'pct_venit', origine: 'estimat', nota: 'Calculat din Venituri → Subcontractori.' });
+        ch.push({ id: 9304, nume: 'Transport materiale, moloz, scule închiriate', categorie: 'operational', valoare: 1.5, tip: 'pct_venit', origine: 'estimat', nota: 'Estimare, procent din încasări.' });
+        setModelConstructii(m);
+        setTaxeSetari({ ...SETARI_TAXE_IMPLICITE, pondere21: 100 });
+        ch = ch.filter(c => c.id !== 8); // clienții plătesc de obicei prin transfer
+        setProgram({ zile: 5, ore: 9 });
+        const zl = zileLucrateLuna({ zile: 5, ore: 9 });
+        setMeniu(constructiiMeniu(m, zl)); setClientiZi(constructiiClienti(m, zl));
+        setInvestitie(devizConstructii(m)); setPersonalRaw(constructiiPersonal(m));
+        const ap = agregaPersonal(constructiiPersonal(m)); setAngajati(ap.angajati); setSalariuMediu(ap.salariuMediu);
+      }
+      setCheltuieli(ch);
+      setProduseRaw([]);
+    };
+
     // Fără cont: fiecare proiect din formular e un proiect separat în acest browser
     const fallbackLocal = () => {
       const deschide = (id: string) => { const pl = citesteLocal(id); if (!pl) return false; applyState(pl.state); setLocalId(pl.id); return true; };
@@ -338,7 +390,7 @@ function DashboardInner() {
           const id = idNou();
           setLocalId(id);
           if (tipAfacereParam === 'restaurant') aplicaDerivate();
-          else if (/pensiun|cazare|salon/i.test(tipAfacereParam)) aplicaDerivateDomeniu(/salon/i.test(tipAfacereParam) ? 'salon' : 'pensiune');
+          else if (domeniuDin(tipAfacereParam) !== 'restaurant') aplicaDerivateDomeniu(domeniuDin(tipAfacereParam) as Exclude<Domeniu, 'restaurant'>);
           try { localStorage.setItem('proiect_local_id', id); } catch { /* */ }
           const u = new URL(window.location.href); u.searchParams.set('local', id); window.history.replaceState(null, '', u.pathname + u.search);
         }
@@ -385,7 +437,7 @@ function DashboardInner() {
     const projectState = {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni,
-      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon,
+      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon, modelSpalatorie, modelConstructii,
     };
     const numeProiect = [tipAfacere, concept, localitate].filter(Boolean).join(' · ') || 'Proiect nou';
     supabase.from('proiecte').insert({
@@ -411,7 +463,7 @@ function DashboardInner() {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon,
+      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon, modelSpalatorie, modelConstructii,
     };
     
     // Always save to localStorage as backup
@@ -445,7 +497,7 @@ function DashboardInner() {
     setTimeout(() => setSaveStatus('idle'), 2000);
   }, [user, proiectId, localId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon, modelSpalatorie, modelConstructii]);
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
@@ -459,28 +511,32 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon, loaded, proiectId, blocata]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon, modelSpalatorie, modelConstructii, loaded, proiectId, blocata]);
 
   // ── Pensiune / salon: modelul se traduce în intrările motorului ──
   useEffect(() => {
     if (!loaded || blocata || domeniu === 'restaurant') return;
-    const m = domeniu === 'pensiune' ? pensiuneMeniu(modelPensiune) : salonMeniu(modelSalon, program.ore);
-    const cz = domeniu === 'pensiune' ? pensiuneClienti(modelPensiune) : salonCalc(modelSalon, program.ore).programari;
+    const zl = zileLucrateLuna(program);
+    const m = domeniu === 'pensiune' ? pensiuneMeniu(modelPensiune) : domeniu === 'salon' ? salonMeniu(modelSalon, program.ore)
+      : domeniu === 'spalatorie' ? spalatorieMeniu(modelSpalatorie, program.ore) : constructiiMeniu(modelConstructii, zl);
+    const cz = domeniu === 'pensiune' ? pensiuneClienti(modelPensiune) : domeniu === 'salon' ? salonCalc(modelSalon, program.ore).programari
+      : domeniu === 'spalatorie' ? spalatorieCalc(modelSpalatorie, program.ore).spalari : constructiiClienti(modelConstructii, zl);
     if (JSON.stringify(m) !== JSON.stringify(meniu)) setMeniu(m);
     if (cz !== clientiZi) setClientiZi(cz);
-    const idC = domeniu === 'pensiune' ? 9101 : 9201;
-    const val = domeniu === 'pensiune' ? comisionPlatformePct(modelPensiune) : (modelSalon.plata === 'comision' ? modelSalon.comision : 0);
+    if (domeniu === 'spalatorie') return;
+    const idC = domeniu === 'pensiune' ? 9101 : domeniu === 'salon' ? 9201 : 9303;
+    const val = domeniu === 'pensiune' ? comisionPlatformePct(modelPensiune) : domeniu === 'salon' ? (modelSalon.plata === 'comision' ? modelSalon.comision : 0) : modelConstructii.subcontractPct;
     const ex = cheltuieli.find(c => c.id === idC);
     if (ex && ex.valoare !== val) setCheltuieli(cheltuieli.map(c => c.id === idC ? { ...c, valoare: val } : c));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loaded, blocata, domeniu, modelPensiune, modelSalon, program.ore]);
+  }, [loaded, blocata, domeniu, modelPensiune, modelSalon, modelSpalatorie, modelConstructii, program.ore, program.zile]);
 
   // ── Variante salvate ──
   useEffect(() => { if (loaded) listeazaVariante(proiectId ?? localId, !!(user && proiectId)).then(setVariante); }, [loaded, proiectId, localId, user]);
   const stareCurenta = () => ({
     buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
     meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-    tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon,
+    tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, modelPensiune, modelSalon, modelSpalatorie, modelConstructii,
   });
   const urlFara = (cheie: string) => { const u = new URL(window.location.href); u.searchParams.delete(cheie); return u.pathname + u.search; };
 
@@ -547,9 +603,9 @@ function DashboardInner() {
   const rezOptimist = calcCu({ scen: 'optimist' });
   const verdict = evalueaza(rezRealist, rezPesimist, buget, finantare);
   const scenariiDecizie = [
-    { eticheta: 'Dacă merge prost', nota: 'cu 32% mai puțini clienți', r: rezPesimist },
-    { eticheta: 'Estimarea de bază', nota: 'clienții estimați de tine', r: rezRealist },
-    { eticheta: 'Dacă merge bine', nota: 'cu 25% mai mulți clienți', r: rezOptimist },
+    { eticheta: 'Dacă merge prost', nota: domeniu === 'restaurant' ? 'cu 32% mai puțini clienți' : `cu 32% mai puțin volum (${UNITATE[domeniu].plural})`, r: rezPesimist },
+    { eticheta: 'Estimarea de bază', nota: 'cifrele estimate de tine', r: rezRealist },
+    { eticheta: 'Dacă merge bine', nota: domeniu === 'restaurant' ? 'cu 25% mai mulți clienți' : `cu 25% mai mult volum (${UNITATE[domeniu].plural})`, r: rezOptimist },
   ].map(x => ({ eticheta: x.eticheta, nota: x.nota, profit: Number(x.r.profitNet) || 0, rec: x.r.lunaRecuperare as number | null, lipsa: Math.ceil(Math.max(0, -(Number(x.r.cashMinim) || 0)) / 1000) * 1000, venit: Number(x.r.venitLunar) || 0, cashMinim: Number(x.r.cashMinim) || 0 }));
   const [snapshot, setSnapshot] = useState<{ produse: ProdusMeniu[]; meniu: MenuItem[]; personal: PostPersonal[]; clientiZi: number } | null>(null);
   const aplicaActiune = (id: string) => {
@@ -586,7 +642,7 @@ function DashboardInner() {
   };
 
   const grupuriInv = useMemo(
-    () => { if (domeniu === 'pensiune') return GRUPURI_PENSIUNE; if (domeniu === 'salon') return GRUPURI_SALON; const d = derivaRestaurant({ concept, localitate, tipZona, suprafata }).grupuri; const ids = GRUPURI_GHID.map(g => g.id); return [...GRUPURI_GHID.map(g => d.find(x => x.id === g.id) ? { ...g, reperLei: null } : g), ...d.filter(x => !ids.includes(x.id))]; },
+    () => { if (domeniu === 'pensiune') return GRUPURI_PENSIUNE; if (domeniu === 'salon') return GRUPURI_SALON; if (domeniu === 'spalatorie') return GRUPURI_SPALATORIE; if (domeniu === 'constructii') return GRUPURI_CONSTRUCTII; const d = derivaRestaurant({ concept, localitate, tipZona, suprafata }).grupuri; const ids = GRUPURI_GHID.map(g => g.id); return [...GRUPURI_GHID.map(g => d.find(x => x.id === g.id) ? { ...g, reperLei: null } : g), ...d.filter(x => !ids.includes(x.id))]; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [concept, localitate, tipZona, suprafata, domeniu],
   );
@@ -630,7 +686,7 @@ function DashboardInner() {
             <h1 style={{ ...lay.pageTitle, fontSize: '1.0625rem' }}>
               {numeLocal
                 ? `Planul pentru ${numeLocal}`
-                : domeniu === 'restaurant' ? 'Planul restaurantului tău' : domeniu === 'pensiune' ? 'Planul pensiunii tale' : 'Planul salonului tău'}
+                : domeniu === 'restaurant' ? 'Planul restaurantului tău' : domeniu === 'pensiune' ? 'Planul pensiunii tale' : domeniu === 'salon' ? 'Planul salonului tău' : domeniu === 'spalatorie' ? 'Planul spălătoriei tale' : 'Planul firmei tale de construcții'}
             </h1>
             <p style={{ ...lay.pageSub, margin: 0 }}>
               {[concept, localitate, tipZona, suprafata ? `${suprafata} mp` : '', buget ? `buget ${buget.toLocaleString('ro-RO')} lei` : ''].filter(Boolean).join(' · ')}
@@ -717,11 +773,13 @@ function DashboardInner() {
               meniu={meniu} setMeniu={setMeniu} produse={produse} setProduse={setProduse} program={program} setProgram={setProgram} canale={canale} setCanale={setCanale} costLivrari={costLivrari}
               finantare={finantare} setFinantare={setFinantare} verdict={verdict} scenariiDecizie={scenariiDecizie}
               calcCu={calcCu} aplicaActiune={aplicaActiune} anuleazaActiune={anuleazaActiune} poateAnula={!!snapshot} personalMinusPosibil={personalMinusUnu(personal) !== null} scenariu={scenariu}
-              propuneEchipa={() => setPersonal(domeniu === 'pensiune' ? pensiunePersonal(modelPensiune) : domeniu === 'salon' ? salonPersonal(modelSalon) : derivaRestaurant({ concept, localitate, tipZona, suprafata, program, locuri: capacitate.locuri ?? undefined }).personal)} locuri={capacitate.locuri ?? locuriPentru(concept, suprafata)}
+              propuneEchipa={() => setPersonal(domeniu === 'pensiune' ? pensiunePersonal(modelPensiune) : domeniu === 'salon' ? salonPersonal(modelSalon) : domeniu === 'spalatorie' ? spalatoriePersonal(modelSpalatorie, program) : domeniu === 'constructii' ? constructiiPersonal(modelConstructii) : derivaRestaurant({ concept, localitate, tipZona, suprafata, program, locuri: capacitate.locuri ?? undefined }).personal)} locuri={capacitate.locuri ?? locuriPentru(concept, suprafata)}
               domeniu={domeniu}
               venituriDomeniu={domeniu === 'pensiune'
                 ? <VenituriPensiune rez={rez as Record<string, unknown>} m={modelPensiune} setM={setModelPensiune} canale={canale} setCanale={setCanale} program={program} zileLuna={zileLuna} />
-                : domeniu === 'salon' ? <VenituriSalon rez={rez as Record<string, unknown>} m={modelSalon} setM={setModelSalon} canale={canale} setCanale={setCanale} program={program} setProgram={setProgram} zileLuna={zileLuna} /> : null}
+                : domeniu === 'salon' ? <VenituriSalon rez={rez as Record<string, unknown>} m={modelSalon} setM={setModelSalon} canale={canale} setCanale={setCanale} program={program} setProgram={setProgram} zileLuna={zileLuna} />
+                : domeniu === 'spalatorie' ? <VenituriSpalatorie rez={rez as Record<string, unknown>} m={modelSpalatorie} setM={setModelSpalatorie} canale={canale} setCanale={setCanale} program={program} setProgram={setProgram} zileLuna={zileLuna} />
+                : domeniu === 'constructii' ? <VenituriConstructii rez={rez as Record<string, unknown>} m={modelConstructii} setM={setModelConstructii} canale={canale} setCanale={setCanale} program={program} setProgram={setProgram} zileLuna={zileLuna} /> : null}
               mergiLocal={() => { setActiveChapter(0); window.scrollTo({ top: 0 }); }} maxClienti={Math.round((capacitate.locuri ?? locuriPentru(concept, suprafata)) * (ROTATII_MAX[conceptKey(concept)] ?? 3) + (canale.terasaActiva === false ? 0 : canale.terasa.locuri) * (ROTATII_MAX[conceptKey(concept)] ?? 3) * 0.8)}
               capacitate={capacitate} setCapacitate={setCapacitate} suprafata={suprafata} locuriImplicit={locuriPentru(concept, suprafata)}
               echipaPentru={(l: number) => derivaRestaurant({ concept, localitate, tipZona, suprafata, program, locuri: l }).personal}
@@ -749,6 +807,12 @@ function DashboardInner() {
                 ? <GhidPensiune m={modelPensiune} setM={setModelPensiune} suprafata={suprafata} investitie={investitie} setInvestitie={setInvestitie} setPersonal={setPersonal}
                     onCompletat={() => setLocalCfg({ ...normalizeazaLocal(localCfg, suprafata, concept), completat: true })} mergiLa={() => { setActiveChapter(7); window.scrollTo({ top: 0 }); }}
                     setChirieZero={(zero) => setCheltuieli(cheltuieli.map(c => c.id === 1 ? { ...c, valoare: zero ? 0 : derivaRestaurant({ concept: 'bistro', localitate, tipZona, suprafata }).chirieLunara } : c))} />
+                : domeniu === 'spalatorie' ? <GhidSpalatorie m={modelSpalatorie} setM={setModelSpalatorie} program={program} suprafata={suprafata} investitie={investitie} setInvestitie={setInvestitie} setPersonal={setPersonal}
+                    onCompletat={() => setLocalCfg({ ...normalizeazaLocal(localCfg, suprafata, concept), completat: true })} mergiLa={() => { setActiveChapter(7); window.scrollTo({ top: 0 }); }}
+                    setChirieZero={(zero) => setCheltuieli(cheltuieli.map(c => c.id === 1 ? { ...c, valoare: zero ? 0 : Math.round(suprafata * 8) } : c))} />
+                : domeniu === 'constructii' ? <GhidConstructii m={modelConstructii} setM={setModelConstructii} suprafata={suprafata} investitie={investitie} setInvestitie={setInvestitie} setPersonal={setPersonal}
+                    onCompletat={() => setLocalCfg({ ...normalizeazaLocal(localCfg, suprafata, concept), completat: true })} mergiLa={() => { setActiveChapter(7); window.scrollTo({ top: 0 }); }}
+                    setChirieZero={(zero) => setCheltuieli(cheltuieli.map(c => c.id === 1 ? { ...c, valoare: zero ? 0 : 2500 } : c))} />
                 : <GhidSalon m={modelSalon} setM={setModelSalon} suprafata={suprafata} investitie={investitie} setInvestitie={setInvestitie} setPersonal={setPersonal}
                     onCompletat={() => setLocalCfg({ ...normalizeazaLocal(localCfg, suprafata, concept), completat: true })} mergiLa={() => { setActiveChapter(7); window.scrollTo({ top: 0 }); }}
                     setChirieZero={() => {}} />}
@@ -840,6 +904,7 @@ function DashboardInner() {
       {/* ── Document plan complet (tipar / PDF) ── */}
       {showFullPlanPreview && (
         <PlanDocument
+          domeniu={domeniu}
           concept={concept} numeLocal={numeLocal} localitate={localitate} suprafata={suprafata}
           chapters={chaptersData} chapterTitles={CHAPTERS.filter(c => c.id > 0).map(c => ({ id: c.id, title: c.title }))}
           cfg={getConfigDomeniu(tipAfacere) as unknown as Record<string, unknown>}

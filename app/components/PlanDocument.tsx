@@ -1,4 +1,5 @@
 'use client';
+import { UNITATE, type DomeniuDash } from '@/lib/domenii';
 
 import React from 'react';
 import { createPortal } from 'react-dom';
@@ -46,7 +47,7 @@ export default function PlanDocument(props: {
   alerte: { nivel: string; mesaj: string }[];
   taxe?: { platitorTva: boolean; cotaTva: number; regim: string; cotaImpozit: number; venitAnualLei: number; venitAnualEur: number; motive: string[] };
   surse: Sursa[];
-  produse?: Produs[]; program?: { zile: number; ore: number }; buget?: number;
+  domeniu?: DomeniuDash; produse?: Produs[]; program?: { zile: number; ore: number }; buget?: number;
   finantare?: Finantare; verdict?: Verdict; scenarii?: Scen[];
   info?: InfoPlan;
   lipsa?: number[]; onMergiCapitol?: (n: number) => void;
@@ -131,12 +132,18 @@ export default function PlanDocument(props: {
   const surseTot = buget + fin.credit + fin.alteSurse;
   const pretMediu = Number((rez.meniu as { pretMediu?: number })?.pretMediu) || 0;
   const foodCost = Number((rez.meniu as { foodCostPct?: number })?.foodCostPct) || 0;
-  const prag = r.pragRupere as number | null;
+  const dom: DomeniuDash = props.domeniu ?? 'restaurant';
+  const U = UNITATE[dom];
+  // pragul exact (motorul rotunjește în sus la întreg; la unități fracționare contează)
+  const pragMotor = r.pragRupere as number | null;
+  const fixeP = Number(r.cheltuieliFixe) || 0, contribP = (Number(r.profitOperational) || 0) + fixeP, czP = Number(r.clientiZiFinal) || 0;
+  const prag = dom === 'restaurant' ? pragMotor : (czP > 0 && contribP > 0 ? fixeP * czP / contribP : pragMotor);
   const czf = Number(r.clientiZiFinal) || 0;
   const marjaSig = prag && czf > 0 ? ((czf - prag) / czf) * 100 : null;
   const roi = totalInv > 0 ? (pl[1].net / totalInv) * 100 : 0;
   const dscr = rata > 0 ? (pl[1].numerarNet + pl[1].dob) / (rata * 12) : null;
   const zileLuna = Math.round((props.program?.zile ?? 6) * 4.345);
+  const unit = (x: number) => U.per === 'lună' ? `${(x * zileLuna).toFixed(1).replace('.', ',')} ${U.plural} pe lună` : `${dom === 'restaurant' ? Math.round(x) : x.toFixed(1).replace('.', ',')} ${U.plural} pe zi`;
   const grupuri = GRUPURI.map(g => ({ g, linii: props.investitie.filter(l => l.grup === g.id) })).filter(x => x.linii.length > 0);
   const faraGrup = props.investitie.filter(l => !GRUPURI.some(g => g.id === l.grup));
 
@@ -235,7 +242,7 @@ export default function PlanDocument(props: {
               <div className="kpi"><div className="l">Cifră de afaceri estimată, anul 2</div><div className="v">{lei(pl[1].venit)}</div></div>
               <div className="kpi"><div className="l">Profit net estimat, anul 2</div><div className="v">{lei(pl[1].net)}</div></div>
               <div className="kpi"><div className="l">Recuperarea investiției</div><div className="v">{r.lunaRecuperare != null ? `${r.lunaRecuperare} luni` : 'peste 36 de luni'}</div></div>
-              <div className="kpi"><div className="l">Prag de rentabilitate</div><div className="v">{prag != null ? `${Math.round(prag)} clienți/zi` : '–'}</div></div>
+              <div className="kpi"><div className="l">Prag de rentabilitate</div><div className="v">{prag != null ? unit(prag) : '–'}</div></div>
             </div>
           </div>
           <div>
@@ -287,7 +294,7 @@ export default function PlanDocument(props: {
           ['Venit lunar, fără TVA', lei(venit)],
           ['Profit net lunar', lei(r.profitNet)],
           ['Marjă netă', pctf(Number(r.marjaNetaPct))],
-          ['Prag de rentabilitate', prag != null ? `${Math.round(prag)} clienți pe zi (planificat: ${Math.round(czf)})` : '–'],
+          ['Prag de rentabilitate', prag != null ? `${unit(prag)} (planificat: ${unit(czf)})` : '–'],
           ['Necesar de finanțare peste bugetul propriu', v && v.lipsaRealist > 0 ? `${lei(v.lipsaRealist)} (prudent: ${lei(v.lipsaPrudent)})` : v && v.lipsaPrudent > 0 ? `0 lei (prudent: ${lei(v.lipsaPrudent)})` : 'nu este necesar'],
         ]} />
 
@@ -415,8 +422,8 @@ export default function PlanDocument(props: {
           ['Marjă netă (anul 2)', pl[1].venit ? pctf((pl[1].net / pl[1].venit) * 100) : '–', 'Din 100 lei încasați, cât rămâne profit'],
           ['Rentabilitatea investiției (anul 2)', pctf(roi), 'Profitul net anual raportat la investiție'],
           ['Recuperarea investiției', r.lunaRecuperare != null ? `${r.lunaRecuperare} luni` : 'peste 36 de luni', 'Când profitul cumulat acoperă investiția'],
-          ['Prag de rentabilitate', prag != null ? `${Math.round(prag)} clienți/zi` : '–', 'Sub acest număr, afacerea pierde bani'],
-          ['Marjă de siguranță', marjaSig != null ? pctf(marjaSig) : '–', 'Cu cât pot scădea clienții până la prag'],
+          ['Prag de rentabilitate', prag != null ? unit(prag) : '–', 'Sub acest număr, afacerea pierde bani'],
+          ['Marjă de siguranță', marjaSig != null ? pctf(marjaSig) : '–', `Cu cât pot scădea ${U.plural} până la prag`],
           ...(dscr != null ? [['Gradul de acoperire a ratelor (anul 2)', `${dscr.toLocaleString('ro-RO', { maximumFractionDigits: 2 })}`, 'Peste 1 înseamnă că profitul acoperă ratele']] : []),
         ]} />
 
@@ -469,7 +476,7 @@ export default function PlanDocument(props: {
 
         <h2 className="pb">Precizări metodologice</h2>
         <p>Proiecțiile pornesc de la datele introduse de antreprenor și de la valori de referință ale platformei, marcate „estimat” în platformă. Ele nu sunt oferte ale furnizorilor și nici rezultate realizate.</p>
-        <p>Scenariul „dacă merge prost” presupune cu 32% mai puțini clienți, iar „dacă merge bine” cu 25% mai mulți.</p>
+        <p>Scenariul „dacă merge prost” presupune un volum cu 32% mai mic ({U.plural}), iar „dacă merge bine” cu 25% mai mare.</p>
         <p>Regulile fiscale (cote de TVA, impozite, contribuții) se modifică frecvent. Cifrele trebuie verificate cu oferte reale, cu instituțiile emitente și cu un contabil autorizat înainte de a lua decizii financiare.</p>
         <div className="semn" style={{ marginTop: 40 }}>
           <div>Semnătura antreprenorului</div>
