@@ -264,19 +264,17 @@ export function Chapter7({
             <strong style={{ color: profitNet >= 0 ? '#15803d' : '#dc2626' }}>{profitNet >= 0 ? 'profit' : 'pierdere'} {lei(Math.abs(profitNet))}<span style={{ fontWeight: 400, fontSize: '0.75rem' }}> / lună</span></strong>
           </span>
         </div>
-        <div style={ch7.tabBar} className="ch7-tab-bar">
-          {CH7_TABS.map(tab => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              style={{
-                ...ch7.tabBtn,
-                ...(activeTab === tab.id ? ch7.tabBtnActive : {}),
-              }}
-            >
-              {tab.label}
-            </button>
-          ))}
+        <div className="ch7-tab-bar t7grid">
+          {CH7_TABS.map((tab, i) => {
+            const activ = activeTab === tab.id;
+            const scurt = tab.label.replace(/^\d+\.\s*/, '').replace(' generală', '');
+            return (
+              <button key={tab.id} onClick={() => setActiveTab(tab.id)} className={`t7${activ ? ' on' : ''}`} aria-current={activ ? 'step' : undefined} title={tab.label}>
+                <span className="t7n">{i + 1}</span>
+                <span className="t7l">{scurt}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
