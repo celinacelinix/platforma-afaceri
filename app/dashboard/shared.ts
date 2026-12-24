@@ -118,6 +118,7 @@ export const DEFAULT_STOCURI: StocItem[] = [
 ];
 
 export const CHAPTERS: { id: number; title: string; defaultStatus: ChapterStatus }[] = [
+  { id: 0,  title: 'Localul tău',           defaultStatus: 'gray'   },
   { id: 1,  title: 'Rezumat executiv',      defaultStatus: 'gray'   },
   { id: 2,  title: 'Descrierea afacerii',   defaultStatus: 'gray'   },
   { id: 3,  title: 'Piața și locația',      defaultStatus: 'gray'   },

@@ -90,7 +90,7 @@ export function VenituriTab(p: {
   produse: ProdusMeniu[]; meniu: MenuItem[];
   canale: Canale; setCanale: (c: Canale) => void;
   missionStatus: Record<string, string>; onConfirmMission: (k: string, v: number) => void;
-  meniuTabele: React.ReactNode; rampa: React.ReactNode; cotaTva: number; platitorTva: boolean;
+  meniuTabele: React.ReactNode; rampa: React.ReactNode; cotaTva: number; platitorTva: boolean; maxClienti?: number; mergiLocal?: () => void;
 }) {
   const { rez, canale: c, setCanale } = p;
   const pretMediu = Number((rez.meniu as { pretMediu?: number })?.pretMediu) || 0;
@@ -207,7 +207,13 @@ export function VenituriTab(p: {
         ) : (
           <Slider id="clienti-zi" label="Clienți pe zi (o zi obișnuită)" min={5} max={400} step={5} value={p.clientiZi} unit="clienți" onChange={p.setClientiZi} />
         )}
-        {p.locuri > 0 && <p style={{ ...nota, margin: '8px 0 12px' }}>Ai {p.locuri} locuri, deci fiecare loc se ocupă de circa {(p.clientiZi / p.locuri).toFixed(1).replace('.', ',')} ori pe zi.</p>}
+        {p.locuri > 0 && (
+          <div style={{ margin: '10px 0 12px', background: p.maxClienti && czf > p.maxClienti ? '#fef2f2' : '#f8fafc', borderRadius: 12, padding: '10px 12px', fontSize: '0.875rem', lineHeight: 1.5 }}>
+            <strong>Cât încape localul:</strong> {p.locuri} locuri în sală{c.terasaActiva !== false && c.terasa.locuri > 0 ? ` + ${c.terasa.locuri} pe terasă` : ''}, deci cel mult circa <strong>{p.maxClienti ?? '–'} clienți pe zi</strong>. Fiecare loc se ocupă acum de {(p.clientiZi / p.locuri).toFixed(1).replace('.', ',')} ori pe zi.
+            {p.maxClienti && czf > p.maxClienti ? <span style={{ color: '#b91c1c' }}> Estimarea ta e peste ce încape localul.</span> : null}
+            {p.mergiLocal && <> <button type="button" onClick={p.mergiLocal} style={{ border: 0, background: 'none', color: '#0f766e', fontWeight: 600, cursor: 'pointer', padding: 0, fontFamily: 'inherit', minHeight: 0 }}>Schimbă locurile →</button></>}
+          </div>
+        )}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, margin: '6px 0 12px' }}>
           <div style={{ background: '#f8fafc', borderRadius: 12, padding: '10px 12px' }}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Bon mediu</div><div style={{ fontWeight: 700, fontSize: '1.125rem' }}>{lei(pretMediu)}</div></div>

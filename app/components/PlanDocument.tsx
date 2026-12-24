@@ -4,6 +4,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import type { CapitolCfg, Bloc } from './CapitolBlocuri';
 import cfgDet from '@/configs/restaurant.detaliat.json';
+import { GRUPURI_GHID } from '@/lib/ghidLocal';
 import { Finantare, Verdict, rataLunara, serieCuFinantare, proiectie36, peAni } from '@/lib/decizie';
 import type { Canale } from '@/lib/canale';
 import type { InfoPlan } from '@/app/dashboard/InfoPlan';
@@ -32,7 +33,7 @@ type Scen = { eticheta: string; nota: string; profit: number; rec: number | null
 type Produs = { id: string; cat: string; nume: string; pret: number; cost: number };
 const CAM = 1.0225;
 const pctf = (n: number) => `${(Number(n) || 0).toLocaleString('ro-RO', { maximumFractionDigits: 1 })}%`;
-const GRUPURI = (cfgDet.grupuri_investitie as { id: string; nume: string }[]);
+const GRUPURI = [...GRUPURI_GHID, ...(cfgDet.grupuri_investitie as { id: string; nume: string }[]).filter(g => !GRUPURI_GHID.some(x => x.id === g.id))];
 
 export default function PlanDocument(props: {
   concept: string; numeLocal?: string; localitate: string; suprafata: number;

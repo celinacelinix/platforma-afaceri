@@ -20,11 +20,12 @@ export function Ghid({ capitolActiv, completate, total, mergi, deschidePdf }: {
   useEffect(() => { try { setInchis(localStorage.getItem('ghid_inchis') === '1'); } catch { /* */ } }, []);
   const inchide = (v: boolean) => { setInchis(v); try { localStorage.setItem('ghid_inchis', v ? '1' : '0'); } catch { /* */ } };
 
-  const pasActiv = capitolActiv === 7 ? 1 : completate < total ? 2 : 3;
+  const pasActiv = capitolActiv === 0 ? 1 : capitolActiv === 7 ? 2 : completate < total ? 3 : 4;
   const pasi = [
-    { n: 1, t: 'Planul financiar', d: 'Completezi investiția, echipa, cheltuielile și prețurile. Vezi imediat dacă iese profit.', act: () => mergi(7), btn: 'Deschide' },
-    { n: 2, t: 'Descrierea afacerii', d: `Răspunzi la întrebări simple; textul se scrie singur. Completate: ${completate} din ${total}.`, act: () => mergi(2), btn: 'Continuă' },
-    { n: 3, t: 'Planul în PDF', d: 'Vezi planul complet și îl salvezi ca PDF, gata de prezentat.', act: deschidePdf, btn: 'Vezi planul' },
+    { n: 1, t: 'Localul tău', d: 'Câteva întrebări despre spațiu: se generează investiția, echipa și consumabilele.', act: () => mergi(0), btn: 'Începe' },
+    { n: 2, t: 'Planul financiar', d: 'Ajustezi investiția, echipa, cheltuielile și prețurile. Vezi imediat dacă iese profit.', act: () => mergi(7), btn: 'Deschide' },
+    { n: 3, t: 'Descrierea afacerii', d: `Răspunzi la întrebări simple; textul se scrie singur. Completate: ${completate} din ${total}.`, act: () => mergi(2), btn: 'Continuă' },
+    { n: 4, t: 'Planul în PDF', d: 'Vezi planul complet și îl salvezi ca PDF, gata de prezentat.', act: deschidePdf, btn: 'Vezi planul' },
   ];
 
   if (inchis) {
@@ -38,10 +39,10 @@ export function Ghid({ capitolActiv, completate, total, mergi, deschidePdf }: {
   return (
     <div style={{ background: '#fff', border: '1px solid #e5e7eb', borderRadius: 16, padding: 16, margin: '0 0 16px', boxShadow: '0 1px 3px rgba(15,23,42,0.05)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-        <strong style={{ fontSize: '1rem' }}>Cum folosești platforma, în 3 pași</strong>
+        <strong style={{ fontSize: '1rem' }}>Cum folosești platforma, în 4 pași</strong>
         <button type="button" onClick={() => inchide(true)} style={{ border: 0, background: 'none', color: '#6b7280', cursor: 'pointer', fontSize: '0.8125rem', fontFamily: 'inherit' }}>Ascunde</button>
       </div>
-      <div className="ghid-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 10, marginTop: 10 }}>
+      <div className="ghid-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 10, marginTop: 10 }}>
         {pasi.map(p => {
           const activ = p.n === pasActiv;
           return (

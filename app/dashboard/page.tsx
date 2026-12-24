@@ -1,6 +1,9 @@
 'use client';
 
 import { Ghid } from './Ghid';
+import { LocalTau } from './LocalTau';
+import { LocalCfg, localImplicit, normalizeazaLocal, GRUPURI_GHID, ROTATII_MAX } from '@/lib/ghidLocal';
+import { conceptKey } from '@/lib/financiar';
 import { InfoPlan, INFO_IMPLICIT, normalizeazaInfo, FirmaCard, PiataCard, SwotCard, OrganigramaCard } from './InfoPlan';
 import { Capacitate, CAPACITATE_IMPLICITA } from './Capacitate';
 import { Finantare, FINANTARE_IMPLICITA, normalizeazaFinantare, evalueaza } from '@/lib/decizie';
@@ -113,7 +116,7 @@ function DashboardInner() {
   const [chaptersData, setChaptersData] = useState<Record<number, { formData: any, assembledData: any, isSaved: boolean }>>({});
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const [activeChapter, setActiveChapter] = useState(7);
+  const [activeChapter, setActiveChapter] = useState(0);
   const [statuses, setStatuses] = useState<Record<number, ChapterStatus>>(() => {
     const m: Record<number, ChapterStatus> = {};
     CHAPTERS.forEach(ch => { m[ch.id] = ch.defaultStatus; });
@@ -164,6 +167,7 @@ function DashboardInner() {
   const [finantare, setFinantare] = useState<Finantare>(FINANTARE_IMPLICITA);
   const [capacitate, setCapacitate] = useState<Capacitate>(CAPACITATE_IMPLICITA);
   const [infoPlan, setInfoPlan] = useState<InfoPlan>(INFO_IMPLICIT);
+  const [localCfg, setLocalCfg] = useState<LocalCfg | null>(null);
   const [produse, setProduseRaw]                     = useState<ProdusMeniu[]>([]);
   const setProduse = (p: ProdusMeniu[]) => {
     setProduseRaw(p);
@@ -207,6 +211,7 @@ function DashboardInner() {
       if (s.program) setProgram(s.program as Program);
       if (s.canale) setCanale(normalizeazaCanale(s.canale as Partial<Canale>));
       if (s.finantare) setFinantare(normalizeazaFinantare(s.finantare as Partial<Finantare>));
+      if (s.localCfg) { setLocalCfg(s.localCfg as LocalCfg); if ((s.localCfg as LocalCfg).completat) setActiveChapter(7); }
       if (s.infoPlan) setInfoPlan(normalizeazaInfo(s.infoPlan as Partial<InfoPlan>));
       if (s.capacitate) setCapacitate({ ...CAPACITATE_IMPLICITA, ...(s.capacitate as Partial<Capacitate>) });
       if (s.cheltuieli) setCheltuieli(s.cheltuieli as CheltuialaItem[]);
@@ -305,7 +310,7 @@ function DashboardInner() {
     const projectState = {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni,
-      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan,
+      angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg,
     };
     const numeProiect = [tipAfacere, concept, localitate].filter(Boolean).join(' · ') || 'Proiect nou';
     supabase.from('proiecte').insert({
@@ -331,7 +336,7 @@ function DashboardInner() {
       buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
       rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
-      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan,
+      tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg,
     };
     
     // Always save to localStorage as backup
@@ -366,7 +371,7 @@ function DashboardInner() {
     setTimeout(() => setSaveStatus('idle'), 2000);
   }, [user, proiectId, buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
       meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg]);
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
@@ -380,7 +385,7 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, loaded, proiectId]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, loaded, proiectId]);
 
   const onConfirmMission = (key: string, val: number) => {
     setMissionStatus(prev => ({ ...prev, [key]: 'verificat' }));
@@ -484,7 +489,7 @@ function DashboardInner() {
   };
 
   const grupuriInv = useMemo(
-    () => derivaRestaurant({ concept, localitate, tipZona, suprafata }).grupuri,
+    () => { const d = derivaRestaurant({ concept, localitate, tipZona, suprafata }).grupuri; const ids = GRUPURI_GHID.map(g => g.id); return [...GRUPURI_GHID.map(g => d.find(x => x.id === g.id) ? { ...g, reperLei: null } : g), ...d.filter(x => !ids.includes(x.id))]; },
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [concept, localitate, tipZona, suprafata],
   );
@@ -600,6 +605,7 @@ function DashboardInner() {
               finantare={finantare} setFinantare={setFinantare} verdict={verdict} scenariiDecizie={scenariiDecizie}
               calcCu={calcCu} aplicaActiune={aplicaActiune} anuleazaActiune={anuleazaActiune} poateAnula={!!snapshot} personalMinusPosibil={personalMinusUnu(personal) !== null} scenariu={scenariu}
               propuneEchipa={() => setPersonal(derivaRestaurant({ concept, localitate, tipZona, suprafata, program, locuri: capacitate.locuri ?? undefined }).personal)} locuri={capacitate.locuri ?? locuriPentru(concept, suprafata)}
+              mergiLocal={() => { setActiveChapter(0); window.scrollTo({ top: 0 }); }} maxClienti={Math.round((capacitate.locuri ?? locuriPentru(concept, suprafata)) * (ROTATII_MAX[conceptKey(concept)] ?? 3) + (canale.terasaActiva === false ? 0 : canale.terasa.locuri) * (ROTATII_MAX[conceptKey(concept)] ?? 3) * 0.8)}
               capacitate={capacitate} setCapacitate={setCapacitate} suprafata={suprafata} locuriImplicit={locuriPentru(concept, suprafata)}
               echipaPentru={(l: number) => derivaRestaurant({ concept, localitate, tipZona, suprafata, program, locuri: l }).personal}
               cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
@@ -620,6 +626,16 @@ function DashboardInner() {
               
               
             />
+          ) : activeChapter === 0 ? (
+            <div style={ch7.wrap}>
+              {renderBlurred(<LocalTau cfg={normalizeazaLocal(localCfg, suprafata, concept)} setCfg={setLocalCfg} suprafata={suprafata} conceptKey={conceptKey(concept)} concept={concept}
+                cap={capacitate} setCap={setCapacitate} locuriImplicit={locuriPentru(concept, suprafata)}
+                terasaActiva={canale.terasaActiva === true || (canale.terasaActiva !== false && canale.terasa.locuri > 0)} locuriTerasa={canale.terasa.locuri}
+                setTerasa={(a: boolean, l: number) => setCanale({ ...canale, terasaActiva: a, terasa: { ...canale.terasa, locuri: l } })}
+                clientiZi={clientiZi} program={program} investitie={investitie} setInvestitie={setInvestitie} cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
+                echipaPentru={(l: number) => derivaRestaurant({ concept, localitate, tipZona, suprafata, program, locuri: l }).personal} setPersonal={setPersonal}
+                mergiLa={(n: number) => { setActiveChapter(n); window.scrollTo({ top: 0 }); }} />)}
+            </div>
           ) : activeChapter === 9 ? (
             renderBlurred(<Chapter9 rez={rez as Record<string, unknown>} buget={buget} state={{ ...buildState(...params_op), concept, localitate, tip_afacere: tipAfacere }} missionStatus={missionStatus} onConfirmMission={onConfirmMission} />)
           ) : activeChapter === 1 ? (
@@ -698,7 +714,7 @@ function DashboardInner() {
       {showFullPlanPreview && (
         <PlanDocument
           concept={concept} numeLocal={numeLocal} localitate={localitate} suprafata={suprafata}
-          chapters={chaptersData} chapterTitles={CHAPTERS.map(c => ({ id: c.id, title: c.title }))}
+          chapters={chaptersData} chapterTitles={CHAPTERS.filter(c => c.id > 0).map(c => ({ id: c.id, title: c.title }))}
           cfg={getConfigDomeniu(tipAfacere) as unknown as Record<string, unknown>}
           rez={rez as unknown as Record<string, unknown>}
           investitie={investitie} personal={personal} cheltuieli={cheltuieli} meniu={meniu}

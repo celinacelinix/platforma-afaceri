@@ -22,7 +22,14 @@ const VASE: Art[] = [
   { id: 'cap_tavi', nume: 'Tăvi pentru ospătari', per: 'locuri15', x: 1, pu: 60, marja: false },
   { id: 'cap_meniuri', nume: 'Meniuri tipărite / suporturi', per: 'locuri2', x: 1, pu: 25, marja: false },
 ];
-const CONSUMABILE_PE_LOC = 25; // lei / loc / luna: servetele, detergenti, saci, ambalaje (estimare)
+export function listaVase(total: number, meseTot: number, marja: number) {
+  const fM = 1 + marja / 100;
+  return VASE.map(a => {
+    const baza = a.per === 'loc' ? total * a.x : a.per === 'masa' ? meseTot * a.x : a.per === 'locuri15' ? Math.ceil(total / 15) : Math.ceil(total / 2);
+    return { id: a.id, nume: a.nume, n: Math.max(1, Math.ceil(baza * (a.marja ? fM : 1))), pu: a.pu };
+  });
+}
+export const CONSUMABILE_PE_LOC = 25; // lei / loc / luna: servetele, detergenti, saci, ambalaje (estimare)
 const MOBILIER_TERASA_PE_LOC = 200; // lei / loc: scaun + parte din masa de terasa (estimare)
 
 const inp: React.CSSProperties = { width: '100%', padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: 10, fontSize: '1rem', boxSizing: 'border-box', background: '#fff' };

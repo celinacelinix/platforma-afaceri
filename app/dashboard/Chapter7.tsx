@@ -110,7 +110,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, capacitate, setCapacitate, suprafata, locuriImplicit, echipaPentru, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, mergiLocal, maxClienti, capacitate, setCapacitate, suprafata, locuriImplicit, echipaPentru, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -122,6 +122,7 @@ export function Chapter7({
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
   canale: Canale; setCanale: (c: Canale) => void; costLivrari: number;
+  mergiLocal: () => void; maxClienti: number;
   capacitate: Capacitate; setCapacitate: (c: Capacitate) => void; suprafata: number; locuriImplicit: number; echipaPentru: (l: number) => PostPersonal[];
   finantare: Finantare; setFinantare: (f: Finantare) => void; verdict: Verdict; scenariiDecizie: ScenariuRez[];
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
@@ -312,7 +313,7 @@ export function Chapter7({
             <>
               <VenituriTab rez={rez} clientiZi={clientiZi} setClientiZi={setClientiZi} program={program} zileLuna={zileLucrateLuna(program)} locuri={locuri}
                 produse={produse} meniu={meniu} canale={canale} setCanale={setCanale} missionStatus={missionStatus} onConfirmMission={onConfirmMission}
-                cotaTva={taxe.cotaTva} platitorTva={taxe.platitorTva}
+                cotaTva={taxe.cotaTva} platitorTva={taxe.platitorTva} maxClienti={maxClienti} mergiLocal={mergiLocal}
                 rampa={<RampaCard {...calcProps} />}
                 meniuTabele={<>
                   {produse.length > 0 && <>
@@ -368,10 +369,10 @@ export function Chapter7({
       {activeTab === 'personal' && (
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
-          {renderBlurred(<CapacitateCard suprafata={suprafata} locuriImplicit={locuriImplicit} cap={capacitate} setCap={setCapacitate}
-            locuriTerasa={canale.terasaActiva === false ? 0 : canale.terasa.locuri} setLocuriTerasa={n => setCanale({ ...canale, terasaActiva: n > 0, terasa: { ...canale.terasa, locuri: n } })} program={program}
-            investitie={investitie} setInvestitie={setInvestitie} cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
-            echipaPentru={echipaPentru} setPersonal={setPersonal} />)}
+          <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 12, padding: '12px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: '0.875rem' }}>
+            <span>Locurile, mesele și terasa le setezi în <strong>Localul tău</strong>; de acolo se calculează și echipa recomandată.</span>
+            <button type="button" onClick={mergiLocal} style={{ border: 0, background: '#0f766e', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Deschide Localul tău →</button>
+          </div>
           {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}
         </section>
       )}
