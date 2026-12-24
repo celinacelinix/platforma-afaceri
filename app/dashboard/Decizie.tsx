@@ -25,7 +25,7 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
   const czf = Number(rez.clientiZiFinal) || 0;
   const fixe = Number(rez.cheltuieliFixe) || 0, contrib = profitOp + fixe;
   const prag = domeniu === 'restaurant' ? rez.pragRupere as number | null : (czf > 0 && contrib > 0 ? fixe * czf / contrib : rez.pragRupere as number | null);
-  const fx = (x: number) => U.per === 'lună' ? (x * zileLuna).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(x)) : x.toFixed(1).replace('.', ',');
+  const fx = (x: number) => U.per === 'lună' ? (x * zileLuna).toFixed(1).replace('.', ',') : U.per === 'an' ? String(Math.round(x)) : domeniu === 'restaurant' ? String(Math.round(x)) : x.toFixed(1).replace('.', ',');
   const rec = rez.lunaRecuperare as number | null;
   const randuri: { t: string; n: number; semn: '+' | '−'; tab: TabId; pas: string }[] = [
     { t: 'Încasări (fără TVA)', n: venit, semn: '+', tab: 'meniu', pas: 'pasul 4' },

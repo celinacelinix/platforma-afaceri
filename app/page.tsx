@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { PLATA_ACTIVA, DOMENII } from '@/lib/domenii';
+import { campuriPentru, HINT_DOMENIU } from '@/lib/formular';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
@@ -13,6 +14,8 @@ type FormData = {
   tip_zona: string;
   buget: string;
   suprafata: string;
+  cultura: string;
+  teren: string;
 };
 
 const initialForm: FormData = {
@@ -23,6 +26,8 @@ const initialForm: FormData = {
   tip_zona: '',
   buget: '',
   suprafata: '',
+  cultura: '',
+  teren: '',
 };
 
 import { createBrowserClient } from '@supabase/ssr';
@@ -54,10 +59,17 @@ const SIM_CONFIG = {
   }
 };
 
+// La schimbarea tipului, golim câmpurile care țin de alt domeniu
+function alegeTip(f: FormData, tip: string): FormData {
+  return { ...initialForm, tip_afacere: tip, nume_local: f.nume_local, buget: f.buget, localitate: tip === f.tip_afacere ? f.localitate : f.localitate,
+    concept: tip === 'agro' ? 'cereale' : tip === 'retail' ? 'proximitate' : '' };
+}
+
 export default function LandingPage() {
   const [form, setForm] = useState<FormData>(initialForm);
   // Din catalog: /?tip=pensiune preselectează tipul
-  useEffect(() => { try { const t = new URLSearchParams(window.location.search).get('tip'); if (t) setForm(f => ({ ...f, tip_afacere: t })); } catch { /* */ } }, []);
+  useEffect(() => { try { const t = new URLSearchParams(window.location.search).get('tip'); if (t) setForm(f => alegeTip(f, t)); } catch { /* */ } }, []);
+  const [eroareForm, setEroareForm] = useState('');
   const router = useRouter();
   const [counter, setCounter] = useState(247);
   useEffect(() => {
@@ -110,13 +122,25 @@ export default function LandingPage() {
 
 
   function handleChange(e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) {
-    setForm(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setEroareForm('');
+    if (name === 'tip_afacere') { setForm(prev => alegeTip(prev, value)); return; }
+    // la fermă, când schimbi ce faci, cultura pornește de la prima din listă
+    if (name === 'concept' && form.tip_afacere === 'agro') { setForm(prev => ({ ...prev, concept: value, cultura: '' })); return; }
+    setForm(prev => ({ ...prev, [name]: value }));
   }
+  const campuri = form.tip_afacere ? campuriPentru(form.tip_afacere, form) : [];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!form.tip_afacere) { setEroareForm('Alege tipul afacerii.'); return; }
+    const lipsa = campuri.filter(c => !c.optional && !String(form[c.name] ?? '').trim() && !(c.tip === 'select' && c.options?.length));
+    if (lipsa.length) { setEroareForm(`Completează: ${lipsa.map(c => c.label.toLowerCase()).join(', ')}.`); return; }
     const params = new URLSearchParams();
-    Object.entries(form).forEach(([k, v]) => { if (v) params.set(k, v); });
+    const permise = new Set(['tip_afacere', ...campuri.map(c => c.name)]);
+    Object.entries(form).forEach(([k, v]) => { if (v && permise.has(k)) params.set(k, v); });
+    // selecturile rămase pe prima opțiune trimit și ele valoarea
+    campuri.forEach(c => { if (c.tip === 'select' && !form[c.name] && c.options?.length) params.set(c.name, c.options[0].v); });
     
     // Save to localStorage for checkout
     localStorage.setItem('pendingSimParams', params.toString());
@@ -152,19 +176,8 @@ export default function LandingPage() {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const getTipAfacereHint = () => {
-    switch (form.tip_afacere) {
-      case 'restaurant': return 'Avem date reale de chirie și salarii pentru 8 orașe din România';
-      case 'salon': return 'Posturi, servicii și programări; valorile de pornire sunt estimări pe care le ajustezi';
-      case 'pensiune': return 'Camere, tarife, grad de ocupare pe luni; valorile de pornire sunt estimări pe care le ajustezi';
-      case 'constructii': return 'Echipe, lucrări, materiale și subcontractori; valorile de pornire sunt estimări pe care le ajustezi';
-      case 'spalatorie_auto': return 'Boxe self-service sau cu personal, spălări pe zi, apă și chimicale; suprafața e cea a terenului';
-      case 'magazin_online': return 'Conversie, reclame, retururi și curier; vezi imediat cât rămâne dintr-o comandă. Suprafața o poți lăsa goală dacă nu ai depozit';
-      case 'retail': return 'Scrie la „Concept” ce fel de magazin e (proximitate, băcănie, pet shop, plafar, neperisabile); îl poți schimba apoi în dashboard';
-      case 'agentie_turism': return 'Intermediară sau organizatoare, cu vitrină sau online; comisioane și calculator de excursii';
-      default: return '';
-    }
-  };
+  const getTipAfacereHint = () => HINT_DOMENIU[form.tip_afacere] ?? '';
+
 
   const hint = getTipAfacereHint();
 
@@ -251,55 +264,26 @@ export default function LandingPage() {
                 )}
               </div>
 
-              <div style={styles.field}>
-                <label style={styles.label} htmlFor="nume_local">Numele localului / brandul <span style={styles.optional}>(opțional)</span></label>
-                <input id="nume_local" name="nume_local" type="text" value={form.nume_local}
-                  onChange={handleChange} placeholder="ex. La Bunica" style={styles.input} />
-              </div>
-
-              <div style={styles.field}>
-                <label style={styles.label} htmlFor="concept">Concept <span style={styles.optional}>(opțional)</span></label>
-                <input id="concept" name="concept" type="text" value={form.concept}
-                  onChange={handleChange} placeholder="ex. Bistro italian" style={styles.input} />
-              </div>
-
-              <div style={styles.field}>
-                <label style={styles.label} htmlFor="localitate">Localitate</label>
-                <input id="localitate" name="localitate" type="text" value={form.localitate}
-                  onChange={handleChange} placeholder="ex. Cluj-Napoca" required style={styles.input} />
-              </div>
-
-              <div style={styles.field}>
-                <label style={styles.label} htmlFor="tip_zona">Tip zonă</label>
-                <select id="tip_zona" name="tip_zona" value={form.tip_zona}
-                  onChange={handleChange} required style={styles.select}>
-                  <option value="" disabled>Selectează zona</option>
-                  <option value="centru">Centru</option>
-                  <option value="rezidential">Cartier rezidențial</option>
-                  <option value="industrial">Zonă industrială</option>
-                  <option value="periferie">Periferie</option>
-                </select>
-              </div>
-
-              <div style={styles.field}>
-                <label style={styles.label} htmlFor="buget">Buget disponibil</label>
-                <div style={styles.inputWrapper}>
-                  <input id="buget" name="buget" type="number" value={form.buget}
-                    onChange={handleChange} placeholder="ex. 150000" required min={0}
-                    style={{ ...styles.input, ...styles.inputWithSuffix }} />
-                  <span style={styles.suffix}>lei</span>
+              {!form.tip_afacere && <p style={styles.hintText}>Alege tipul afacerii; întrebările se potrivesc domeniului ales.</p>}
+              {campuri.map(c => (
+                <div key={c.name} style={styles.field}>
+                  <label style={styles.label} htmlFor={c.name}>{c.label}{c.optional && <> <span style={styles.optional}>(opțional)</span></>}</label>
+                  {c.tip === 'select' ? (
+                    <select id={c.name} name={c.name} value={form[c.name] || c.options?.[0]?.v || ''} onChange={handleChange} style={styles.select}>
+                      {c.options?.map(o => <option key={o.v} value={o.v}>{o.t}</option>)}
+                    </select>
+                  ) : c.suffix ? (
+                    <div style={styles.inputWrapper}>
+                      <input id={c.name} name={c.name} type={c.tip} value={form[c.name]} onChange={handleChange} placeholder={c.placeholder} min={0}
+                        style={{ ...styles.input, ...styles.inputWithSuffix }} />
+                      <span style={styles.suffix}>{c.suffix}</span>
+                    </div>
+                  ) : (
+                    <input id={c.name} name={c.name} type={c.tip} value={form[c.name]} onChange={handleChange} placeholder={c.placeholder} style={styles.input} />
+                  )}
                 </div>
-              </div>
-
-              <div style={styles.field}>
-                <label style={styles.label} htmlFor="suprafata">Suprafață <span style={styles.optional}>(opțional)</span></label>
-                <div style={styles.inputWrapper}>
-                  <input id="suprafata" name="suprafata" type="number" value={form.suprafata}
-                    onChange={handleChange} placeholder="ex. 90" min={0}
-                    style={{ ...styles.input, ...styles.inputWithSuffix }} />
-                  <span style={styles.suffix}>mp</span>
-                </div>
-              </div>
+              ))}
+              {eroareForm && <p role="alert" style={{ ...styles.hintText, color: '#b91c1c', gridColumn: '1 / -1' }}>{eroareForm}</p>}
 
               <div style={styles.formSubmitWrap}>
                 <button type="submit" className="btn-accent" style={styles.submitBtn}>

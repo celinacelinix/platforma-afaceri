@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 import type { CapitolCfg, Bloc } from './CapitolBlocuri';
 import cfgDet from '@/configs/restaurant.detaliat.json';
 import { GRUPURI_GHID } from '@/lib/ghidLocal';
-import { Finantare, Verdict, rataLunara, serieCuFinantare, proiectie36, peAni } from '@/lib/decizie';
+import { type LunaProiectie, Finantare, Verdict, rataLunara, serieCuFinantare, proiectie36, peAni } from '@/lib/decizie';
 import type { Canale } from '@/lib/canale';
 import type { InfoPlan } from '@/app/dashboard/InfoPlan';
 import { ZONE_PERSONAL } from '@/lib/financiar';
@@ -109,7 +109,8 @@ export default function PlanDocument(props: {
   const chirie = props.cheltuieli.filter(c => c.tip === 'fix' && /^(chirie|taxă loc)/i.test(c.nume.trim())).reduce((a, c) => a + c.valoare, 0);
   const regim = (props.taxe?.regim === 'micro' ? 'micro' : 'profit') as 'micro' | 'profit';
   const cotaImp = props.taxe?.cotaImpozit ?? 16;
-  const luni = proiectie36({ rez, personalCost: persCost, chirie, rampaLuni: props.rampaLuni ?? 3, clientiZi: props.clientiZi ?? Number(r.clientiZiFinal) ?? 0, canale: props.canale, regim, cotaImpozit: cotaImp });
+  const luniAgro = r.luniProiectie as LunaProiectie[] | undefined;
+  const luni = luniAgro ? luniAgro.slice(0, 36) : proiectie36({ rez, personalCost: persCost, chirie, rampaLuni: props.rampaLuni ?? 3, clientiZi: props.clientiZi ?? Number(r.clientiZiFinal) ?? 0, canale: props.canale, regim, cotaImpozit: cotaImp });
   const ani = peAni(luni);
   // dobanda si principal pe ani, din graficul de rambursare
   const rata = rataLunara(fin.credit, fin.dobanda, fin.ani);
@@ -120,7 +121,10 @@ export default function PlanDocument(props: {
   const depozit = props.investitie.filter(l => /depozit|garanție/i.test(l.nume)).reduce((a, l) => a + l.valoare, 0);
   const amortizabil = Math.max(0, totalInv - depozit);
   const amortAn = amortizabil / 5;
-  const ani5 = [...ani, { ...ani[2], an: 4 }, { ...ani[2], an: 5 }];
+  const ani5 = luniAgro && luniAgro.length >= 60
+    ? [0, 1, 2, 3, 4].map(a => { const sl = luniAgro.slice(a * 12, a * 12 + 12); const t = (k: keyof LunaProiectie) => sl.reduce((x, y) => x + (y[k] as number), 0);
+        return { an: a + 1, venit: t('venit'), marfa: t('marfa'), personal: t('personal'), chirie: t('chirie'), alte: t('alte'), profitBrut: t('profitBrut'), impozit: t('impozit'), profitNet: t('profitNet') }; })
+    : [...ani, { ...ani[2], an: 4 }, { ...ani[2], an: 5 }];
   const pl = ani5.map((a, k) => {
     const pb = a.profitBrut - credAn[k].dob - amortAn;
     const imp = regim === 'micro' ? a.venit * cotaImp / 100 : Math.max(0, pb) * cotaImp / 100;
@@ -143,7 +147,7 @@ export default function PlanDocument(props: {
   const roi = totalInv > 0 ? (pl[1].net / totalInv) * 100 : 0;
   const dscr = rata > 0 ? (pl[1].numerarNet + pl[1].dob) / (rata * 12) : null;
   const zileLuna = Math.round((props.program?.zile ?? 6) * 4.345);
-  const unit = (x: number) => U.per === 'lună' ? `${(x * zileLuna).toFixed(1).replace('.', ',')} ${U.plural} pe lună` : `${dom === 'restaurant' ? Math.round(x) : x.toFixed(1).replace('.', ',')} ${U.plural} pe zi`;
+  const unit = (x: number) => U.per === 'an' ? `${Math.round(x)} ${U.plural} pe an` : U.per === 'lună' ? `${(x * zileLuna).toFixed(1).replace('.', ',')} ${U.plural} pe lună` : `${dom === 'restaurant' ? Math.round(x) : x.toFixed(1).replace('.', ',')} ${U.plural} pe zi`;
   const grupuri = GRUPURI.map(g => ({ g, linii: props.investitie.filter(l => l.grup === g.id) })).filter(x => x.linii.length > 0);
   const faraGrup = props.investitie.filter(l => !GRUPURI.some(g => g.id === l.grup));
 

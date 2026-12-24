@@ -1,5 +1,5 @@
 'use client';
-import { ETICHETE, UNITATE, type DomeniuDash } from '@/lib/domenii';
+import { ETICHETE, UNITATE, SCENARII, type DomeniuDash } from '@/lib/domenii';
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
@@ -233,7 +233,7 @@ export function Chapter7({
       { label: 'Venit estimat pe lună', value: lei(venitLunar) },
     ],
     meniu: [
-      { label: ETICHETE[domeniu].volum, value: UNITATE[domeniu].per === 'lună' ? (clientiZi * zileLucrateLuna(program)).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
+      { label: ETICHETE[domeniu].volum, value: UNITATE[domeniu].per === 'an' ? fmt(Math.round(Number(rez.clientiZiFinal) || 0)) : UNITATE[domeniu].per === 'lună' ? (clientiZi * zileLucrateLuna(program)).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
       { label: ETICHETE[domeniu].pret, value: `${pretMediu.toFixed(0)} lei` },
       { label: domeniu === 'restaurant' ? 'Cost marfă' : 'Cost direct pe unitate', value: `${foodCostPct.toFixed(0)}%`, tone: foodCostPct > (domeniu === 'restaurant' ? 40 : 100) ? 'bad' : undefined, sub: 'din preț' },
       { label: 'Venit pe lună', value: lei(venitLunar), tone: 'acc' },
@@ -253,7 +253,7 @@ export function Chapter7({
       { label: 'Cel mai mic sold', value: lei(cashMinim), tone: cashMinim >= 0 ? 'ok' : 'bad' },
       { label: 'Primul profit în luna', value: lunaBe == null ? 'nu apare' : String(lunaBe) },
       { label: 'Investiția se recuperează în', value: lunaRec == null ? 'peste 3 ani' : `${lunaRec} luni` },
-      { label: 'Prag de rentabilitate', value: pragRupere == null ? '–' : `${Math.round(pragRupere)} clienți/zi`, sub: `tu ai estimat ${Math.round(clientiZi)}` },
+      { label: 'Prag de rentabilitate', value: pragRupere == null ? '–' : domeniu === 'restaurant' ? `${Math.round(pragRupere)} clienți/zi` : UNITATE[domeniu].per === 'an' ? fmt(Math.round(pragRupere)) : UNITATE[domeniu].per === 'lună' ? `${(pragRupere * zileLucrateLuna(program)).toFixed(1).replace('.', ',')} ${UNITATE[domeniu].plural}/lună` : `${Math.round(pragRupere)} ${UNITATE[domeniu].plural}/zi`, sub: domeniu === 'agro' ? `tu ai estimat ${fmt(Math.round(Number(rez.clientiZiFinal) || 0))}` : `tu ai estimat ${Math.round(clientiZi)}` },
     ],
   };
   const urmator = CH7_TABS[CH7_TABS.findIndex(t => t.id === activeTab) + 1];
@@ -445,13 +445,13 @@ export function Chapter7({
             />
           )}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6, margin: '0 0 10px' }}>
-            {([['pesimist', 'Mai puțini clienți', '−32%'], ['realist', 'Estimarea ta', ''], ['optimist', 'Mai mulți clienți', '+25%']] as const).map(([id, t, n]) => (
+            {([['pesimist', SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].btnProst, ''], ['realist', 'Estimarea ta', ''], ['optimist', SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].btnBun, '']] as const).map(([id, t, n]) => (
               <button key={id} type="button" onClick={() => setCfScen(id)} className={`t7${cfScen === id ? ' on' : ''}`}>
                 <span className="t7l" style={{ whiteSpace: 'normal', textAlign: 'center' }}>{t}{n ? ` (${n})` : ''}</span>
               </button>
             ))}
           </div>
-          <CashFlowChart titlu={`Bani în cont, lună cu lună (${cfScen === 'realist' ? 'estimarea ta' : cfScen === 'pesimist' ? 'cu 32% mai puțini clienți' : 'cu 25% mai mulți clienți'}${finantare.credit + finantare.alteSurse > 0 ? ', cu finanțarea inclusă' : ''})`}
+          <CashFlowChart titlu={`Bani în cont, lună cu lună (${cfScen === 'realist' ? 'estimarea ta' : cfScen === 'pesimist' ? SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].prost : SCENARII[domeniu === 'agro' ? 'agro' : 'implicit'].bun}${finantare.credit + finantare.alteSurse > 0 ? ', cu finanțarea inclusă' : ''})`}
             serie={serieCuFinantare(((cfScen === 'realist' ? rez : (calcCu ? calcCu({ scen: cfScen }) : rez)).serieCash as CashPoint[]) || [], finantare) as CashPoint[]} />
           {renderBlurred(<SensitivitateSection rows={(rez.sensibilitate as SensRow[]) ?? []} />)}
         </div>

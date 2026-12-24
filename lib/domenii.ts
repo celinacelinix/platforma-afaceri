@@ -5,10 +5,16 @@ export type Domeniu = { id: string; nume: string; grup: string; stare: 'activ' |
 export const PLATA_ACTIVA = false;
 
 // Domeniile care au dashboard propriu
-export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii' | 'magazin' | 'agentie' | 'retail';
+// Scenariile, pe domeniu
+export const SCENARII: Record<'implicit' | 'agro', { prost: string; bun: string; btnProst: string; btnBun: string }> = {
+  implicit: { prost: 'cu 32% mai puțini clienți', bun: 'cu 25% mai mulți clienți', btnProst: 'Mai puțini clienți (−32%)', btnBun: 'Mai mulți clienți (+25%)' },
+  agro: { prost: 'an secetos și preț mic, fără sprijin', bun: 'an bun, randament mai mare', btnProst: 'An secetos, preț mic', btnBun: 'An bun' },
+};
+export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii' | 'magazin' | 'agentie' | 'retail' | 'agro';
 export function domeniuDin(tip: string | null | undefined): DomeniuDash {
   const t = String(tip || '');
   if (/agenti.*turism|turism.*agenti/i.test(t)) return 'agentie';
+  if (/agro|ferm[aă]|agricult|apicult|pepinier|legumicult/i.test(t)) return 'agro';
   if (/retail|fizic|proximitate|b[aă]c[aă]nie|pet ?shop|plafar|neperisabil|minimarket/i.test(t)) return 'retail';
   if (/magazin|e-?commerce|dropship/i.test(t)) return 'magazin';
   if (/pensiun|cazare/i.test(t)) return 'pensiune';
@@ -18,10 +24,10 @@ export function domeniuDin(tip: string | null | undefined): DomeniuDash {
   return 'restaurant';
 }
 // Cum se numește „unitatea” vândută, pentru etichete (constructii: pe lună)
-export const UNITATE: Record<DomeniuDash, { plural: string; per: 'zi' | 'lună' }> = {
+export const UNITATE: Record<DomeniuDash, { plural: string; per: 'zi' | 'lună' | 'an' }> = {
   restaurant: { plural: 'clienți', per: 'zi' }, pensiune: { plural: 'camere ocupate', per: 'zi' }, salon: { plural: 'programări', per: 'zi' },
   spalatorie: { plural: 'spălări', per: 'zi' }, constructii: { plural: 'lucrări', per: 'lună' },
-  magazin: { plural: 'comenzi', per: 'zi' }, agentie: { plural: 'rezervări', per: 'lună' }, retail: { plural: 'bonuri', per: 'zi' },
+  magazin: { plural: 'comenzi', per: 'zi' }, agentie: { plural: 'rezervări', per: 'lună' }, retail: { plural: 'bonuri', per: 'zi' }, agro: { plural: 'randament (kg sau buc pe unitate)', per: 'an' },
 };
 // Etichete pe domeniu, pentru Planul financiar
 export const ETICHETE: Record<DomeniuDash, { volum: string; pret: string; marfa: string; pas0: string; titlu: string; personal: string }> = {
@@ -32,6 +38,7 @@ export const ETICHETE: Record<DomeniuDash, { volum: string; pret: string; marfa:
   constructii: { volum: 'Lucrări pe lună', pret: 'Valoare medie lucrare', marfa: 'Materiale', pas0: 'Firma ta', titlu: 'Planul firmei tale de construcții', personal: 'Echipele le setezi în Firma ta și în Venituri; apasă „Propune echipa” după ce le schimbi.' },
   magazin: { volum: 'Comenzi pe zi', pret: 'Încasat pe comandă (după retururi)', marfa: 'Produse, curier, ambalaj și reclame', pas0: 'Magazinul tău', titlu: 'Planul magazinului tău online', personal: 'Echipa crește cu numărul de comenzi; apasă „Propune echipa” după ce schimbi traficul în Venituri.' },
   retail: { volum: 'Bonuri pe zi', pret: 'Bon mediu', marfa: 'Marfă (cost de achiziție și pierderi)', pas0: 'Magazinul tău', titlu: 'Planul magazinului tău', personal: 'Casierii se calculează din bonuri pe oră și program; apasă „Propune echipa” după ce le schimbi.' },
+  agro: { volum: 'Randament pe unitate, pe an', pret: 'Preț de vânzare (lei pe kg sau bucată)', marfa: 'Inputuri și lucrări (semințe, tratamente, recoltare)', pas0: 'Ferma ta', titlu: 'Planul fermei tale', personal: 'Aici pui oamenii angajați permanent; sezonierii sunt în calendarul lucrărilor, din Venituri.' },
   agentie: { volum: 'Rezervări pe lună', pret: 'Câștig mediu pe rezervare', marfa: 'Cost direct', pas0: 'Agenția ta', titlu: 'Planul agenției tale de turism', personal: 'Agenții îi setezi în Agenția ta; apasă „Propune echipa” după ce îi schimbi.' },
 };
 export const PRET_PRIMUL = 149;
@@ -59,7 +66,7 @@ export const DOMENII: Domeniu[] = [
   { id: 'spalatorie_auto', nume: 'Spălătorie auto', grup: 'Auto', stare: 'activ', descriere: 'Self-service sau cu personal: boxe, spălări, apă și chimicale, avize de mediu.' },
   { id: 'atelier', nume: 'Atelier de mobilier / tâmplărie', grup: 'Producție', stare: 'curand', descriere: '' },
   { id: 'constructii', nume: 'Firmă de construcții și renovări', grup: 'Servicii', stare: 'activ', descriere: 'Echipe, lucrări cu durată și valoare, materiale, subcontractori, scule și mașini.' },
-  { id: 'ferma', nume: 'Fermă vegetală / solarii', grup: 'Agricultură', stare: 'curand', descriere: '' },
+  { id: 'agro', nume: 'Fermă (culturi mari, legume, arbuști, apicultură, pepinieră)', grup: 'Agricultură', stare: 'activ', descriere: 'Calendarul lucrărilor, recolta și încasările pe luni, ani până la rod, arendă, sprijin, procesare.' },
   { id: 'magazin_online', nume: 'Magazin online', grup: 'Comerț', stare: 'activ', descriere: 'Stoc, dropshipping sau brand propriu: conversie, reclame, retururi, curier.' },
   { id: 'agentie_turism', nume: 'Agenție de turism', grup: 'Turism', stare: 'activ', descriere: 'Intermediară sau organizatoare, cu vitrină sau online: comisioane și calculator de excursii.' },
 ];
