@@ -93,3 +93,8 @@
   .t7n { width: 20px; height: 20px; font-size: 0.6875rem; }
   .t7l { font-size: 0.75rem; }
 }
+
+/* Variantă salvată deschisă: totul e doar de citit */
+.blocat input, .blocat select, .blocat textarea { pointer-events: none !important; background: #f8fafc !important; color: #475569 !important; }
+.blocat button:not(.t7):not(.permis):not(.next-step) { pointer-events: none !important; opacity: 0.45; }
+.blocat details > summary { pointer-events: auto; }

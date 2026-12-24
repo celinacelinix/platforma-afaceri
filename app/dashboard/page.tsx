@@ -1,6 +1,8 @@
 'use client';
 
 import { Ghid } from './Ghid';
+import { VarianteBar } from './Variante';
+import { Varianta, listeazaVariante, citesteVarianta, salveazaVarianta, LOCURI_INCLUSE } from '@/lib/variante';
 import { LocalTau } from './LocalTau';
 import { LocalCfg, localImplicit, normalizeazaLocal, GRUPURI_GHID, ROTATII_MAX } from '@/lib/ghidLocal';
 import { conceptKey } from '@/lib/financiar';
@@ -55,6 +57,7 @@ function DashboardInner() {
   const localitateParam = params.get('localitate')  || '';
   const tipAfacereParam = params.get('tip_afacere') || 'restaurant';
   const proiectIdParam = params.get('proiect_id') || null;
+  const variantaParam = params.get('varianta') || null;
 
   const [buget, setBuget] = useState(bugetParam);
   const [suprafata, setSuprafata] = useState(suprafataParam);
@@ -113,6 +116,9 @@ function DashboardInner() {
   const [proiectId, setProiectId] = useState<string | null>(proiectIdParam);
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const [loaded, setLoaded] = useState(false);
+  const [blocata, setBlocata] = useState<Varianta | null>(null);
+  const [variante, setVariante] = useState<Varianta[]>([]);
+  const [locuriVariante, setLocuriVariante] = useState(LOCURI_INCLUSE);
   const [chaptersData, setChaptersData] = useState<Record<number, { formData: any, assembledData: any, isSaved: boolean }>>({});
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -289,6 +295,13 @@ function DashboardInner() {
       setLoaded(true);
     };
 
+    if (variantaParam) {
+      citesteVarianta(proiectIdParam, variantaParam, !!proiectIdParam).then(v => {
+        if (v) { applyState(v.stare); setBlocata(v); setLoaded(true); }
+        else fallbackLocal();
+      });
+      return;
+    }
     if (!proiectIdParam) {
       fallbackLocal();
       return;
@@ -301,6 +314,7 @@ function DashboardInner() {
           return;
         }
         const s = data.state as Record<string, unknown>;
+        setLocuriVariante(LOCURI_INCLUSE + (Number((data as { locuri_extra?: number }).locuri_extra) || 0));
         applyState(s);
         localStorage.setItem('proiect_curent', JSON.stringify(s));
         setLoaded(true);
@@ -382,7 +396,7 @@ function DashboardInner() {
 
   // ── Auto-save debounce (3s after any data change) ──
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || blocata) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
       doSave();
@@ -392,7 +406,16 @@ function DashboardInner() {
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData, meniu, cheltuieli, stocuri, clientiZi, pierderiPct,
-      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, loaded, proiectId]);
+      rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu, tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg, loaded, proiectId, blocata]);
+
+  // ── Variante salvate ──
+  useEffect(() => { if (loaded) listeazaVariante(proiectId, !!(user && proiectId)).then(setVariante); }, [loaded, proiectId, user]);
+  const stareCurenta = () => ({
+    buget, suprafata, concept, localitate, tipAfacere, descriere, chaptersData,
+    meniu, cheltuieli, stocuri, clientiZi, pierderiPct, rampaMuni, preDeschidereMuni, angajati, salariuMediu, scenariu,
+    tipZona, personal, investitie, taxeSetari, produse, numeLocal, program, canale, finantare, capacitate, infoPlan, localCfg,
+  });
+  const urlFara = (cheie: string) => { const u = new URL(window.location.href); u.searchParams.delete(cheie); return u.pathname + u.search; };
 
   const onConfirmMission = (key: string, val: number) => {
     setMissionStatus(prev => ({ ...prev, [key]: 'verificat' }));
@@ -598,7 +621,23 @@ function DashboardInner() {
         </div>
 
         {/* Main content */}
-        <main style={lay.content}>
+        <main style={lay.content} className={blocata ? 'blocat' : undefined}>
+          <div style={{ maxWidth: 960, margin: '0 auto', padding: '16px 28px 0', boxSizing: 'border-box' }} className="ghid-wrap">
+            <VarianteBar variante={variante} locuri={locuriVariante} blocata={blocata}
+              sugestieTitlu={`${concept || tipAfacere} cu ${personal.reduce((a, x) => a + x.nr, 0)} angajați, investiție ${Math.round(investitie.reduce((a, l) => a + l.valoare, 0) / 1000)} mii lei`}
+              onSalveaza={async (titlu) => {
+                const r = await salveazaVarianta(proiectId, !!(user && proiectId), user?.id ?? null, titlu, stareCurenta(), {
+                  venit: Number(rez.venitLunar) || 0, profit: Number(rez.profitNet) || 0, investitie: investitie.reduce((a, l) => a + l.valoare, 0),
+                  angajati: personal.reduce((a, x) => a + x.nr, 0), clientiZi,
+                }, locuriVariante);
+                if (!r.ok) return r.motiv;
+                setVariante(v => [...v, r.v]);
+                return null;
+              }}
+              onDeschide={(v) => { const u = new URL(window.location.href); u.searchParams.set('varianta', v.id); window.location.href = u.pathname + u.search; }}
+              onInapoi={() => { window.location.href = urlFara('varianta'); }}
+              onPornesteDeAici={() => { setBlocata(null); window.history.replaceState(null, '', urlFara('varianta')); }} />
+          </div>
           <div className="ghid-wrap" style={{ maxWidth: 960, margin: '0 auto', padding: '16px 28px 0', boxSizing: 'border-box' }}>
             <Ghid capitolActiv={activeChapter} completate={narrativeChapters.filter(n => chapterCompletion[n]).length} total={narrativeChapters.length}
               mergi={(n: number) => { if (n === 2) { const urm = narrativeChapters.find(x => !chapterCompletion[x]); setActiveChapter(urm ?? 2); } else setActiveChapter(n); }}
