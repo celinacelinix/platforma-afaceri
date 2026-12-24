@@ -1,3 +1,4 @@
+/** @jsxImportSource @/lib/jsx */
 'use client';
 
 import { tx } from '@/lib/continut';

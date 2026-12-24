@@ -34,13 +34,23 @@ let activ: ContinutDom = GOL;
 export const setDomeniuActiv = (tip: string | null | undefined) => { activ = CONTINUT[String(tip || '').toLowerCase()] ?? GOL; };
 export const continutActiv = () => activ;
 
-// Text cu înlocuire: cheia e textul din cod. '' = ascuns.
-export function tx(s: string): string {
-  const w = globalThis as { __TX?: Set<string> };
-  if (w.__TX) w.__TX.add(s);
-  const r = activ.texte?.[s];
-  return r === undefined ? s : r;
+// Text cu înlocuire: cheia e textul din cod. '' = ascuns. Numerele calculate sunt în cheie ca {1}, {2}.
+const NR = /\d+(?:[.,]\d+)*/g;
+export const cheieText = (s: string): string => { let i = 0; return s.replace(NR, () => `{${++i}}`); };
+export const miez = (s: string) => s.trim().replace(/\s*[▼▲▾▸✓]+$/u, '');
+export function traduce(s: string): string {
+  const t = activ.texte; if (!t) return s;
+  const pune = (v: string) => { const n = s.match(NR) ?? []; return v.replace(/\{(\d+)\}/g, (x, i) => n[Number(i) - 1] ?? ''); };
+  const cauta = (x: string) => { const e = t[x]; if (e !== undefined) return e; if (!/\d/.test(x)) return undefined; const v = t[cheieText(x)]; return v === undefined ? undefined : pune(v); };
+  const r = cauta(s); if (r !== undefined) return r;
+  const c = miez(s); if (c === s || !c) return s; // spațiile și semnele de la capete (▼, ✓) nu contează
+  const r2 = cauta(c); return r2 === undefined ? s : r2 === '' ? '' : s.replace(c, () => r2);
 }
+export const tx = traduce;
+const noteaza = (fel: 'inv' | 'ech' | 'ch', l: { id: string | number }[]) => { // doar pentru scripts/admin/aduna-texte.js
+  const w = (globalThis as { __TXREC?: Record<string, Record<string, unknown>> }).__TXREC;
+  if (w) for (const x of l) w[fel][x.id] ??= x;
+};
 
 // ---- variante ----
 export const cheieVar = (d: ContinutDom, k: string) => d.nou ? `${d.id}__${k}` : k;
@@ -62,16 +72,19 @@ export const modelStd = <T extends object>(baza: T): T => {
 // ---- liste ----
 const curat = (m: Mod) => Object.fromEntries(Object.entries(m).filter(([k, v]) => k !== 'ascuns' && v !== undefined && v !== null && v !== ''));
 export function cuInv<T extends { id: string; nume: string; cant?: number; pu?: number; valoare: number }>(l: T[]): T[] {
+  noteaza('inv', l);
   const c = activ.investitie; if (!c) return l;
   const r = l.filter(x => !c.mod?.[x.id]?.ascuns).map(x => { const m = c.mod?.[x.id]; if (!m) return x; const y = { ...x, ...curat(m) } as T; return { ...y, valoare: Math.round((y.cant ?? 1) * (y.pu ?? y.valoare)) }; });
   return [...r, ...(c.noi ?? []).map(n => ({ id: 'g_' + n.id, grup: n.grup, nume: n.nume, cant: n.cant, pu: n.pu, unitate: 'buc', valoare: Math.round(n.cant * n.pu), origine: 'estimat', nota: n.nota ?? 'Estimare.' }) as unknown as T)];
 }
 export function cuEchipa<T extends { id: string; nume: string; nr: number; brut: number }>(l: T[]): T[] {
+  noteaza('ech', l);
   const c = activ.echipa; if (!c) return l;
   return [...l.filter(x => !c.mod?.[x.id]?.ascuns).map(x => c.mod?.[x.id] ? { ...x, ...curat(c.mod[x.id]) } as T : x),
     ...(c.noi ?? []).map(n => ({ id: n.id, nume: n.nume, nr: n.nr, brut: n.brut, origine: 'estimat', zona: 'altele', nota: n.nota }) as unknown as T)];
 }
 export function cuChelt<T extends { id: number; nume: string; valoare: number }>(l: T[]): T[] {
+  noteaza('ch', l);
   const c = activ.cheltuieli; if (!c) return l;
   return [...l.filter(x => !c.mod?.[x.id]?.ascuns).map(x => c.mod?.[x.id] ? { ...x, ...curat(c.mod[x.id]) } as T : x),
     ...(c.noi ?? []).map((n, i) => ({ id: 97000 + i, nume: n.nume, categorie: 'operational', valoare: n.valoare, tip: n.tip ?? 'fix', origine: 'estimat', nota: n.nota ?? 'Estimare.' }) as unknown as T)];

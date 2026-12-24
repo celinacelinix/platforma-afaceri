@@ -1,3 +1,4 @@
+/** @jsxImportSource @/lib/jsx */
 import './redesign.css';
 
 export default function DashboardLayout({ children }: LayoutProps<'/dashboard'>) {

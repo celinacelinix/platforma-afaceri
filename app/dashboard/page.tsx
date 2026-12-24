@@ -1,3 +1,4 @@
+/** @jsxImportSource @/lib/jsx */
 'use client';
 
 import { setDomeniuActiv, modelStd, cuChelt, cuEchipa, continutActiv, cheiVizibile, capitoleDomeniu } from '@/lib/continut';

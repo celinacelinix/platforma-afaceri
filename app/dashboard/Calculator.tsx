@@ -1,3 +1,4 @@
+/** @jsxImportSource @/lib/jsx */
 'use client';
 import { etichete, UNITATE, scenarii as scenariiDom, arePropriu, type DomeniuDash } from '@/lib/domenii';
 import type { LunaProiectie } from '@/lib/decizie';
