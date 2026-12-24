@@ -1,5 +1,6 @@
 // Ghidul "Localul tău": întrebări despre spațiu -> listă de investiție generată.
 // TOATE prețurile de aici sunt estimări orientative ale platformei (nu oferte, nu surse verificate).
+import { cuInv } from './continut';
 import type { LinieInvestitie } from './financiar';
 
 export type TipSpatiu = 'nou' | 'renovare_restaurant' | 'renovare_alt' | 'amenajat';
@@ -272,7 +273,7 @@ export function genereazaInvestitie(c: LocalCfg, o: { locuriSala: number; mese: 
   add('detergenti', 'siguranta', 'Detergenți și dezinfectanți avizați (stoc inițial)', 1, 1200, 'Estimare.');
   add('psi', 'siguranta', 'Stingătoare, trusă de prim ajutor, semnalizare', 1, Math.max(800, Math.ceil(mp / 50) * 300), 'Numărul de stingătoare îl stabilește evaluarea PSI.');
 
-  return out.map(l => ({ ...l, valoare: Math.round((l.cant ?? 1) * (l.pu ?? 0)) })) as LinieInvestitie[];
+  return cuInv(out.map(l => ({ ...l, valoare: Math.round((l.cant ?? 1) * (l.pu ?? 0)) })) as LinieInvestitie[]);
 }
 
 export const ROTATII_MAX: Record<string, number> = { bistro: 3, fast_casual: 6, cafenea: 5, fine_dining: 1.5, pizzerie: 3, traditional: 2.5, livrari: 4, food_truck: 0 };

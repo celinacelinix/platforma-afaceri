@@ -1,12 +1,13 @@
 'use client';
 
+import { tx } from '@/lib/continut';
 import React from 'react';
 import { fmt } from './shared';
 import { Pas, AmNuAm, Num } from './Venituri';
 import { Misiuni, Alege, RezultatDeviz, aplicaDeviz, type GhidProps } from './DomeniuNou';
 import {
   ModelAgro, VariantaAgro, OpAgro, AgroCtx, CULTURI, NUME_VARIANTA, DESCRIERE_VARIANTA, UNITATE_NUME, INTREBARI_AGRO, LUNI_AGRO,
-  agroNou, tplDin, agroSerie, peAniAgro, agroRezultat, randamentEfectiv, opsActive, devizAgro, agroPersonal, GRUPURI_AGRO,
+  agroNou, grupuriAgro, bazaAgro, tplDin, agroSerie, peAniAgro, agroRezultat, randamentEfectiv, opsActive, devizAgro, agroPersonal, GRUPURI_AGRO,
 } from '@/lib/agro';
 
 const lei = (n: number) => `${fmt(Math.round(n))} lei`;
@@ -17,7 +18,7 @@ const grid = (min = 150): React.CSSProperties => ({ display: 'grid', gridTemplat
 const box: React.CSSProperties = { background: '#f8fafc', borderRadius: 12, padding: '10px 12px' };
 const btnAdd: React.CSSProperties = { border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '5px 10px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
 const btnDel: React.CSSProperties = { border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
-const Kpi = ({ t, v, c, s }: { t: string; v: string; c?: string; s?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div>{s && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{s}</div>}</div>;
+const Kpi = ({ t, v, c, s }: { t: string; v: string; c?: string; s?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{tx(t)}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div>{s && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{s}</div>}</div>;
 const LunaSel = ({ v, on, l }: { v: number; on: (n: number) => void; l: string }) => (
   <label><span style={{ fontSize: '0.75rem', color: '#6b7280' }}>{l}</span>
     <select value={v} onChange={e => on(Number(e.target.value))} style={inp}>{LUNI_AGRO.map((x, i) => <option key={x} value={i}>{x}</option>)}</select></label>
@@ -107,7 +108,7 @@ export function VenituriAgro({ m, setM, ctx }: { m: ModelAgro; setM: (m: ModelAg
           <Num l="Sprijin (subvenții) pe an, dacă știi suma" unit="lei" v={m.sprijinAn} on={v => setM({ ...m, sprijinAn: v })} />
           <LunaSel l="Luna în care îl primești" v={m.lunaSprijin} on={v => setM({ ...m, lunaSprijin: v })} />
         </div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Sprijinul e incert: nu-l punem în scenariul prost. Suma o afli de la APIA sau de la un consultant; platforma nu o estimează.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Sprijinul e incert: nu-l punem în scenariul prost. Suma o afli de la APIA sau de la un consultant; platforma nu o estimează.")}</p>
         {m.rod.length > 1 && <div style={{ marginTop: 12 }}>
           <div style={{ fontWeight: 700, fontSize: '0.875rem', marginBottom: 6 }}>Cât produce, pe ani (% din producția întreagă)</div>
           <div style={grid(90)}>{m.rod.map((x, i) => <Num key={i} l={`Anul ${i + 1}${i === m.rod.length - 1 ? ' și după' : ''}`} unit="%" v={Math.round(x * 100)} on={v => setM({ ...m, rod: m.rod.map((y, j) => j === i ? Math.max(0, Math.min(100, v)) / 100 : y) })} />)}</div>
@@ -163,7 +164,7 @@ export function VenituriAgro({ m, setM, ctx }: { m: ModelAgro; setM: (m: ModelAg
             <Num l={`Preț procesat, pe ${pr} de materie primă`} unit="lei" step={0.1} v={m.procesat.pret} on={v => setM({ ...m, procesat: { ...m.procesat, pret: v } })} />
             <Num l={`Cost procesare și ambalaj, pe ${pr}`} unit="lei" step={0.1} v={m.procesat.cost} on={v => setM({ ...m, procesat: { ...m.procesat, cost: v } })} />
           </div>
-          <p style={{ ...nota, margin: '8px 0 0' }}>Produsul procesat se vinde treptat, în 12 luni după recoltă: încasările vin mai rar, dar mai sus. Echipamentul intră în investiție când apeși „Pune totul în Planul financiar” din Pasul 0. Pentru procesare îți trebuie aviz sanitar-veterinar; întreabă la DSVSA.</p>
+          <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Produsul procesat se vinde treptat, în 12 luni după recoltă: încasările vin mai rar, dar mai sus. Echipamentul intră în investiție când apeși „Pune totul în Planul financiar” din Pasul 0. Pentru procesare îți trebuie aviz sanitar-veterinar; întreabă la DSVSA.")}</p>
         </>}
       </div>
 
@@ -201,7 +202,7 @@ export function VenituriAgro({ m, setM, ctx }: { m: ModelAgro; setM: (m: ModelAg
         </div>
         <p style={{ ...nota, margin: '8px 0 0' }}>Sume în lei. Anul 1 începe în {LUNI_AGRO[m.lunaStart]}, cu prima lucrare. Cel mai jos în cont: <strong>{lei(r.cashMinim)}</strong>, în luna {r.lunaCashMinim + 1}{r.lunaRecuperare != null ? `; investiția se recuperează în circa ${r.lunaRecuperare + 1} luni.` : '; investiția nu se recuperează în 5 ani.'}</p>
       </div>
-      <Misiuni n={8} lista={MISIUNI[m.varianta]} bife={m.misiuni} set={b => setM({ ...m, misiuni: b })} />
+      <Misiuni n={8} lista={MISIUNI[bazaAgro(m.varianta)]} bife={m.misiuni} set={b => setM({ ...m, misiuni: b })} />
     </div>
   );
 }
@@ -218,10 +219,10 @@ export function GhidAgro(p: GhidProps<ModelAgro>) {
   const intrebari = INTREBARI_AGRO[m.varianta].filter(q => !(q.id === 'irigatii' && m.cultura !== 'aronia'));
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Ferma ta</h2><p style={{ ...nota, margin: 0 }}>Alegi ce faci și răspunzi la câteva întrebări; platforma face investiția, calendarul lucrărilor și echipa. Cam 2 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Ferma ta</h2><p style={{ ...nota, margin: 0 }}>{tx("Alegi ce faci și răspunzi la câteva întrebări; platforma face investiția, calendarul lucrărilor și echipa. Cam 2 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Ce faci" />
-        <Alege<VariantaAgro> val={m.varianta} on={v => { setAplicat(false); setM(agroNou(v)); }} opt={(Object.keys(NUME_VARIANTA) as VariantaAgro[]).map(v => ({ v, t: NUME_VARIANTA[v], d: DESCRIERE_VARIANTA[v] }))} />
-        <p style={{ ...nota, margin: '8px 0 0' }}>Dacă schimbi, calendarul și cifrele pornesc de la zero.</p>
+        <Alege<VariantaAgro> val={m.varianta} on={v => { setAplicat(false); setM(agroNou(v)); }} opt={grupuriAgro().map(v => ({ v, t: NUME_VARIANTA[v], d: DESCRIERE_VARIANTA[v] }))} />
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Dacă schimbi, calendarul și cifrele pornesc de la zero.")}</p>
       </div>
       <div style={card}><Pas n={2} t="Cultura" />
         <Alege<string> val={m.cultura} on={v => { setAplicat(false); setM(agroNou(m.varianta, v, m.unitati, m.terenPropriu)); }} opt={CULTURI[m.varianta].map(c => ({ v: c.id, t: c.nume }))} />
@@ -234,8 +235,8 @@ export function GhidAgro(p: GhidProps<ModelAgro>) {
         <div style={{ display: 'grid', gap: 10 }}>
           {intrebari.map(q => (
             <div key={q.id} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px' }}>
-              <div style={{ fontWeight: 600, marginBottom: 2 }}>{q.t}</div>
-              <div style={{ fontSize: '0.8125rem', color: '#4b5563', marginBottom: 8 }}>{q.d}</div>
+              <div style={{ fontWeight: 600, marginBottom: 2 }}>{tx(q.t)}</div>
+              <div style={{ fontSize: '0.8125rem', color: '#4b5563', marginBottom: 8 }}>{tx(q.d)}</div>
               <AmNuAm val={!!m.raspunsuri[q.id]} on={v => set({ raspunsuri: { ...m.raspunsuri, [q.id]: v } })} da="Da" nu="Nu" />
             </div>
           ))}
@@ -246,7 +247,7 @@ export function GhidAgro(p: GhidProps<ModelAgro>) {
       </div>
       <RezultatDeviz linii={gen} grupuri={GRUPURI_AGRO} pastrat={pastrat} aplicat={aplicat} echipa={echipa} mergiLa={p.mergiLa}
         onAplica={() => { p.setInvestitie(aplicaDeviz(gen, p.investitie).filter(l => l.id !== 'depozit_chirie')); p.setPersonal(echipa); p.onCompletat(); setAplicat(true); }} />
-      <p style={{ ...nota, marginTop: -6 }}>Banii pentru lucrările din primul an (până la prima recoltă) nu sunt în investiție: îi vezi în Cash-flow, ca sumă minimă în cont.</p>
+      <p style={{ ...nota, marginTop: -6 }}>{tx("Banii pentru lucrările din primul an (până la prima recoltă) nu sunt în investiție: îi vezi în Cash-flow, ca sumă minimă în cont.")}</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 // Retail fizic: magazin de proximitate, băcănie, pet shop, plafar, magazin de produse neperisabile.
 // Se traduce în intrările motorului: bonuri pe zi × bon mediu, cost pe categorii (marjă), stocuri pe categorii (zile stoc, termen furnizori), pierderi.
 // TOATE valorile implicite (marje, zile de stoc, pierderi, bon mediu, prețuri echipamente) sunt estimări orientative ale platformei, nu surse verificate.
+import { cuInv, cuEchipa, varianteDin } from './continut';
 import type { LinieInvestitie, PostPersonal } from './financiar';
 import type { Nivel3 } from './modeleDomenii';
 
@@ -128,8 +129,20 @@ export function categoriiPentru(tip: TipRetail, r: Record<string, boolean>, exis
   const ids = new Set(baza.map(x => x.id));
   return [...baza.map(x => existente.find(e => e.id === x.id) ?? x), ...existente.filter(e => !ids.has(e.id) && e.id.startsWith('cat_'))];
 }
+const RASPUNSURI_TIP: Record<TipRetail, Record<string, boolean>> = { proximitate: { alcool: true, tutun: true, legume: true }, bacanie: { feliere: true, vin: true }, petshop: { acvaristica: true }, plafar: { suplimente: true, cosmetice: true }, neperisabile: { detergenti: true } };
+// tipul din cod de la care pornește o variantă adăugată din panou (pentru regulile de echipament)
+const BAZA_TIP: Record<string, TipRetail> = {};
+export const bazaTip = (t: TipRetail): TipRetail => BAZA_TIP[t] ?? t;
+export type VariantaRetail = { categorii: CategorieRetail[]; intrebari: Intrebare[]; raspunsuri: Record<string, boolean>; program: { zile: number; ore: number }; pornire: { bonuri: number; bon: number; termen: number; vitrine: number; mpAmenajare: number } };
+export const variantaRetail = (t: TipRetail): VariantaRetail => ({ categorii: CATEGORII_TIP[t], intrebari: INTREBARI[t], raspunsuri: RASPUNSURI_TIP[t], program: PROGRAM_TIP[t], pornire: PORNIRE[t] });
+for (const { cheie, baza, v } of varianteDin('retail')) {
+  const k = cheie as TipRetail, b = (baza in CATEGORII_TIP ? baza : 'proximitate') as TipRetail;
+  const m = { ...variantaRetail(b), ...(v.model as Partial<VariantaRetail> | undefined) };
+  CATEGORII_TIP[k] = m.categorii; INTREBARI[k] = m.intrebari; RASPUNSURI_TIP[k] = m.raspunsuri; PROGRAM_TIP[k] = m.program; PORNIRE[k] = m.pornire;
+  NUME_TIP[k] = v.nume || NUME_TIP[b]; if (k !== b) BAZA_TIP[k] = b;
+}
 export function retailNou(tip: TipRetail, mp?: number): ModelRetail {
-  const raspunsuri: Record<string, boolean> = tip === 'proximitate' ? { alcool: true, tutun: true, legume: true } : tip === 'bacanie' ? { feliere: true, vin: true } : tip === 'petshop' ? { acvaristica: true } : tip === 'plafar' ? { suplimente: true, cosmetice: true } : { detergenti: true };
+  const raspunsuri: Record<string, boolean> = { ...RASPUNSURI_TIP[tip] };
   const p = PORNIRE[tip];
   let categorii = categoriiPentru(tip, raspunsuri);
   // dacă spațiul e mic, scădem numărul de produse diferite cât să încapă pe rafturi
@@ -187,7 +200,7 @@ export function retailPersonal(m: ModelRetail, program: { zile: number; ore: num
   if (m.raspunsuri.grooming) p.push({ id: 'r_groomer', nume: 'Groomer', nr: 1, brut: 5000, origine: 'estimat', zona: 'altele' });
   if (m.raspunsuri.consultant) p.push({ id: 'r_consultant', nume: 'Consultant (farmacist / naturopat)', nr: 1, brut: 6500, origine: 'estimat', zona: 'altele' });
   if (m.raspunsuri.engros) p.push({ id: 'r_depozit', nume: 'Lucrător depozit / livrări', nr: 1, brut: 4500, origine: 'estimat', zona: 'ajutor' });
-  return p;
+  return cuEchipa(p);
 }
 
 export const GRUPURI_RETAIL = [
@@ -213,9 +226,9 @@ export function devizRetail(m: ModelRetail, mp: number, zileLuna: number, progra
   }
   add('rafturi', 'mobilier', 'Rafturi tip gondolă și de perete', k.mlRaft, pick([450, 650, 1000]), `Pe metru de raft, pentru ${k.sku} de produse (circa 30 pe metru).`, 'ml');
   add('tejghea_casa', 'mobilier', 'Tejghea de casă', nrCase, pick([2500, 4000, 7000]), 'Una pe casă.');
-  add('cosuri', 'mobilier', 'Coșuri și cărucioare', 1, m.tip === 'proximitate' || m.tip === 'neperisabile' ? 2500 : 1000, 'Estimare.');
+  add('cosuri', 'mobilier', 'Coșuri și cărucioare', 1, bazaTip(m.tip) === 'proximitate' || bazaTip(m.tip) === 'neperisabile' ? 2500 : 1000, 'Estimare.');
   add('vitrine', 'frig', 'Vitrine și frigidere comerciale', m.vitrineFrig, 9000, 'Estimare pe bucată; verifică și consumul de curent.');
-  if (m.tip === 'proximitate') add('lada', 'frig', 'Ladă congelare', 1, 4500, 'Pentru înghețată și congelate.');
+  if (bazaTip(m.tip) === 'proximitate') add('lada', 'frig', 'Ladă congelare', 1, 4500, 'Pentru înghețată și congelate.');
   if (r.feliere) { add('vitrina_tejghea', 'frig', 'Vitrină frigorifică de tejghea', 1, 18000, 'Estimare.'); add('feliator', 'frig', 'Feliator profesional și cântar cu etichete', 1, 9000, 'Estimare.'); }
   if (r.cafea) add('rasnita', 'frig', 'Râșniță profesională de cafea', 1, 7000, 'Estimare.');
   if (r.paine) add('cuptor', 'frig', 'Cuptor pentru coacere pe loc (bake-off)', 1, 25000, 'Estimare; poate cere aviz sanitar separat.');
@@ -223,7 +236,7 @@ export function devizRetail(m: ModelRetail, mp: number, zileLuna: number, progra
   if (r.animale) add('custi', 'frig', 'Cuști și terarii pentru animale', 1, 6000, 'Estimare.');
   if (r.grooming) add('grooming', 'frig', 'Cadă, masă de toaletaj, uscător profesional', 1, 15000, 'Estimare.');
   if (r.engros) add('transpalet', 'frig', 'Transpalet și rafturi de depozit', 1, 9000, 'Estimare.');
-  if (m.tip === 'plafar' || m.tip === 'neperisabile' || m.tip === 'petshop') add('cantar', 'frig', 'Cântar comercial', 1, 1500, 'Pentru vrac.');
+  if (bazaTip(m.tip) === 'plafar' || bazaTip(m.tip) === 'neperisabile' || bazaTip(m.tip) === 'petshop') add('cantar', 'frig', 'Cântar comercial', 1, 1500, 'Pentru vrac.');
   add('case', 'casa', 'Casă de marcat cu scanner și cititor de card', nrCase, 3500, 'Pe casă.');
   add('gestiune', 'casa', 'Program de gestiune a stocurilor (instalare și preluare produse)', 1, 2000 + k.sku * 1, 'Introducerea codurilor durează; unele programe se plătesc lunar.');
   add('camere', 'casa', 'Camere video și sistem antifurt la ușă', 1, pick([4000, 7000, 12000]), 'Ajută la scăderea furturilor.');
@@ -232,5 +245,5 @@ export function devizRetail(m: ModelRetail, mp: number, zileLuna: number, progra
   add('acte', 'acte', 'Acte, avize (sanitar, sanitar-veterinar, primărie)', 1, (r.alcool ? 2500 : 0) + (r.animale ? 1500 : 0) + 1500, 'Depind de ce vinzi; întreabă la primărie, DSP și DSVSA.');
   add('srl', 'acte', 'Înființare firmă, acte și consultanță', 1, 1500, 'Estimare.');
   add('lansare', 'acte', 'Lansare (pliante, oferte de deschidere)', 1, 3000, 'Estimare.');
-  return out.map(l => ({ ...l, valoare: Math.round((l.cant ?? 1) * (l.pu ?? 0)) })) as LinieInvestitie[];
+  return cuInv(out.map(l => ({ ...l, valoare: Math.round((l.cant ?? 1) * (l.pu ?? 0)) })) as LinieInvestitie[]);
 }

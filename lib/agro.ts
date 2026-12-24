@@ -2,6 +2,7 @@
 // Calcul propriu, lună cu lună pe 5 ani: costurile vin în valuri după calendarul lucrărilor, încasările la recoltă (cu decalaj),
 // culturile perene au ani fără producție. Motorul general nu poate face asta (el repetă o lună „tip”).
 // TOATE valorile implicite (randamente, prețuri, costuri pe ha/mp/stup, ani până la rod) sunt estimări orientative ale platformei, nu surse verificate.
+import { cuInv, cuEchipa, varianteDin, continutActiv, cheieVar, type ContinutDom } from './continut';
 import type { LinieInvestitie, PostPersonal } from './financiar';
 
 export type VariantaAgro = 'cereale' | 'legume' | 'arbusti' | 'apicultura' | 'pepiniera';
@@ -147,16 +148,35 @@ const PASTORAL_RANDAMENT = 1.6;
 const INCALZIRE_RANDAMENT = 1.4;
 const MEC_PROPRII = 0.45; // cu utilaje proprii, lucrările mecanizate costă ~45% (motorină, reparații), estimare
 
+// Culturi modificate sau adăugate din panou. Cheia e „grup/cultură”; un domeniu nou primește grupurile lui.
+const BAZA_AGRO: Record<string, VariantaAgro> = {};
+export const bazaAgro = (v: VariantaAgro): VariantaAgro => BAZA_AGRO[v] ?? v;
+for (const { cheie, baza, v, nou } of varianteDin('agro')) {
+  const [gb, cb] = baza.split('/') as [VariantaAgro, string];
+  const dom = nou ? cheie.split('__')[0] + '__' : '', g = (dom + cheie.replace(dom, '').split('/')[0]) as VariantaAgro, id = cheie.split('/')[1];
+  const b = CULTURI[gb]?.find(c => c.id === cb) ?? CULTURI.cereale[0];
+  if (!CULTURI[g]) { CULTURI[g] = []; NUME_VARIANTA[g] = NUME_VARIANTA[gb]; DESCRIERE_VARIANTA[g] = DESCRIERE_VARIANTA[gb]; INTREBARI_AGRO[g] = INTREBARI_AGRO[gb]; BAZA_AGRO[g] = gb; }
+  const c = { ...b, ...(v.model as Partial<CulturaTpl> | undefined), id, nume: v.nume || b.nume };
+  const l = CULTURI[g].filter(x => x.id !== id); const poz = CULTURI[g].findIndex(x => x.id === id);
+  if (v.ascuns) { if (l.length) CULTURI[g] = l; } else if (poz >= 0) CULTURI[g] = CULTURI[g].map(x => x.id === id ? c : x); else CULTURI[g] = [...l, c];
+}
+// grupurile (culturi mari, legume…) pe care le arată un domeniu
+export function grupuriAgro(d: ContinutDom = continutActiv()): VariantaAgro[] {
+  const t = Object.keys(CULTURI) as VariantaAgro[];
+  if (!d.nou) return t.filter(g => !g.includes('__'));
+  const ale = new Set(Object.entries(d.variante ?? {}).filter(([, v]) => !v.ascuns).map(([k]) => cheieVar(d, k).split('/')[0]));
+  return t.filter(g => ale.has(g));
+}
 export function agroNou(varianta: VariantaAgro, culturaId?: string, unitati?: number, terenPropriu?: boolean): ModelAgro {
   const t = CULTURI[varianta].find(c => c.id === culturaId) ?? CULTURI[varianta][0];
-  const implicit = t.unitate === 'ha' ? (varianta === 'cereale' ? 50 : varianta === 'pepiniera' ? 1 : 2) : t.unitate === 'stupi' ? 60 : (varianta === 'pepiniera' ? 300 : 1000);
+  const implicit = t.unitate === 'ha' ? (bazaAgro(varianta) === 'cereale' ? 50 : bazaAgro(varianta) === 'pepiniera' ? 1 : 2) : t.unitate === 'stupi' ? 60 : (bazaAgro(varianta) === 'pepiniera' ? 300 : 1000);
   return {
     varianta, cultura: t.id, unitati: unitati && unitati > 0 ? unitati : implicit,
     randament: t.randament, pret: t.pret, pierderi: t.pierderi,
     ops: t.ops.map(o => ({ ...o })), vanzari: t.vanzari.map(v => ({ ...v })), decalaj: t.decalaj, rod: [...t.rod], lunaStart: t.lunaStart,
     terenPropriu: terenPropriu ?? (t.arenda === 0 || t.unitate !== 'ha'), arendaUnit: t.arenda, lunaArenda: t.lunaArenda,
     sprijinAn: 0, lunaSprijin: 11,
-    raspunsuri: varianta === 'arbusti' ? { irigatii: true } : {},
+    raspunsuri: bazaAgro(varianta) === 'arbusti' ? { irigatii: true } : {},
     procesat: { activ: false, pct: 30, pret: t.procesare.pret, cost: t.procesare.cost },
     seceta: 25, pretMic: 15, anBun: 15, misiuni: {},
   };
@@ -292,11 +312,11 @@ export function devizAgro(m: ModelAgro): LinieInvestitie[] {
   if (m.procesat.activ) out.push({ id: 'g_procesare', grup: 'procesare', nume: `Echipamente pentru procesare: ${t.procesare.nume.toLowerCase()}`, cant: 1, pu: t.procesare.investitie, unitate: 'buc', valoare: t.procesare.investitie, origine: 'estimat', nota: 'Estimare; spațiul de procesare are nevoie de aviz sanitar-veterinar.' } as LinieInvestitie);
   // capitalul de lucru pentru primul ciclu: banii cheltuiți până la prima încasare sunt în cash-flow, nu aici
   out.push({ id: 'g_acte', grup: 'acte', nume: 'Înființare firmă / PFA, înregistrări (APIA, DSVSA după caz)', cant: 1, pu: 2000, unitate: 'buc', valoare: 2000, origine: 'estimat', nota: 'Estimare.' } as LinieInvestitie);
-  return out;
+  return cuInv(out);
 }
 
 export function agroPersonal(m: ModelAgro): PostPersonal[] {
-  const v = m.varianta;
+  const v = bazaAgro(m.varianta);
   // la o fermă mică lucrează proprietarul, fără salariu; profitul e și plata lui
   const mica = v === 'cereale' ? m.unitati < 100 : v === 'legume' ? m.unitati < 3000 : v === 'arbusti' ? m.unitati < 3 : v === 'apicultura' ? m.unitati < 150 : m.cultura === 'rasaduri' ? m.unitati < 500 : m.unitati < 2;
   const p: PostPersonal[] = [{ id: 'f_admin', nume: 'Administrator fermă (proprietarul)', nr: 1, brut: mica ? 0 : 5000, origine: 'estimat', zona: 'conducere', nota: mica ? 'La o fermă de mărimea asta lucrează de obicei proprietarul, fără salariu: profitul e și plata ta. Pune un salariu dacă vrei să-l vezi separat.' : 'Pune 0 dacă ești tu și nu-ți plătești salariu.' }];
@@ -306,5 +326,5 @@ export function agroPersonal(m: ModelAgro): PostPersonal[] {
     : v === 'apicultura' ? Math.floor(m.unitati / 150)
     : (m.cultura === 'rasaduri' ? Math.floor(m.unitati / 500) : Math.ceil(m.unitati / 3));
   if (n > 0) p.push({ id: 'f_muncitor', nume: v === 'cereale' ? 'Tractorist / mecanizator' : v === 'apicultura' ? 'Ajutor apicultor' : 'Muncitor permanent', nr: n, brut: 4500, origine: 'estimat', zona: 'altele', nota: 'Sezonierii sunt în calendarul lucrărilor (Venituri).' });
-  return p;
+  return cuEchipa(p);
 }

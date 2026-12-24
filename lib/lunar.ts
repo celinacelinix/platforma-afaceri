@@ -3,6 +3,7 @@
 //  - b2b: ore de specialist vândute, contracte lunare și proiecte, facturi încasate târziu;
 //  - atelier: ore de utilaj și de om, rebuturi, avans, materiale plătite înainte de livrare.
 // Prețurile sunt fără TVA. TOATE valorile implicite sunt estimări orientative ale platformei, nu surse verificate.
+import { cuInv, cuEchipa, varianteDin } from './continut';
 import type { LinieInvestitie, PostPersonal } from './financiar';
 import type { LunaProiectie } from './decizie';
 
@@ -262,16 +263,27 @@ export function atelierRezultat(m: ModelAtelier, c: CtxLunar) {
     [['Produs', 'Preț fără TVA (lei)', 'Materiale (lei)', 'Ore om / utilaj'], ...m.produse.map(p => [p.nume, p.pret.toLocaleString('ro-RO'), p.materiale.toLocaleString('ro-RO'), `${p.oreOm} / ${p.oreUtilaj}`.replace(/\./g, ',')])]);
 }
 
+// Variante modificate sau adăugate din panou
+const BAZA_LUNAR: Record<string, string> = {};
+export const bazaLunar = (v: string) => BAZA_LUNAR[v] ?? v;
+for (const [core, tab] of [['digital', VAR_DIGITAL], ['b2b', VAR_B2B], ['atelier', VAR_ATELIER]] as [string, Record<string, { nume: string; d: string; model: { varianta: string } }>][]) {
+  for (const { cheie, baza, v } of varianteDin(core)) {
+    const b = tab[baza] ?? Object.values(tab)[0]; const x = { ...b, ...(v.model as object | undefined) } as typeof b;
+    tab[cheie] = { ...x, nume: v.nume || b.nume, d: v.d ?? b.d, model: { ...x.model, varianta: cheie } };
+    if (cheie !== baza) BAZA_LUNAR[cheie] = baza;
+  }
+}
+
 // ======================= ECHIPĂ, INVESTIȚIE, CHELTUIELI =======================
 export const ID_PROD: Record<'b2b' | 'atelier', string> = { b2b: 'b_specialist', atelier: 't_mester' };
 const post = (id: string, nume: string, nr: number, brut: number, zona: string, nota?: string): PostPersonal => ({ id, nume, nr, brut, origine: 'estimat', zona, nota });
-export const digitalPersonal = (): PostPersonal[] => [post('d_fondator', 'Fondator', 1, 0, 'conducere', 'Nu ți-am pus salariu: profitul e și plata ta. Pune o sumă dacă vrei să te plătești. Omul de suport e socotit separat, din numărul de clienți.')];
-export const b2bPersonal = (m: ModelB2b, oameni: number): PostPersonal[] => [
+export const digitalPersonal = (): PostPersonal[] => cuEchipa([post('d_fondator', 'Fondator', 1, 0, 'conducere', 'Nu ți-am pus salariu: profitul e și plata ta. Pune o sumă dacă vrei să te plătești. Omul de suport e socotit separat, din numărul de clienți.')]);
+export const b2bPersonal = (m: ModelB2b, oameni: number): PostPersonal[] => cuEchipa([
   post('b_admin', 'Fondator (vânzări, relația cu clienții)', 1, 5000, 'conducere', 'Pune 0 dacă nu te plătești la început.'),
-  post(ID_PROD.b2b, VAR_B2B[m.varianta].post, oameni, VAR_B2B[m.varianta].brut, 'altele', 'Numărul lor dă orele pe care le poți vinde.')];
-export const atelierPersonal = (m: ModelAtelier, oameni: number): PostPersonal[] => [
+  post(ID_PROD.b2b, VAR_B2B[m.varianta].post, oameni, VAR_B2B[m.varianta].brut, 'altele', 'Numărul lor dă orele pe care le poți vinde.')]);
+export const atelierPersonal = (m: ModelAtelier, oameni: number): PostPersonal[] => cuEchipa([
   post('t_admin', 'Proprietar (oferte, măsurători, aprovizionare)', 1, 4500, 'conducere', 'Pune 0 dacă nu te plătești la început.'),
-  post(ID_PROD.atelier, VAR_ATELIER[m.varianta].post, oameni, VAR_ATELIER[m.varianta].brut, 'altele', 'Numărul lor dă orele de lucru disponibile.')];
+  post(ID_PROD.atelier, VAR_ATELIER[m.varianta].post, oameni, VAR_ATELIER[m.varianta].brut, 'altele', 'Numărul lor dă orele de lucru disponibile.')]);
 
 export const GRUPURI_LUNAR = [
   { id: 'produs', nume: 'Realizarea produsului', reperLei: null }, { id: 'utilaje', nume: 'Utilaje și scule', reperLei: null },
@@ -286,14 +298,14 @@ function lista() {
 }
 export function devizDigital(m: ModelDigital) {
   const { out, add } = lista();
-  add('dezvoltare', 'produs', m.varianta === 'saas' ? 'Programare (freelancer sau firmă)' : 'Crearea produsului (conținut, editare, design)', m.oreDezvoltare, m.tarifDezvoltare, 'Pune 0 ore dacă îl faci singur; timpul tău tot costă, dar nu iese din buzunar.', 'ore');
-  add('site', 'produs', 'Site de prezentare și pagina de plată', 1, m.varianta === 'saas' ? 5000 : 3000, 'Estimare.');
-  if (m.varianta === 'curs') add('video', 'produs', 'Cameră, microfon, lumini', 1, 4000, 'Estimare.');
+  add('dezvoltare', 'produs', bazaLunar(m.varianta) === 'saas' ? 'Programare (freelancer sau firmă)' : 'Crearea produsului (conținut, editare, design)', m.oreDezvoltare, m.tarifDezvoltare, 'Pune 0 ore dacă îl faci singur; timpul tău tot costă, dar nu iese din buzunar.', 'ore');
+  add('site', 'produs', 'Site de prezentare și pagina de plată', 1, bazaLunar(m.varianta) === 'saas' ? 5000 : 3000, 'Estimare.');
+  if (bazaLunar(m.varianta) === 'curs') add('video', 'produs', 'Cameră, microfon, lumini', 1, 4000, 'Estimare.');
   add('laptop', 'tehnic', 'Laptop', 1, 5000, 'Șterge dacă ai deja.');
   add('juridic', 'acte', 'Termeni și condiții, confidențialitate (GDPR)', 1, 2500, 'Estimare; obligatorii când strângi date și vinzi online.');
   add('srl', 'acte', 'Înființare firmă', 1, 1500, 'Estimare.');
   add('lansare', 'lansare', 'Promovare la lansare', 1, 3000, 'Estimare; reclamele lunare sunt separat, în Venituri.');
-  return out;
+  return cuInv(out);
 }
 export function devizB2b(m: ModelB2b, oameni: number) {
   const { out, add } = lista();
@@ -301,10 +313,10 @@ export function devizB2b(m: ModelB2b, oameni: number) {
   add('programe', 'tehnic', 'Programe: facturare, ofertare, evidența orelor', 1, 1500, 'Configurare; abonamentele sunt la costuri lunare.');
   if (m.birou) add('birou', 'spatiu', 'Mobilier de birou', oameni + 1, 2000, 'Pe post.', 'post');
   add('contracte', 'acte', 'Modele de contract, GDPR (avocat)', 1, 2500, 'Un contract bun fixează termenul de plată și penalitățile.');
-  if (m.varianta === 'contabilitate') add('ceccar', 'acte', 'Autorizare profesională și asigurare de răspundere', 1, 2500, 'Contabilitatea pentru terți cere autorizare; verifică la CECCAR.');
+  if (bazaLunar(m.varianta) === 'contabilitate') add('ceccar', 'acte', 'Autorizare profesională și asigurare de răspundere', 1, 2500, 'Contabilitatea pentru terți cere autorizare; verifică la CECCAR.');
   add('srl', 'acte', 'Înființare firmă', 1, 1500, 'Estimare.');
   add('site', 'lansare', 'Site, portofoliu, identitate', 1, 6000, 'Estimare.');
-  return out;
+  return cuInv(out);
 }
 export function devizAtelier(m: ModelAtelier, mp: number) {
   const { out, add } = lista(); const v = VAR_ATELIER[m.varianta];
@@ -315,7 +327,7 @@ export function devizAtelier(m: ModelAtelier, mp: number) {
   add('ssm', 'acte', 'SSM, PSI, evaluare de risc', 1, 2000, 'Estimare; obligatorii când ai angajați la utilaje.');
   add('srl', 'acte', 'Înființare firmă', 1, 1500, 'Estimare.');
   add('poze', 'lansare', 'Site, fotografii cu lucrări, firmă la poartă', 1, 5000, 'Estimare.');
-  return out;
+  return cuInv(out);
 }
 export type CheltLunara = { id: number; nume: string; categorie: string; valoare: number; tip: 'fix' | 'pct_venit'; origine: 'estimat'; nota: string };
 export function cheltuieliLunar(d: DomLunar, opt: { chirie: number; mp: number }): CheltLunara[] {

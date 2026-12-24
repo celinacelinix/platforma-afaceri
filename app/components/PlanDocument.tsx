@@ -1,5 +1,5 @@
 'use client';
-import { UNITATE, ETICHETE, scenarii as scenariiDom, arePropriu, type DomeniuDash } from '@/lib/domenii';
+import { UNITATE, etichete, scenarii as scenariiDom, arePropriu, type DomeniuDash } from '@/lib/domenii';
 
 import React from 'react';
 import { createPortal } from 'react-dom';
@@ -137,7 +137,7 @@ export default function PlanDocument(props: {
   const pretMediu = Number((rez.meniu as { pretMediu?: number })?.pretMediu) || 0;
   const foodCost = Number((rez.meniu as { foodCostPct?: number })?.foodCostPct) || 0;
   const dom: DomeniuDash = props.domeniu ?? 'restaurant';
-  const U = UNITATE[dom], ET = ETICHETE[dom], propriu = arePropriu(dom), rest = dom === 'restaurant';
+  const U = UNITATE[dom], ET = etichete(dom), propriu = arePropriu(dom), rest = dom === 'restaurant';
   const oriz = propriu ? 'peste 5 ani' : 'peste 36 de luni';
   const anexa = r.anexa as string[][] | undefined;
   // pragul exact (motorul rotunjește în sus la întreg; la unități fracționare contează)

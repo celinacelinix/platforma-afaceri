@@ -1,5 +1,6 @@
+import { CONTINUT, continutActiv } from './continut';
 // Catalogul de domenii. „activ” = are dashboard; „in_lucru” = urmează; „curand” = planificat.
-export type Domeniu = { id: string; nume: string; grup: string; stare: 'activ' | 'in_lucru' | 'curand'; descriere: string };
+export type Domeniu = { id: string; nume: string; grup: string; stare: 'activ' | 'in_lucru' | 'curand' | 'proba' | 'ascuns'; descriere: string };
 
 // Cât timp plata nu e activă, formularul duce direct în dashboard (fără cont)
 export const PLATA_ACTIVA = false;
@@ -8,6 +9,7 @@ export const PLATA_ACTIVA = false;
 export type DomeniuDash = 'restaurant' | 'pensiune' | 'salon' | 'spalatorie' | 'constructii' | 'magazin' | 'agentie' | 'retail' | 'agro' | 'digital' | 'b2b' | 'atelier';
 export function domeniuDin(tip: string | null | undefined): DomeniuDash {
   const t = String(tip || '');
+  const nou = CONTINUT[t.toLowerCase()]; if (nou?.nou && nou.core) return nou.core as DomeniuDash;
   if (/agenti.*turism|turism.*agenti/i.test(t)) return 'agentie';
   if (/software|saas|digital/i.test(t)) return 'digital';
   if (/b2b/i.test(t)) return 'b2b';
@@ -46,7 +48,7 @@ export const ETICHETE: Record<DomeniuDash, { volum: string; pret: string; marfa:
 export const PRET_PRIMUL = 149;
 export const PRET_DOMENIU = 99;
 
-export const DOMENII: Domeniu[] = [
+const DOMENII_COD: Domeniu[] = [
   { id: 'restaurant', nume: 'Restaurant, bistro, cafenea, food truck', grup: 'HoReCa', stare: 'activ', descriere: 'Meniu, personal, investiție, terasă, livrări.' },
   { id: 'pensiune', nume: 'Pensiune / cazare', grup: 'Turism', stare: 'activ', descriere: 'Camere, tarif pe noapte, grad de ocupare pe luni, mic dejun.' },
   { id: 'salon', nume: 'Salon de înfrumusețare', grup: 'Servicii pe programare', stare: 'activ', descriere: 'Posturi, servicii, programări, comisioane.' },
@@ -74,6 +76,14 @@ export const DOMENII: Domeniu[] = [
   { id: 'magazin_online', nume: 'Magazin online', grup: 'Comerț', stare: 'activ', descriere: 'Stoc, dropshipping sau brand propriu: conversie, reclame, retururi, curier.' },
   { id: 'agentie_turism', nume: 'Agenție de turism', grup: 'Turism', stare: 'activ', descriere: 'Intermediară sau organizatoare, cu vitrină sau online: comisioane și calculator de excursii.' },
 ];
+// Lista din cod, cu numele și descrierile din panou, plus domeniile noi
+export const DOMENII: Domeniu[] = [
+  ...DOMENII_COD.map(d => { const c = CONTINUT[d.id]; return c ? { ...d, nume: c.nume || d.nume, grup: c.grup || d.grup, descriere: c.descriere ?? d.descriere, stare: c.stare === 'ascuns' ? 'ascuns' as const : d.stare } : d; }),
+  ...Object.values(CONTINUT).filter(c => c.nou).map(c => ({ id: c.id, nume: c.nume || c.id, grup: c.grup || 'Altele', stare: c.stare ?? 'proba', descriere: c.descriere ?? '' }) as Domeniu),
+];
+// Domeniul din cod care dă întrebările din formular pentru fiecare core
+export const DOMENIU_CORE: Record<DomeniuDash, string> = { restaurant: 'restaurant', pensiune: 'pensiune', salon: 'salon', spalatorie: 'spalatorie_auto', constructii: 'constructii', magazin: 'magazin_online', agentie: 'agentie_turism', retail: 'retail', agro: 'agro', digital: 'software', b2b: 'servicii_b2b', atelier: 'atelier' };
+export const etichete = (d: DomeniuDash) => { const c = continutActiv(); return { ...ETICHETE[d], ...(c.titlu ? { titlu: c.titlu } : {}), ...(c.pas0 ? { pas0: c.pas0 } : {}) }; };
 
 export const numeDomeniu = (id: string | null | undefined) => DOMENII.find(d => d.id === (id || '').toLowerCase())?.nume ?? (id || 'Altele');
 
@@ -92,4 +102,4 @@ export function scenarii(d: DomeniuDash): Scenarii {
   const u = UNITATE[d].plural;
   return x(`cu 32% mai puțin volum (${u})`, `cu 25% mai mult volum (${u})`, 'Volum mai mic (−32%)', 'Volum mai mare (+25%)');
 }
-export const titluCapitol = (id: number, titlu: string, d: DomeniuDash) => id === 0 ? ETICHETE[d].pas0 : titlu;
+export const titluCapitol = (id: number, titlu: string, d: DomeniuDash) => id === 0 ? etichete(d).pas0 : titlu;

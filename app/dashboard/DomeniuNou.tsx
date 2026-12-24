@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, continutActiv } from '@/lib/continut';
 import React from 'react';
 import { fmt } from './shared';
 import { Pas, AmNuAm, Num, ZiSaptLuna, NIVELE, nivelDin } from './Venituri';
@@ -31,7 +32,7 @@ export function Minim({ titlu, unitate, prag, estimat, pretMediu, zileSapt, zile
   return (
     <div style={{ ...card, borderColor: '#99f6e4', background: '#f0fdfa' }}>
       <Pas n={1} t={titlu} />
-      <p style={nota}>Calculat din cheltuielile puse în pașii 1–3 și din prețurile tale. Sub acest nivel, luna se închide pe minus.</p>
+      <p style={nota}>{tx("Calculat din cheltuielile puse în pașii 1–3 și din prețurile tale. Sub acest nivel, luna se închide pe minus.")}</p>
       {prag != null ? <>
         <div style={grid(140)}>
           {[[`${unitate} pe zi`, prag.toFixed(1).replace('.', ',')], ['Încasări pe zi', lei(prag * pretMediu)], ['Pe săptămână', lei(prag * pretMediu * zileSapt)], ['Pe lună', lei(prag * pretMediu * zileLuna)]].map(([a, b]) => (
@@ -46,7 +47,7 @@ export function Minim({ titlu, unitate, prag, estimat, pretMediu, zileSapt, zile
           {peste >= 0 ? <span style={{ color: '#15803d', fontWeight: 600 }}>cu {peste.toFixed(1).replace('.', ',')} peste minim.</span>
             : <span style={{ color: '#b91c1c', fontWeight: 600 }}>cu {(-peste).toFixed(1).replace('.', ',')} sub minim. Așa pierzi bani în fiecare lună.</span>}
         </div>
-      </> : <p style={nota}>Cu prețurile actuale, costurile pe unitate depășesc prețul. Verifică tarifele și costurile.</p>}
+      </> : <p style={nota}>{tx("Cu prețurile actuale, costurile pe unitate depășesc prețul. Verifică tarifele și costurile.")}</p>}
     </div>
   );
 }
@@ -73,7 +74,9 @@ export function LuniCard({ c, setCanale, n, eticheta, presete }: { c: Canale; se
   );
 }
 
-export function Misiuni({ n, lista, bife, set }: { n: number; lista: { id: string; t: string; d: string }[]; bife: Record<string, boolean>; set: (b: Record<string, boolean>) => void }) {
+export function Misiuni({ n, lista: listaCod, bife, set }: { n: number; lista: { id: string; t: string; d: string }[]; bife: Record<string, boolean>; set: (b: Record<string, boolean>) => void }) {
+  // misiunile ascunse sau adăugate din panou (cele din ghid au n = 10)
+  const lista = [...listaCod.filter(m => tx(m.t) !== ''), ...(n !== 10 ? continutActiv().misiuni ?? [] : [])];
   return (
     <div style={card}>
       <Pas n={n} t="Misiuni: verifică cifrele pe teren" />
@@ -81,7 +84,7 @@ export function Misiuni({ n, lista, bife, set }: { n: number; lista: { id: strin
         {lista.map(m => (
           <label key={m.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px', background: bife[m.id] ? '#f0fdf4' : '#fff', cursor: 'pointer' }}>
             <input type="checkbox" checked={!!bife[m.id]} onChange={e => set({ ...bife, [m.id]: e.target.checked })} style={{ width: 20, height: 20, marginTop: 2, accentColor: '#0f766e' }} />
-            <span><strong style={{ fontSize: '0.9375rem' }}>{m.t}</strong><br /><span style={{ fontSize: '0.8125rem', color: '#4b5563' }}>{m.d}</span></span>
+            <span><strong style={{ fontSize: '0.9375rem' }}>{tx(m.t)}</strong><br /><span style={{ fontSize: '0.8125rem', color: '#4b5563' }}>{tx(m.d)}</span></span>
           </label>
         ))}
       </div>
@@ -124,7 +127,7 @@ export function VenituriPensiune({ rez, m, setM, canale, setCanale, program, zil
 
       <div style={card}>
         <Pas n={2} t="Camerele tale și tariful pe noapte" />
-        <p style={nota}>Tariful e prețul unei nopți pentru toată camera, cu TVA, cum îl vede oaspetele.</p>
+        <p style={nota}>{tx("Tariful e prețul unei nopți pentru toată camera, cu TVA, cum îl vede oaspetele.")}</p>
         {m.camere.map(c => (
           <div key={c.id} style={{ ...grid(120), alignItems: 'end', borderTop: '1px solid #f1f5f9', padding: '8px 0' }}>
             <label style={{ gridColumn: 'span 2' }}><span style={{ fontSize: '0.75rem', color: '#6b7280' }}>Tip</span><input value={c.nume} onChange={e => setCam(c.id, { nume: e.target.value })} style={inp} /></label>
@@ -149,7 +152,7 @@ export function VenituriPensiune({ rez, m, setM, canale, setCanale, program, zil
           <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Sosiri pe lună (check-in)</div><div style={{ fontWeight: 700, fontSize: '1.125rem' }}>{Math.round((noptiZi * zileLuna) / Math.max(1, m.sejur))}</div></div>
         </div>
         <ZiSaptLuna zileSapt={7} zileLuna={zileLuna} rows={[{ t: 'Încasări din cazare (cu TVA)', zi: noptiZi * pret, bold: true }, ...(prag != null ? [{ t: 'Minimul ca să nu pierzi', zi: prag * pret, cul: '#6b7280' }] : [])]} />
-        <p style={{ ...nota, margin: '8px 0 0' }}>Un reper des citat pentru pensiuni e un grad de ocupare de 40–60% pe an, dar diferă mult după zonă. Verifică prin misiuni.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Un reper des citat pentru pensiuni e un grad de ocupare de 40–60% pe an, dar diferă mult după zonă. Verifică prin misiuni.")}</p>
       </div>
 
       <div style={card}>
@@ -161,7 +164,7 @@ export function VenituriPensiune({ rez, m, setM, canale, setCanale, program, zil
             {!m.micDejun.inclus && <Num l="Preț pe persoană" unit="lei" v={m.micDejun.pret} on={v => setM({ ...m, micDejun: { ...m.micDejun, pret: v } })} />}
             <Num l="Cost ingrediente pe persoană" unit="lei" v={m.micDejun.cost} on={v => setM({ ...m, micDejun: { ...m.micDejun, cost: v } })} />
           </div>
-          <p style={{ ...nota, margin: '8px 0 0' }}>Bucătăria pentru mic dejun intră în investiție, iar bucătarul în personal.</p>
+          <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Bucătăria pentru mic dejun intră în investiție, iar bucătarul în personal.")}</p>
         </>}
       </div>
 
@@ -201,7 +204,7 @@ export function VenituriPensiune({ rez, m, setM, canale, setCanale, program, zil
               </tr>))}</tbody>
           </table>
         </div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>* Profit sau pierdere înainte de impozit. Peste 100% ocupare nu se poate: dacă o lună apare „plin”, scade gradul mediu sau lunile bune.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("* Profit sau pierdere înainte de impozit. Peste 100% ocupare nu se poate: dacă o lună apare „plin”, scade gradul mediu sau lunile bune.")}</p>
       </div>
       <Misiuni n={8} lista={MIS_PENSIUNE} bife={m.misiuni} set={b => setM({ ...m, misiuni: b })} />
       <p style={{ fontSize: '0.75rem', color: '#6b7280' }}>Program: deschis {program.zile} zile pe săptămână.</p>
@@ -235,7 +238,7 @@ export function VenituriSalon({ rez, m, setM, canale, setCanale, program, setPro
 
       <div style={card}>
         <Pas n={3} t="Serviciile și prețurile" />
-        <p style={nota}>„Cât din programări” arată ce parte din programările acelui post sunt pentru serviciul respectiv. Costul e cel al produselor folosite (vopsea, ojă, creme).</p>
+        <p style={nota}>{tx("„Cât din programări” arată ce parte din programările acelui post sunt pentru serviciul respectiv. Costul e cel al produselor folosite (vopsea, ojă, creme).")}</p>
         {tipuri.filter(t => m.posturi[t] > 0).map(t => (
           <div key={t} style={{ marginBottom: 10 }}>
             <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#0f766e', margin: '6px 0' }}>{NUME_POST[t]}</div>
@@ -290,7 +293,7 @@ export function Alege<T extends string | number>({ val, on, opt }: { val: T; on:
     <div style={grid(170)}>
       {opt.map(o => <button key={String(o.v)} type="button" onClick={() => on(o.v)} aria-pressed={o.v === val}
         style={{ textAlign: 'left', padding: '10px 12px', borderRadius: 12, border: `1.5px solid ${o.v === val ? '#0f766e' : '#e5e7eb'}`, background: o.v === val ? '#f0fdfa' : '#fff', cursor: 'pointer', fontFamily: 'inherit', minHeight: 0 }}>
-        <div style={{ fontWeight: 600, color: o.v === val ? '#0f766e' : '#111827' }}>{o.t}</div>{o.d && <div style={{ fontSize: '0.75rem', color: '#4b5563', marginTop: 2 }}>{o.d}</div>}
+        <div style={{ fontWeight: 600, color: o.v === val ? '#0f766e' : '#111827' }}>{tx(o.t)}</div>{o.d && <div style={{ fontSize: '0.75rem', color: '#4b5563', marginTop: 2 }}>{tx(o.d)}</div>}
       </button>)}
     </div>
   );
@@ -313,7 +316,7 @@ export function RezultatDeviz({ linii, grupuri, pastrat, onAplica, aplicat, echi
         {aplicat ? '✓ Am pus totul în Planul financiar' : 'Pune totul în Planul financiar'}
       </button>
       {aplicat && <button type="button" onClick={mergiLa} style={{ marginTop: 8, width: '100%', padding: '12px 16px', border: '1px solid #0f766e', borderRadius: 12, background: '#fff', color: '#0f766e', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Vezi lista în Investiție →</button>}
-      <p style={{ ...nota, margin: '8px 0 0' }}>Toate prețurile sunt estimări orientative; cere oferte. Butonul înlocuiește lista generată din Investiție și echipa; rândurile adăugate de tine și ofertele reale rămân.</p>
+      <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Toate prețurile sunt estimări orientative; cere oferte. Butonul înlocuiește lista generată din Investiție și echipa; rândurile adăugate de tine și ofertele reale rămân.")}</p>
     </div>
   );
 }
@@ -335,7 +338,7 @@ export function GhidPensiune(p: GhidProps<ModelPensiune>) {
   const pastrat = p.investitie.filter(l => String(l.id).startsWith('nou_') || l.id === 'depozit_chirie').reduce((a, l) => a + l.valoare, 0);
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Pensiunea ta</h2><p style={{ ...nota, margin: 0 }}>Câteva întrebări despre clădire și camere; platforma face devizul, echipa și costurile. Cam 5 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx("Pensiunea ta")}</h2><p style={{ ...nota, margin: 0 }}>{tx("Câteva întrebări despre clădire și camere; platforma face devizul, echipa și costurile. Cam 5 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Clădirea" />
         <Alege<TipCladire> val={m.cladire} on={v => set({ cladire: v })} opt={[{ v: 'nou', t: 'Construiesc de la zero' }, { v: 'renovare', t: 'Renovez o casă sau o clădire' }, { v: 'amenajat', t: 'Preiau o pensiune funcțională' }]} />
         <div style={{ marginTop: 10 }}><AmNuAm val={m.proprie} on={v => { set({ proprie: v }); p.setChirieZero(v); }} da="Clădirea e a mea" nu="O închiriez" /></div>
@@ -347,7 +350,7 @@ export function GhidPensiune(p: GhidProps<ModelPensiune>) {
           <Num l="Câte" v={c.nr} on={v => set({ camere: m.camere.map(x => x.id === c.id ? { ...x, nr: v } : x) })} />
           <Num l="Persoane" v={c.persoane} on={v => set({ camere: m.camere.map(x => x.id === c.id ? { ...x, persoane: Math.max(1, v) } : x) })} />
         </div>)}
-        <p style={{ ...nota, margin: '6px 0 0' }}>Tarifele le pui în Planul financiar → Venituri.</p>
+        <p style={{ ...nota, margin: '6px 0 0' }}>{tx("Tarifele le pui în Planul financiar → Venituri.")}</p>
       </div>
       <div style={card}><Pas n={3} t="Nivelul de confort" />
         <Alege<Nivel3> val={m.nivel} on={v => set({ nivel: v })} opt={[{ v: 0, t: 'Simplu (2 stele/flori)' }, { v: 1, t: 'Confortabil (3)' }, { v: 2, t: 'Superior (4)' }]} />
@@ -380,7 +383,7 @@ export function GhidSalon(p: GhidProps<ModelSalon>) {
   const pastrat = p.investitie.filter(l => String(l.id).startsWith('nou_') || l.id === 'depozit_chirie').reduce((a, l) => a + l.valoare, 0);
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Salonul tău</h2><p style={{ ...nota, margin: 0 }}>Câteva întrebări despre spațiu și posturi; platforma face devizul și echipa. Cam 3 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Salonul tău</h2><p style={{ ...nota, margin: 0 }}>{tx("Câteva întrebări despre spațiu și posturi; platforma face devizul și echipa. Cam 3 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Spațiul" />
         <Alege<TipCladire> val={m.cladire} on={v => set({ cladire: v })} opt={[{ v: 'renovare', t: 'Amenajez un spațiu gol', d: 'Instalații, finisaje, toaletă.' }, { v: 'amenajat', t: 'Preiau un salon funcțional', d: 'Cumpăr doar echipamentele lipsă.' }]} />
         <p style={{ ...nota, margin: '8px 0 0' }}>Suprafața: {Math.round(p.suprafata)} mp. Un post are nevoie, orientativ, de 6–10 mp cu tot cu circulație ({totalPosturi(m)} posturi ≈ {totalPosturi(m) * 8} mp).</p>

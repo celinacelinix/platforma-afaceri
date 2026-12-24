@@ -1,3 +1,4 @@
+import { varianteDin } from './continut';
 import cfgRestaurant from '@/configs/restaurant.financiar.json';
 import cfgDet from '@/configs/restaurant.detaliat.json';
 import { genereazaInvestitie, localImplicit, listaVase } from './ghidLocal';
@@ -84,7 +85,19 @@ function tierPentru(localitate: string): string {
   return cfgRestaurant.tier_default;
 }
 
+type ConceptMeniu = { produse: ProdusMeniu[]; cosuri: { nume: string; compo: string[]; mix: number }[] };
+export const CONCEPTE = cfgMeniu.concepte as unknown as Record<string, ConceptMeniu>;
+const BAZA_CONCEPT: Record<string, string> = {};
+export const NUME_CONCEPT: Record<string, string> = { bistro: 'Restaurant / bistro', fast_casual: 'Mâncare rapidă', food_truck: 'Food truck', cafenea: 'Cafenea', fine_dining: 'Restaurant elegant', pizzerie: 'Pizzerie', traditional: 'Restaurant tradițional', livrari: 'Doar livrări' };
+// Meniuri modificate sau adăugate din panou; coșurile păstrează doar produsele care există
+for (const { cheie, baza, v } of varianteDin('restaurant')) {
+  const b = CONCEPTE[baza] ?? CONCEPTE.bistro; const m = { ...b, ...(v.model as Partial<ConceptMeniu> | undefined) };
+  const ids = new Set(m.produse.map(p => p.id)); let cosuri = m.cosuri.map(c => ({ ...c, compo: c.compo.filter(x => ids.has(x)) })).filter(c => c.compo.length);
+  if (!cosuri.length) cosuri = m.produse.map(p => ({ nume: p.nume, compo: [p.id], mix: Math.round(100 / m.produse.length) }));
+  CONCEPTE[cheie] = { produse: m.produse, cosuri }; NUME_CONCEPT[cheie] = v.nume || NUME_CONCEPT[baza] || cheie; if (cheie !== baza) BAZA_CONCEPT[cheie] = baza;
+}
 export function conceptKey(text: string): string {
+  if (BAZA_CONCEPT[text]) return BAZA_CONCEPT[text];
   const t = norm(text);
   if (t.includes('truck') || t.includes('rulota') || t.includes('mobil')) return 'food_truck';
   if (t.includes('fine')) return 'fine_dining';
@@ -141,7 +154,7 @@ export function derivaRestaurant(input: {
   const fZona = (cfgRestaurant.factor_clienti_zona as Record<string, number>)[zona] ?? 1;
   const clientiZi = profil.clienti_zi_fix != null ? profil.clienti_zi_fix : Math.max(5, Math.round(locuri * concept.rotatii_zi * fTier * fZona));
 
-  const mc = (cfgMeniu.concepte as Record<string, { produse: ProdusMeniu[]; cosuri: { nume: string; compo: string[]; mix: number }[] }>)[ck];
+  const mc = CONCEPTE[BAZA_CONCEPT[input.concept] ? input.concept : ck];
   const produse: ProdusMeniu[] = mc.produse.map(p => ({ ...p }));
   const meniu: MeniuDefault[] = recalculeazaCosuri(produse, mc.cosuri.map((c, i) => ({
     id: i + 1, nume: c.nume, pret: 0, cost: 0, mix_pct: c.mix, compo: c.compo,

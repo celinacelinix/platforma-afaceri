@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, cheiVizibile } from '@/lib/continut';
 import React from 'react';
 import { fmt } from './shared';
 import { Pas, AmNuAm, Num } from './Venituri';
@@ -24,8 +25,8 @@ const btnAdd: React.CSSProperties = { border: '1px dashed #0f766e', background: 
 const btnDel: React.CSSProperties = { border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
 const rand: React.CSSProperties = { borderTop: '1px solid #f1f5f9', padding: '8px 0' };
 const VERDE = '#15803d', ROSU = '#b91c1c';
-const Kpi = ({ t, v, c, s }: { t: string; v: string; c?: string; s?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div>{s && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{s}</div>}</div>;
-const Nume = ({ v, on, l }: { v: string; on: (s: string) => void; l: string }) => <label style={{ gridColumn: 'span 2' }}><span style={{ fontSize: '0.75rem', color: '#6b7280' }}>{l}</span><input value={v} onChange={e => on(e.target.value)} style={inp} /></label>;
+const Kpi = ({ t, v, c, s }: { t: string; v: string; c?: string; s?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{tx(t)}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div>{s && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{s}</div>}</div>;
+const Nume = ({ v, on, l }: { v: string; on: (s: string) => void; l: string }) => <label style={{ gridColumn: 'span 2' }}><span style={{ fontSize: '0.75rem', color: '#6b7280' }}>{tx(l)}</span><input value={v} onChange={e => on(e.target.value)} style={inp} /></label>;
 const Sterge = ({ on, n }: { on: () => void; n: string }) => <button type="button" onClick={on} style={btnDel} aria-label={`Șterge ${n}`}>Șterge</button>;
 
 type CuCtx = { ctx: CtxLunar };
@@ -65,7 +66,7 @@ function Scenarii({ n, x }: { n: number; x: { t: string; d: string; r: RezLunar 
           <div style={{ fontSize: '0.75rem', marginTop: 2 }}>Cel mai jos în cont: {lei(s.r.cashMinim)}</div>
         </div>)}
       </div>
-      <p style={{ ...nota, margin: '10px 0 0' }}>Procentele sunt ipoteze ale platformei, nu date măsurate.</p>
+      <p style={{ ...nota, margin: '10px 0 0' }}>{tx("Procentele sunt ipoteze ale platformei, nu date măsurate.")}</p>
     </div>
   );
 }
@@ -110,7 +111,7 @@ export function VenituriDigital({ m, setM, ctx }: VProps<ModelDigital>) {
 
       <div style={card}>
         <Pas n={2} t="Ce vinzi și cu cât" />
-        <p style={nota}>Prețuri fără TVA. Dacă treci de plafonul de TVA, persoanele fizice plătesc TVA-ul peste prețul tău.</p>
+        <p style={nota}>{tx("Prețuri fără TVA. Dacă treci de plafonul de TVA, persoanele fizice plătesc TVA-ul peste prețul tău.")}</p>
         <AmNuAm val={!m.oData} on={v => set({ oData: !v, churn: v && !m.churn ? 6 : m.churn })} da="Abonament lunar" nu="Se cumpără o dată" />
         {m.planuri.map(p => <div key={p.id} style={{ ...grid(110), ...rand }}>
           <Nume l="Plan / produs" v={p.nume} on={v => setP(p.id, { nume: v })} />
@@ -156,13 +157,13 @@ export function VenituriDigital({ m, setM, ctx }: VProps<ModelDigital>) {
           <Kpi t="Raport" v={i.raport != null ? `${nr1(i.raport)} la 1` : '–'} c={i.raport != null ? (i.raport < 1 ? ROSU : i.raport < 3 ? '#b45309' : VERDE) : undefined} s={m.oData ? 'peste 1 câștigi pe reclamă' : 'reper des folosit: 3 la 1'} />
           {!m.oData && <Kpi t="Îți recuperezi reclama în" v={i.luniRecuperareClient != null ? `${nr1(i.luniRecuperareClient)} luni` : 'niciodată'} s="până atunci plătești din buget" />}
         </div>
-        {i.raport != null && i.raport < 1 && <p style={{ ...nota, margin: '10px 0 0', color: ROSU }}>Fiecare client din reclame te costă mai mult decât îți aduce. Cu cât pui mai mult în reclame, cu atât pierzi mai mult.</p>}
+        {i.raport != null && i.raport < 1 && <p style={{ ...nota, margin: '10px 0 0', color: ROSU }}>{tx("Fiecare client din reclame te costă mai mult decât îți aduce. Cu cât pui mai mult în reclame, cu atât pierzi mai mult.")}</p>}
       </div>
 
       <div style={card}>
         <Pas n={m.oData ? 5 : 6} t="Suportul" />
         <div style={grid(170)}><Num l={`Un om de suport la fiecare … ${cum}`} v={m.clientiPeSuport} on={v => set({ clientiPeSuport: Math.max(1, v) })} /><Num l="Cost lunar pentru un om de suport" unit="lei" v={m.costSuport} on={v => set({ costSuport: v })} /></div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Până la primul prag răspunzi tu. Costul apare singur când treci de el.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Până la primul prag răspunzi tu. Costul apare singur când treci de el.")}</p>
       </div>
       <Scenarii n={m.oData ? 6 : 7} x={scen(digitalRezultat, m, ctx, m.oData ? 'cu 30% mai puțini clienți noi' : 'cu 30% mai puțini abonați noi, renunță cu 30% mai mulți', m.oData ? 'cu 25% mai mulți clienți noi' : 'cu 25% mai mulți abonați noi, renunță cu 20% mai puțini')} />
       <PeAni n={m.oData ? 7 : 8} r={r} />
@@ -182,12 +183,12 @@ export function GhidDigital(p: GhidProps<ModelDigital>) {
   return (
     <div>
       <Intro t="Produsul tău digital" d="Alegi ce vinzi și cine îl face; platforma pregătește investiția." />
-      <div style={card}><Pas n={1} t="Ce vinzi" /><Alege<VarDigital> val={m.varianta} on={v => { setAp(false); setM(digitalNou(v)); }} opt={(Object.keys(VAR_DIGITAL) as VarDigital[]).map(v => ({ v, t: VAR_DIGITAL[v].nume, d: VAR_DIGITAL[v].d }))} /><Reset /></div>
+      <div style={card}><Pas n={1} t="Ce vinzi" /><Alege<VarDigital> val={m.varianta} on={v => { setAp(false); setM(digitalNou(v)); }} opt={cheiVizibile(Object.keys(VAR_DIGITAL) as VarDigital[]).map(v => ({ v, t: VAR_DIGITAL[v].nume, d: VAR_DIGITAL[v].d }))} /><Reset /></div>
       <div style={card}><Pas n={2} t="Cine îl face" />
         <AmNuAm val={m.oreDezvoltare > 0} on={v => set({ oreDezvoltare: v ? VAR_DIGITAL[m.varianta].model.oreDezvoltare : 0 })} da="Plătesc pe cineva" nu="Îl fac eu" />
         {m.oreDezvoltare > 0 && <div style={grid(150)}><Num l="Ore de lucru" v={m.oreDezvoltare} on={v => set({ oreDezvoltare: v })} /><Num l="Tarif pe oră" unit="lei" v={m.tarifDezvoltare} on={v => set({ tarifDezvoltare: v })} /></div>}
         <div style={{ ...grid(150), marginTop: 10 }}><Num l="Luni până la lansare" v={m.luniDezvoltare} on={v => set({ luniDezvoltare: Math.min(24, Math.round(v)) })} /></div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>În lunile astea plătești, dar nu încasezi nimic.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("În lunile astea plătești, dar nu încasezi nimic.")}</p>
       </div>
       <Final p={p} gen={gen} echipa={echipa} ap={ap} setAp={setAp} />
     </div>
@@ -217,7 +218,7 @@ export function VenituriB2b({ m, setM, ctx, setOameni }: VProps<ModelB2b> & { se
           <Num l="Ore pe om pe lună" v={m.oreOm} on={v => set({ oreOm: Math.min(250, v) })} />
           <Num l="Din ele ajung pe facturi" unit="%" v={m.utilizare} on={v => set({ utilizare: Math.min(100, v) })} />
         </div>
-        <p style={{ ...nota, margin: '8px 0 10px' }}>Restul se duce pe ședințe, oferte, învățat, corecturi nefacturate, concedii.</p>
+        <p style={{ ...nota, margin: '8px 0 10px' }}>{tx("Restul se duce pe ședințe, oferte, învățat, corecturi nefacturate, concedii.")}</p>
         <div style={grid(150)}>
           <Kpi t="Ore de vândut pe lună" v={nr1(s.cap)} />
           <Kpi t="Ore cerute de clienți" v={nr1(ore)} s="media anului 2" />
@@ -240,7 +241,7 @@ export function VenituriB2b({ m, setM, ctx, setOameni }: VProps<ModelB2b> & { se
         </div>)}
         <button type="button" style={btnAdd} onClick={() => set({ contracte: [...m.contracte, { id: 'c' + Date.now(), nume: 'Serviciu nou', pret: 1500, ore: 10, start: 0, noi: 0.3 }] })}>+ Contract lunar</button>
         <div style={{ ...grid(150), marginTop: 12 }}><Num l="Clienți care renunță pe lună" unit="%" step={0.5} v={m.churn} on={v => set({ churn: Math.min(100, v) })} /><Kpi t="Clienți activi, media anului 2" v={nr1(clienti)} s={m.churn > 0 ? `unul rămâne circa ${nr1(100 / m.churn)} luni` : undefined} /></div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>0,5 clienți noi pe lună înseamnă unul la două luni.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("0,5 clienți noi pe lună înseamnă unul la două luni.")}</p>
       </div>
 
       <div style={card}>
@@ -262,7 +263,7 @@ export function VenituriB2b({ m, setM, ctx, setOameni }: VProps<ModelB2b> & { se
           {costOra != null && <Kpi t="Te costă o oră, cu tot" v={lei(costOra)} c={costOra > tarif ? ROSU : undefined} s="salarii, programe, birou, marketing" />}
         </div>
         <div style={{ marginTop: 10 }}>{peOra.map(x => <div key={x.n} style={{ display: 'flex', justifyContent: 'space-between', gap: 10, ...rand, fontSize: '0.875rem' }}><span>{x.n}</span><strong style={{ color: costOra != null && x.v < costOra ? ROSU : VERDE, whiteSpace: 'nowrap' }}>{lei(x.v)} pe oră</strong></div>)}</div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Cu roșu: serviciile care aduc mai puțin pe oră decât te costă. Le scumpești, le faci mai repede sau renunți la ele.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Cu roșu: serviciile care aduc mai puțin pe oră decât te costă. Le scumpești, le faci mai repede sau renunți la ele.")}</p>
       </div>
 
       <div style={card}>
@@ -273,7 +274,7 @@ export function VenituriB2b({ m, setM, ctx, setOameni }: VProps<ModelB2b> & { se
           <Num l="Facturi neplătite niciodată" unit="%" step={0.5} v={m.neplata} on={v => set({ neplata: Math.min(100, v) })} />
         </div>
         <div style={{ ...grid(170), marginTop: 12 }}><Kpi t="Bani blocați în facturi" v={lei(r.deIncasat)} s="în medie, anul 2" c={r.deIncasat > 0 ? '#b45309' : undefined} /><Kpi t="Cel mai mult blocat" v={lei(r.maxDeIncasat)} s="în 5 ani" /></div>
-        <p style={{ ...nota, margin: '10px 0' }}>Salariile pleacă la zi, facturile intră mai târziu. Poți avea profit pe hârtie și contul gol.</p>
+        <p style={{ ...nota, margin: '10px 0' }}>{tx("Salariile pleacă la zi, facturile intră mai târziu. Poți avea profit pe hârtie și contul gol.")}</p>
         <TvaIncasare v={m.tvaLaIncasare} on={v => set({ tvaLaIncasare: v })} platitor={ctx.platitorTva} />
       </div>
 
@@ -299,7 +300,7 @@ export function GhidB2b(p: GhidProps<ModelB2b> & { oameni: number; setOameni: (n
   return (
     <div>
       <Intro t="Firma ta de servicii" d="Alegi ce servicii vinzi și cu câți oameni; platforma pregătește prețurile de pornire, echipa și investiția." />
-      <div style={card}><Pas n={1} t="Ce servicii vinzi firmelor" /><Alege<VarB2b> val={m.varianta} on={v => { setAp(false); setM({ ...b2bNou(v), birou: m.birou }); p.setPersonal(b2bPersonal(b2bNou(v), p.oameni)); }} opt={(Object.keys(VAR_B2B) as VarB2b[]).map(v => ({ v, t: VAR_B2B[v].nume, d: VAR_B2B[v].d }))} /><Reset /></div>
+      <div style={card}><Pas n={1} t="Ce servicii vinzi firmelor" /><Alege<VarB2b> val={m.varianta} on={v => { setAp(false); setM({ ...b2bNou(v), birou: m.birou }); p.setPersonal(b2bPersonal(b2bNou(v), p.oameni)); }} opt={cheiVizibile(Object.keys(VAR_B2B) as VarB2b[]).map(v => ({ v, t: VAR_B2B[v].nume, d: VAR_B2B[v].d }))} /><Reset /></div>
       <div style={card}><Pas n={2} t="Echipa și locul" />
         <div style={{ ...grid(180), marginBottom: 10 }}><Num l="Oameni care lucrează pentru clienți" v={p.oameni} on={v => { setAp(false); p.setOameni(Math.round(v)); }} /></div>
         <AmNuAm val={m.birou} on={v => { set({ birou: v }); p.setChirieZero(!v); }} da="Închiriem birou" nu="Lucrăm de acasă" />
@@ -326,7 +327,7 @@ export function VenituriAtelier({ m, setM, ctx, setOameni }: VProps<ModelAtelier
 
       <div style={card}>
         <Pas n={2} t="Ce faci și cât durează" />
-        <p style={nota}>Prețuri și materiale fără TVA, pe bucată. „Ore om” e munca totală a tuturor, inclusiv montajul.</p>
+        <p style={nota}>{tx("Prețuri și materiale fără TVA, pe bucată. „Ore om” e munca totală a tuturor, inclusiv montajul.")}</p>
         {m.produse.map(c => <div key={c.id} style={{ ...grid(100), ...rand }}>
           <Nume l="Produs / lucrare" v={c.nume} on={v => setP(c.id, { nume: v })} />
           <Num l="Preț" unit="lei" v={c.pret} on={v => setP(c.id, { pret: v })} />
@@ -402,7 +403,7 @@ export function GhidAtelier(p: GhidProps<ModelAtelier> & { oameni: number; setOa
   return (
     <div>
       <Intro t="Atelierul tău" d="Alegi ce produci; platforma pregătește utilajele, timpii de lucru, echipa și investiția." />
-      <div style={card}><Pas n={1} t="Ce produci" /><Alege<VarAtelier> val={m.varianta} on={v => { setAp(false); setM(atelierNou(v)); p.setPersonal(atelierPersonal(atelierNou(v), p.oameni)); }} opt={(Object.keys(VAR_ATELIER) as VarAtelier[]).map(v => ({ v, t: VAR_ATELIER[v].nume, d: VAR_ATELIER[v].d }))} /><Reset /></div>
+      <div style={card}><Pas n={1} t="Ce produci" /><Alege<VarAtelier> val={m.varianta} on={v => { setAp(false); setM(atelierNou(v)); p.setPersonal(atelierPersonal(atelierNou(v), p.oameni)); }} opt={cheiVizibile(Object.keys(VAR_ATELIER) as VarAtelier[]).map(v => ({ v, t: VAR_ATELIER[v].nume, d: VAR_ATELIER[v].d }))} /><Reset /></div>
       <div style={card}><Pas n={2} t="Oamenii și utilajele" />
         <div style={grid(170)}><Num l="Oameni în producție" v={p.oameni} on={v => { setAp(false); p.setOameni(Math.round(v)); }} /><Num l="Utilaje principale (lucrează în paralel)" v={m.utilaje} on={v => set({ utilaje: v })} /></div>
       </div>
@@ -417,11 +418,11 @@ export function GhidAtelier(p: GhidProps<ModelAtelier> & { oameni: number; setOa
 }
 
 // ======================= comune =======================
-const Intro = ({ t, d }: { t: string; d: string }) => <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{t}</h2><p style={{ ...nota, margin: 0 }}>{d} Cam 2 minute.</p></div>;
-const Reset = () => <p style={{ ...nota, margin: '8px 0 0' }}>Dacă schimbi, prețurile și cifrele pornesc de la zero.</p>;
+const Intro = ({ t, d }: { t: string; d: string }) => <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx(t)}</h2><p style={{ ...nota, margin: 0 }}>{tx(d)} Cam 2 minute.</p></div>;
+const Reset = () => <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Dacă schimbi, prețurile și cifrele pornesc de la zero.")}</p>;
 const TvaIncasare = ({ v, on, platitor }: { v: boolean; on: (v: boolean) => void; platitor: boolean }) => platitor
-  ? <><AmNuAm val={v} on={on} da="TVA la încasare" nu="TVA la facturare" /><p style={{ ...nota, margin: 0 }}>La facturare, dai statului TVA-ul înainte să te plătească clientul. Întreabă contabilul dacă poți aplica TVA la încasare.</p></>
-  : <p style={{ ...nota, margin: 0 }}>Cu cifrele de acum ești sub plafonul de TVA, deci nu îl socotim.</p>;
+  ? <><AmNuAm val={v} on={on} da="TVA la încasare" nu="TVA la facturare" /><p style={{ ...nota, margin: 0 }}>{tx("La facturare, dai statului TVA-ul înainte să te plătească clientul. Întreabă contabilul dacă poți aplica TVA la încasare.")}</p></>
+  : <p style={{ ...nota, margin: 0 }}>{tx("Cu cifrele de acum ești sub plafonul de TVA, deci nu îl socotim.")}</p>;
 function Final<M>({ p, gen, echipa, ap, setAp }: { p: GhidProps<M>; gen: ReturnType<typeof devizDigital>; echipa: PostPersonal[]; ap: boolean; setAp: (b: boolean) => void }) {
   const pastrat = p.investitie.filter(l => String(l.id).startsWith('nou_')).reduce((a, l) => a + l.valoare, 0);
   return <RezultatDeviz linii={gen} grupuri={GRUPURI_LUNAR} pastrat={pastrat} aplicat={ap} echipa={echipa} mergiLa={p.mergiLa}

@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '@/lib/continut';
 import React from 'react';
 import { fmt, MenuItem } from './shared';
 import { Slider } from './Widgets';
@@ -17,7 +18,7 @@ export function Pas({ n, t }: { n: number; t: string }) {
   return (
     <h3 style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 6px', fontSize: '1.0625rem' }}>
       <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#0f766e', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.875rem', flex: '0 0 28px' }}>{n}</span>
-      {t}
+      {tx(t)}
     </h3>
   );
 }
@@ -26,8 +27,8 @@ export function AmNuAm({ val, on, da = 'Am', nu = 'Nu am' }: { val: boolean; on:
   const b = (activ: boolean): React.CSSProperties => ({ flex: 1, padding: '10px 14px', borderRadius: 10, border: `1px solid ${activ ? '#0f766e' : '#d1d5db'}`, background: activ ? '#0f766e' : '#fff', color: activ ? '#fff' : '#374151', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.9375rem' });
   return (
     <div style={{ display: 'flex', gap: 8, maxWidth: 320, margin: '4px 0 12px' }} role="group">
-      <button type="button" style={b(val)} onClick={() => on(true)} aria-pressed={val}>{da}</button>
-      <button type="button" style={b(!val)} onClick={() => on(false)} aria-pressed={!val}>{nu}</button>
+      <button type="button" style={b(val)} onClick={() => on(true)} aria-pressed={val}>{tx(da)}</button>
+      <button type="button" style={b(!val)} onClick={() => on(false)} aria-pressed={!val}>{tx(nu)}</button>
     </div>
   );
 }
@@ -35,7 +36,7 @@ export function AmNuAm({ val, on, da = 'Am', nu = 'Nu am' }: { val: boolean; on:
 export function Num({ l, v, on, unit, step }: { l: string; v: number; on: (n: number) => void; unit?: string; step?: number }) {
   return (
     <label style={{ display: 'block' }}>
-      <span style={{ fontSize: '0.8125rem', color: '#374151', display: 'block', marginBottom: 4 }}>{l}{unit ? ` (${unit})` : ''}</span>
+      <span style={{ fontSize: '0.8125rem', color: '#374151', display: 'block', marginBottom: 4 }}>{tx(l)}{unit ? ` (${unit})` : ''}</span>
       <input type="number" min={0} step={step ?? 1} inputMode="decimal" value={Number.isFinite(v) ? v : 0} onChange={e => on(Math.max(0, Number(e.target.value) || 0))} style={inp} />
     </label>
   );
@@ -165,7 +166,7 @@ export function VenituriTab(p: {
       {/* 1. Minimul */}
       <div style={{ ...card, borderColor: '#99f6e4', background: '#f0fdfa' }}>
         <Pas n={1} t="Cât trebuie să vinzi ca să nu pierzi bani" />
-        <p style={nota}>Calculat din cheltuielile puse în pașii 1–3 (personal, chirie și celelalte) și din prețurile tale. Sub acest nivel, luna se închide pe minus.</p>
+        <p style={nota}>{tx("Calculat din cheltuielile puse în pașii 1–3 (personal, chirie și celelalte) și din prețurile tale. Sub acest nivel, luna se închide pe minus.")}</p>
         {prag != null ? (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10, marginBottom: 12 }}>
@@ -190,13 +191,13 @@ export function VenituriTab(p: {
             </div>
             <p style={{ ...nota, margin: '10px 0 0' }}>Sumele sunt încasări cu TVA, adică ce intră în casa de marcat. Zile lucrate: {zileSapt} pe săptămână, {zileLuna} pe lună.</p>
           </>
-        ) : <p style={nota}>Cu prețurile actuale, fiecare client aduce mai puțin decât costă marfa lui, așa că niciun număr de clienți nu acoperă cheltuielile. Verifică prețurile și costurile din pasul 3 de mai jos.</p>}
+        ) : <p style={nota}>{tx("Cu prețurile actuale, fiecare client aduce mai puțin decât costă marfa lui, așa că niciun număr de clienți nu acoperă cheltuielile. Verifică prețurile și costurile din pasul 3 de mai jos.")}</p>}
       </div>
 
       {/* 2. Estimarea ta */}
       <div style={card}>
         <Pas n={2} t="Câți clienți estimezi și cât lasă fiecare" />
-        <p style={nota}>Un client = o persoană care cumpără la tine. Pornește de la valoarea propusă și ajusteaz-o după ce faci misiunile de la final.</p>
+        <p style={nota}>{tx("Un client = o persoană care cumpără la tine. Pornește de la valoarea propusă și ajusteaz-o după ce faci misiunile de la final.")}</p>
         <AmNuAm val={!!wk.activ} on={v => setWk(v ? { activ: true, lucru: wk.lucru || Math.round(p.clientiZi * 0.85), wk: wk.wk || Math.round(p.clientiZi * 1.4) } : { activ: false })} da="Separat: zile de lucru / weekend" nu="O medie pe zi" />
         {wk.activ ? (
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12 }}>
@@ -233,7 +234,7 @@ export function VenituriTab(p: {
       {/* 3. Meniul */}
       <div style={card}>
         <Pas n={3} t="Ce vinzi și la ce preț" />
-        <p style={nota}>Schimbă prețul de vânzare și costul fiecărui produs. Coșurile arată ce cumpără de obicei un client; din ele iese bonul mediu.</p>
+        <p style={nota}>{tx("Schimbă prețul de vânzare și costul fiecărui produs. Coșurile arată ce cumpără de obicei un client; din ele iese bonul mediu.")}</p>
         {p.meniuTabele}
         <div style={{ marginTop: 10 }}><MissionCard fieldKey="pret_mediu" status={p.missionStatus.pret_mediu as never} value={Math.round(pretMediu)} onConfirm={v => p.onConfirmMission('pret_mediu', v)} /></div>
       </div>
@@ -297,7 +298,7 @@ export function VenituriTab(p: {
       {/* 5. Terasa */}
       <div style={card}>
         <Pas n={5} t="Terasă" />
-        <p style={nota}>O terasă aduce clienți în plus în lunile calde.</p>
+        <p style={nota}>{tx("O terasă aduce clienți în plus în lunile calde.")}</p>
         <AmNuAm val={tAct} on={v => setCanale({ ...c, terasaActiva: v, terasa: { ...c.terasa, locuri: v ? (c.terasa.locuri || 20) : c.terasa.locuri } })} />
         {tAct && (
           <>
@@ -317,7 +318,7 @@ export function VenituriTab(p: {
               În plus, în lunile cu terasă: <strong>{Math.round(clT)} clienți pe zi</strong>, adică circa <strong>{lei(lunaT)}</strong> încasări pe lună.
               Pe tot anul ({c.terasa.luni.length} luni): <strong>{lei(lunaT * c.terasa.luni.length)}</strong>.
             </div>
-            <p style={{ ...nota, margin: '8px 0 0' }}>Nu uita: terasa cere de obicei aviz și taxă la primărie, plus mobilier (îl poți calcula în pasul 2, Personal → Capacitatea localului).</p>
+            <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Nu uita: terasa cere de obicei aviz și taxă la primărie, plus mobilier (îl poți calcula în pasul 2, Personal → Capacitatea localului).")}</p>
           </>
         )}
       </div>
@@ -325,7 +326,7 @@ export function VenituriTab(p: {
       {/* 6. Livrari */}
       <div style={card}>
         <Pas n={6} t="Livrări (Glovo, Bolt Food, Wolt)" />
-        <p style={nota}>Comenzile livrate aduc venit în plus, dar platforma ține un comision mare.</p>
+        <p style={nota}>{tx("Comenzile livrate aduc venit în plus, dar platforma ține un comision mare.")}</p>
         <AmNuAm val={d.activ} on={v => setCanale({ ...c, delivery: { ...d, activ: v } })} da="Livrez" nu="Nu livrez" />
         {d.activ && (
           <>
@@ -354,7 +355,7 @@ export function VenituriTab(p: {
       {/* 8. Misiuni */}
       <div style={card}>
         <Pas n={8} t="Misiuni: verifică cifrele pe teren" />
-        <p style={nota}>Cifrele de mai sus sunt estimări. Câteva ore de verificat pe teren le fac mult mai sigure. Bifează ce ai făcut; cifrele confirmate le pui în pașii 2 și 3.</p>
+        <p style={nota}>{tx("Cifrele de mai sus sunt estimări. Câteva ore de verificat pe teren le fac mult mai sigure. Bifează ce ai făcut; cifrele confirmate le pui în pașii 2 și 3.")}</p>
         <div style={{ display: 'grid', gap: 8 }}>
           {MISIUNI_LISTA.map(m => (
             <label key={m.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px', background: mis[m.id] ? '#f0fdf4' : '#fff', cursor: 'pointer' }}>

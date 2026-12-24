@@ -47,32 +47,36 @@ const Titlu = ({ t, d }: { t: string; d: string }) => (
   </>
 );
 
-type P = { info: InfoPlan; setInfo: (i: InfoPlan) => void };
+type P = { info: InfoPlan; setInfo: (i: InfoPlan) => void; rest?: boolean };
 
-export function FirmaCard({ info, setInfo }: P) {
+// Codul 5610 este doar pentru restaurant; la celelalte domenii câmpul pornește gol.
+export const infoPentru = (i: InfoPlan, rest: boolean): InfoPlan =>
+  !rest && i.firma.caen === INFO_IMPLICIT.firma.caen ? { ...i, firma: { ...i.firma, caen: '' } } : i;
+
+export function FirmaCard({ info, setInfo, rest }: P) {
   const f = info.firma;
   const setF = (k: keyof InfoPlan['firma'], v: string) => setInfo({ ...info, firma: { ...f, [k]: v } });
   return (
     <div style={card}>
       <Titlu t="Firma și fondatorii" d="Băncile și programele de finanțare cer aceste date la începutul planului. Dacă firma nu e încă înființată, scrie ce plănuiești." />
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-        <Txt l="Denumirea firmei" v={f.denumire} on={v => setF('denumire', v)} ph="ex. Bistro Verde SRL" h="Poate fi și cea pe care o vei rezerva." />
+        <Txt l="Denumirea firmei" v={f.denumire} on={v => setF('denumire', v)} ph={rest ? 'ex. Bistro Verde SRL' : 'ex. Exemplu Serv SRL'} h="Poate fi și cea pe care o vei rezerva." />
         <label style={{ display: 'block' }}><span style={lab}>Forma juridică</span>
           <select value={f.forma} onChange={e => setF('forma', e.target.value)} style={inp}>
             {['SRL', 'SRL-D / microîntreprindere', 'PFA', 'Întreprindere individuală', 'Încă nu știu'].map(x => <option key={x}>{x}</option>)}
-          </select><span style={help}>Pentru restaurante, de obicei SRL. Verifică cu un contabil.</span></label>
-        <Txt l="Cod CAEN principal" v={f.caen} on={v => setF('caen', v)} ph="5610 – Restaurante" h="Verifică codul la ONRC sau cu un contabil." />
-        <Txt l="Sediul / adresa localului" v={f.sediu} on={v => setF('sediu', v)} ph="strada, număr, localitate" />
+          </select><span style={help}>De obicei SRL. Verifică cu un contabil.</span></label>
+        <Txt l="Cod CAEN principal" v={f.caen} on={v => setF('caen', v)} ph={rest ? '5610 – Restaurante' : 'ex. codul de pe certificatul de înregistrare'} h="Verifică codul la ONRC sau cu un contabil." />
+        <Txt l="Sediul (adresa)" v={f.sediu} on={v => setF('sediu', v)} ph="strada, număr, localitate" />
         <Txt l="Asociați (nume și procent)" v={f.asociati} on={v => setF('asociati', v)} ph="ex. Ana Pop 60%, Ion Pop 40%" />
         <Txt l="Capital social (lei)" v={f.capital} on={v => setF('capital', v)} ph="ex. 500" />
         <Txt l="Data înființării" v={f.dataInfiintare} on={v => setF('dataInfiintare', v)} ph="ex. martie 2027 sau „în curs”" />
       </div>
       <div style={{ display: 'grid', gap: 12, marginTop: 12 }}>
         <Arie l="Cine sunt fondatorii" v={info.fondatori} on={v => setInfo({ ...info, fondatori: v })} rows={4}
-          ph="ex. Ana Pop, 34 de ani, 8 ani bucătar în restaurante din Cluj, curs de management HoReCa. Se ocupă de bucătărie și furnizori."
+          ph={rest ? 'ex. Ana Pop, 34 de ani, 8 ani bucătar în restaurante din Cluj, curs de management HoReCa. Se ocupă de bucătărie și furnizori.' : 'ex. Ana Pop, 34 de ani, 8 ani de lucru în domeniu, curs de administrare a afacerii. Se ocupă de clienți și de furnizori.'}
           h="Pentru fiecare: pregătire, experiență, ce rol are în firmă. Scrie simplu, ca într-un CV scurt." />
         <Arie l="Misiunea (o frază)" v={info.misiune} on={v => setInfo({ ...info, misiune: v })} rows={2}
-          ph="ex. Să oferim mâncare gătită zilnic, din ingrediente locale, la prețuri accesibile pentru cei care lucrează în zonă." />
+          ph={rest ? 'ex. Să oferim mâncare gătită zilnic, din ingrediente locale, la prețuri accesibile pentru cei care lucrează în zonă.' : 'ex. Să oferim clienților din zonă servicii bune, la timp și la prețuri clare.'} />
         <Arie l="Obiective măsurabile pentru primii 3 ani" v={info.obiective} on={v => setInfo({ ...info, obiective: v })} rows={3}
           ph={'ex. Anul 1: 80 de clienți pe zi după 6 luni.\nAnul 2: profit lunar de peste 10.000 lei.\nAnul 3: al doilea punct de vânzare.'}
           h="Cifre și termene clare. Le poți lua din Planul financiar." />
@@ -81,7 +85,7 @@ export function FirmaCard({ info, setInfo }: P) {
   );
 }
 
-export function PiataCard({ info, setInfo }: P) {
+export function PiataCard({ info, setInfo, rest = true }: P) {
   return (
     <div style={card}>
       <Titlu t="Piața, pe scurt" d="Câteva fraze despre piața în care intri. Ajută dacă pui o sursă (INS, presă, asociații HoReCa) și anul datelor." />
@@ -89,32 +93,32 @@ export function PiataCard({ info, setInfo }: P) {
         <Arie l="Cât de mare e piața și cine sunt clienții în zonă" v={info.piata} on={v => setInfo({ ...info, piata: v })}
           ph="ex. În cartier locuiesc circa 20.000 de persoane și sunt 3 clădiri de birouri cu aproximativ 1.500 de angajați." />
         <Arie l="Tendințe care te ajută sau te încurcă" v={info.tendinte} on={v => setInfo({ ...info, tendinte: v })}
-          ph="ex. Cresc comenzile prin aplicații de livrare; clienții caută meniuri zilnice la preț fix." />
+          ph={rest ? 'ex. Cresc comenzile prin aplicații de livrare; clienții caută meniuri zilnice la preț fix.' : 'ex. Clienții compară prețurile online înainte să cumpere; cresc costurile cu energia.'} />
       </div>
     </div>
   );
 }
 
-function sugestiiSwot(rez: Record<string, unknown>, pctPersonal: number, foodCost: number) {
+function sugestiiSwot(rez: Record<string, unknown>, pctPersonal: number, foodCost: number, rest: boolean) {
   const s: string[] = [], w: string[] = [], o: string[] = [], t: string[] = [];
   const prag = rez.pragRupere as number | null;
   const czf = Number(rez.clientiZiFinal) || 0;
   const marja = prag && czf ? ((czf - prag) / czf) * 100 : null;
   if (marja != null && marja > 20) s.push(`Marjă de siguranță bună: poți pierde ${Math.round(marja)}% din clienți până la prag.`);
-  if (foodCost > 0 && foodCost < 30) s.push(`Cost al mărfii sub 30% din preț (${Math.round(foodCost)}%).`);
-  if (pctPersonal > 35) w.push(`Personalul costă ${Math.round(pctPersonal)}% din venit, peste reperul general de 25–32%.`);
+  if (rest && foodCost > 0 && foodCost < 30) s.push(`Cost al mărfii sub 30% din preț (${Math.round(foodCost)}%).`);
+  if (rest && pctPersonal > 35) w.push(`Personalul costă ${Math.round(pctPersonal)}% din venit, peste reperul general de 25–32%.`);
   if (marja != null && marja < 15) w.push('Puțini clienți peste pragul de rentabilitate: o lună slabă duce repede pe pierdere.');
   if (Number(rez.cashMinim) < 0) w.push('Bugetul propriu nu acoperă primele luni: e nevoie de finanțare suplimentară.');
-  o.push('Livrări prin aplicații pentru clienți în plus.');
-  o.push('Evenimente private și meniuri pentru firme din zonă.');
+  o.push(rest ? 'Livrări prin aplicații pentru clienți în plus.' : 'Vânzare sau programare online pentru clienți în plus.');
+  o.push(rest ? 'Evenimente private și meniuri pentru firme din zonă.' : 'Colaborări cu firme și instituții din zonă.');
   t.push('Creșterea prețurilor la energie și materii prime.');
-  t.push('Apariția unui concurent nou în apropiere.');
+  t.push(rest ? 'Apariția unui concurent nou în apropiere.' : 'Apariția unui concurent nou.');
   t.push('Modificări ale taxelor (TVA, impozite) sau ale salariului minim.');
   return { s, w, o, t };
 }
 
-export function SwotCard({ info, setInfo, rez, pctPersonal, foodCost }: P & { rez: Record<string, unknown>; pctPersonal: number; foodCost: number }) {
-  const sug = sugestiiSwot(rez, pctPersonal, foodCost);
+export function SwotCard({ info, setInfo, rez, pctPersonal, foodCost, rest = true }: P & { rez: Record<string, unknown>; pctPersonal: number; foodCost: number }) {
+  const sug = sugestiiSwot(rez, pctPersonal, foodCost, rest);
   const cel: [keyof InfoPlan['swot'], string, string, string][] = [
     ['s', 'Puncte tari', 'Ce faci mai bine decât alții (din interiorul afacerii)', '#f0fdf4'],
     ['w', 'Puncte slabe', 'Unde ești vulnerabil (din interior)', '#fef2f2'],
@@ -149,7 +153,7 @@ export function SwotCard({ info, setInfo, rez, pctPersonal, foodCost }: P & { re
   );
 }
 
-export function OrganigramaCard({ info, setInfo, personal }: P & { personal: PostPersonal[] }) {
+export function OrganigramaCard({ info, setInfo, rest = true, personal }: P & { personal: PostPersonal[] }) {
   const zone = Object.entries(ZONE_PERSONAL);
   const pe = (z: string) => personal.filter(p => p.zona === z && p.nr > 0);
   const alte = personal.filter(p => (!p.zona || !ZONE_PERSONAL[p.zona]) && p.nr > 0);
@@ -165,7 +169,7 @@ export function OrganigramaCard({ info, setInfo, personal }: P & { personal: Pos
         ))}
       </div>
       <Arie l="Planul de instruire" v={info.instruire} on={v => setInfo({ ...info, instruire: v })} rows={3}
-        ph="ex. O săptămână de instruire înainte de deschidere: rețete și porții, igienă (HACCP), servire și casa de marcat. Lunar, o ședință de 2 ore cu toată echipa." />
+        ph={rest ? 'ex. O săptămână de instruire înainte de deschidere: rețete și porții, igienă (HACCP), servire și casa de marcat. Lunar, o ședință de 2 ore cu toată echipa.' : 'ex. O săptămână de instruire înainte de pornire: pașii de lucru, protecția muncii și discuția cu clienții. Lunar, o ședință de 2 ore cu toată echipa.'} />
     </div>
   );
 }

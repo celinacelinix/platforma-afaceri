@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '@/lib/continut';
 import React from 'react';
 import { fmt } from './shared';
 import { Pas, AmNuAm, Num, ZiSaptLuna } from './Venituri';
@@ -20,7 +21,7 @@ const grid = (min = 150): React.CSSProperties => ({ display: 'grid', gridTemplat
 const box: React.CSSProperties = { background: '#f8fafc', borderRadius: 12, padding: '10px 12px' };
 const btnAdd: React.CSSProperties = { border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '5px 10px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
 const btnDel: React.CSSProperties = { border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
-const Kpi = ({ t, v }: { t: string; v: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t}</div><div style={{ fontWeight: 700, fontSize: '1.125rem' }}>{v}</div></div>;
+const Kpi = ({ t, v }: { t: string; v: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{tx(t)}</div><div style={{ fontWeight: 700, fontSize: '1.125rem' }}>{v}</div></div>;
 const nr1 = (x: number) => x.toFixed(1).replace('.', ',');
 
 const MIS_SPALATORIE = [
@@ -63,7 +64,7 @@ export function VenituriSpalatorie({ rez, m, setM, canale, setCanale, program, s
 
       <div style={card}>
         <Pas n={3} t="Ce speli și cât costă" />
-        <p style={nota}>Costul pe spălare înseamnă apă, curent, chimicale și lavete. „Cât din spălări” arată ce parte din spălările acelui tip de boxă sunt pentru serviciul respectiv.</p>
+        <p style={nota}>{tx("Costul pe spălare înseamnă apă, curent, chimicale și lavete. „Cât din spălări” arată ce parte din spălările acelui tip de boxă sunt pentru serviciul respectiv.")}</p>
         {tipuri.map(t => (
           <div key={t} style={{ marginBottom: 10 }}>
             <div style={{ fontWeight: 700, fontSize: '0.875rem', color: '#0f766e', margin: '6px 0' }}>{t === 'self' ? 'Boxe self-service' : 'Boxe cu personal'}</div>
@@ -85,7 +86,7 @@ export function VenituriSpalatorie({ rez, m, setM, canale, setCanale, program, s
         <Pas n={4} t="Cât de ocupate sunt boxele" />
         <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: 6 }}>Timp ocupat: <strong>{m.ocupare}%</strong> din programul boxelor</label>
         <input type="range" min={5} max={90} step={1} value={m.ocupare} onChange={e => setM({ ...m, ocupare: Number(e.target.value) })} style={{ width: '100%', accentColor: '#0f766e' }} aria-label="Grad de ocupare a boxelor" />
-        <p style={{ ...nota, margin: '6px 0 10px' }}>Boxele stau goale mare parte din zi și se umplu vinerea și în weekend; un procent mic e normal. Verifică la o spălătorie vecină.</p>
+        <p style={{ ...nota, margin: '6px 0 10px' }}>{tx("Boxele stau goale mare parte din zi și se umplu vinerea și în weekend; un procent mic e normal. Verifică la o spălătorie vecină.")}</p>
         <div style={{ ...grid(150), marginBottom: 10 }}>
           <Kpi t="Spălări pe zi" v={nr1(calc.spalari)} />
           <Kpi t="Cel mult încap pe zi" v={String(calc.max)} />
@@ -118,7 +119,7 @@ export function VenituriConstructii({ rez, m, setM, canale, setCanale, program, 
     <div>
       <div style={{ ...card, borderColor: '#99f6e4', background: '#f0fdfa' }}>
         <Pas n={1} t="Câte lucrări pe lună îți trebuie ca să nu pierzi bani" />
-        <p style={nota}>Calculat din cheltuielile puse în pașii 1–3 (salariile echipelor sunt cel mai mare cost și se plătesc și când nu ai lucrări) și din valoarea medie a unei lucrări.</p>
+        <p style={nota}>{tx("Calculat din cheltuielile puse în pașii 1–3 (salariile echipelor sunt cel mai mare cost și se plătesc și când nu ai lucrări) și din valoarea medie a unei lucrări.")}</p>
         {pragLuna != null ? <>
           <div style={grid(140)}>
             <Kpi t="Lucrări pe lună" v={nr1(pragLuna)} />
@@ -130,7 +131,7 @@ export function VenituriConstructii({ rez, m, setM, canale, setCanale, program, 
             {peste >= 0 ? <span style={{ color: '#15803d', fontWeight: 600 }}>cu {nr1(peste)} peste minim.</span>
               : <span style={{ color: '#b91c1c', fontWeight: 600 }}>cu {nr1(-peste)} sub minim. Așa pierzi bani în fiecare lună.</span>}
           </div>
-        </> : <p style={nota}>Cu prețurile actuale, materialele și costurile pe lucrare depășesc prețul. Verifică valorile.</p>}
+        </> : <p style={nota}>{tx("Cu prețurile actuale, materialele și costurile pe lucrare depășesc prețul. Verifică valorile.")}</p>}
       </div>
 
       <div style={card}>
@@ -141,12 +142,12 @@ export function VenituriConstructii({ rez, m, setM, canale, setCanale, program, 
           <Num l="Salariu brut muncitor" unit="lei" v={m.salariuMuncitor} on={v => setM({ ...m, salariuMuncitor: v })} />
           <Num l="Zile lucrate pe săptămână" v={program.zile} on={v => setProgram({ ...program, zile: Math.min(7, Math.max(1, v)) })} />
         </div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Apasă „Propune echipa” din pasul 2, Personal, după ce schimbi echipele.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Apasă „Propune echipa” din pasul 2, Personal, după ce schimbi echipele.")}</p>
       </div>
 
       <div style={card}>
         <Pas n={3} t="Lucrările pe care le faci" />
-        <p style={nota}>Valoarea e cât facturezi clientului pentru o lucrare tipică. „Zile” înseamnă câte zile ține o echipă ocupată. „Materiale” e partea din valoare care se duce pe materiale.</p>
+        <p style={nota}>{tx("Valoarea e cât facturezi clientului pentru o lucrare tipică. „Zile” înseamnă câte zile ține o echipă ocupată. „Materiale” e partea din valoare care se duce pe materiale.")}</p>
         {m.lucrari.map(s => (
           <div key={s.id} style={{ ...grid(110), alignItems: 'end', borderTop: '1px solid #f1f5f9', padding: '6px 0' }}>
             <label style={{ gridColumn: 'span 2' }}><span style={{ fontSize: '0.75rem', color: '#6b7280' }}>Lucrare</span><input value={s.nume} onChange={e => setL(s.id, { nume: e.target.value })} style={inp} /></label>
@@ -168,7 +169,7 @@ export function VenituriConstructii({ rez, m, setM, canale, setCanale, program, 
         <Pas n={4} t="Cât de ocupate sunt echipele" />
         <label style={{ display: 'block', fontSize: '0.875rem', marginBottom: 6 }}>Zile ocupate cu lucrări vândute: <strong>{m.ocupare}%</strong></label>
         <input type="range" min={10} max={95} step={1} value={m.ocupare} onChange={e => setM({ ...m, ocupare: Number(e.target.value) })} style={{ width: '100%', accentColor: '#0f766e' }} aria-label="Grad de ocupare a echipelor" />
-        <p style={{ ...nota, margin: '6px 0 10px' }}>Între lucrări pierzi zile cu ofertarea, așteptarea materialelor și vremea. 100% nu se atinge în practică.</p>
+        <p style={{ ...nota, margin: '6px 0 10px' }}>{tx("Între lucrări pierzi zile cu ofertarea, așteptarea materialelor și vremea. 100% nu se atinge în practică.")}</p>
         <div style={{ ...grid(150), marginBottom: 10 }}>
           <Kpi t="Lucrări pe lună" v={nr1(calc.lucrariLuna)} />
           <Kpi t="Cel mult, cu echipele tale" v={nr1(calc.maxLuna)} />
@@ -176,7 +177,7 @@ export function VenituriConstructii({ rez, m, setM, canale, setCanale, program, 
           <Kpi t="Facturat pe lună" v={lei(calc.lucrariLuna * pret)} />
         </div>
         <Num l="Lucrări date la subcontractori (din încasări)" unit="%" v={m.subcontractPct} on={v => setM({ ...m, subcontractPct: Math.min(80, v) })} />
-        <p style={{ ...nota, margin: '6px 0 0' }}>De exemplu electrică sau instalații făcute de alte firme. Procentul intră automat la Cheltuieli.</p>
+        <p style={{ ...nota, margin: '6px 0 0' }}>{tx("De exemplu electrică sau instalații făcute de alte firme. Procentul intră automat la Cheltuieli.")}</p>
       </div>
 
       <LuniCard n={5} c={canale} setCanale={setCanale} eticheta="pentru lucrări" presete={[
@@ -199,7 +200,7 @@ export function GhidSpalatorie(p: GhidProps<ModelSpalatorie> & { program: Progra
   const echipa = spalatoriePersonal(m, p.program);
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Spălătoria ta</h2><p style={{ ...nota, margin: 0 }}>Câteva întrebări despre teren și boxe; platforma face devizul, echipa și costurile. Cam 3 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx("Spălătoria ta")}</h2><p style={{ ...nota, margin: 0 }}>{tx("Câteva întrebări despre teren și boxe; platforma face devizul, echipa și costurile. Cam 3 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Ce fel de spălătorie" />
         <Alege<TipSpalatorie> val={m.tip} on={v => set({ tip: v })} opt={[
           { v: 'self', t: 'Self-service', d: 'Clientul spală singur, plătește pe minute. Puțin personal.' },
@@ -221,7 +222,7 @@ export function GhidSpalatorie(p: GhidProps<ModelSpalatorie> & { program: Progra
       </div>
       <div style={card}><Pas n={4} t="Apa" />
         <AmNuAm val={m.reciclareApa} on={v => set({ reciclareApa: v })} da="Reciclez apa" nu="Fără reciclare" />
-        <p style={{ ...nota, margin: 0 }}>Reciclarea costă la început, dar scade factura la apă. Separatorul de hidrocarburi e inclus oricum.</p>
+        <p style={{ ...nota, margin: 0 }}>{tx("Reciclarea costă la început, dar scade factura la apă. Separatorul de hidrocarburi e inclus oricum.")}</p>
       </div>
       <div style={card}><Pas n={5} t="Nivelul construcției" />
         <Alege<Nivel3> val={m.nivel} on={v => set({ nivel: v })} opt={[{ v: 0, t: 'Simplu' }, { v: 1, t: 'Mediu' }, { v: 2, t: 'Premium' }]} />
@@ -245,7 +246,7 @@ export function GhidConstructii(p: GhidProps<ModelConstructii>) {
   const echipa = constructiiPersonal(m);
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Firma ta de construcții</h2><p style={{ ...nota, margin: 0 }}>Câteva întrebări despre echipe și dotări; platforma face lista de scule, mașini și echipa. Cam 3 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx("Firma ta de construcții")}</h2><p style={{ ...nota, margin: 0 }}>{tx("Câteva întrebări despre echipe și dotări; platforma face lista de scule, mașini și echipa. Cam 3 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Echipele" />
         <div style={grid(150)}>
           <Num l="Câte echipe" v={m.echipe} on={v => set({ echipe: Math.max(1, v) })} />
@@ -255,12 +256,12 @@ export function GhidConstructii(p: GhidProps<ModelConstructii>) {
       </div>
       <div style={card}><Pas n={2} t="Mașinile" />
         <Num l="Autoutilitare" v={m.autoutilitare} on={v => set({ autoutilitare: v })} />
-        <p style={{ ...nota, margin: '6px 0 0' }}>Orientativ, una pe echipă. Dacă le iei în leasing, la investiție rămâne doar avansul: schimbă suma în Planul financiar.</p>
+        <p style={{ ...nota, margin: '6px 0 0' }}>{tx("Orientativ, una pe echipă. Dacă le iei în leasing, la investiție rămâne doar avansul: schimbă suma în Planul financiar.")}</p>
       </div>
       <div style={card}><Pas n={3} t="Spațiul" />
         <AmNuAm val={m.depozit} on={v => set({ depozit: v })} da="Am depozit pentru scule și materiale" nu="Fără depozit" />
         <AmNuAm val={m.birou} on={v => set({ birou: v })} da="Am birou" nu="Lucrez fără birou" />
-        <p style={{ ...nota, margin: 0 }}>Chiria depozitului sau a biroului o pui la Cheltuieli. Dacă nu ai niciunul, pune 0 acolo.</p>
+        <p style={{ ...nota, margin: 0 }}>{tx("Chiria depozitului sau a biroului o pui la Cheltuieli. Dacă nu ai niciunul, pune 0 acolo.")}</p>
       </div>
       <RezultatDeviz linii={gen} grupuri={GRUPURI_CONSTRUCTII} pastrat={pastratDin(p.investitie)} aplicat={aplicat} echipa={echipa} mergiLa={p.mergiLa}
         onAplica={() => { p.setInvestitie(aplicaDeviz(gen, p.investitie)); p.setPersonal(echipa); p.onCompletat(); if (!m.depozit && !m.birou) p.setChirieZero(true); setAplicat(true); }} />

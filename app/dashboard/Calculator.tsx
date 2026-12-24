@@ -1,5 +1,5 @@
 'use client';
-import { ETICHETE, UNITATE, scenarii as scenariiDom, arePropriu, type DomeniuDash } from '@/lib/domenii';
+import { etichete, UNITATE, scenarii as scenariiDom, arePropriu, type DomeniuDash } from '@/lib/domenii';
 import type { LunaProiectie } from '@/lib/decizie';
 
 import React from 'react';
@@ -176,7 +176,7 @@ function Rand({ nume, lunar, venit, bold, indent }: { nume: string; lunar: numbe
 export default function Calculator(p: Props) {
   const { rez } = p;
   const dom: DomeniuDash = p.domeniu ?? 'restaurant';
-  const rest = dom === 'restaurant', propriu = arePropriu(dom), et = ETICHETE[dom], sce = scenariiDom(dom);
+  const rest = dom === 'restaurant', propriu = arePropriu(dom), et = etichete(dom), sce = scenariiDom(dom);
   const numeMarfa = rest || dom === 'retail' ? 'Marfă' : 'Costuri directe', numeChirie = dom === 'agro' ? 'Arendă' : 'Chirie';
   const luniProprii = (rez.luniProiectie as LunaProiectie[] | undefined)?.slice(0, 12);
   const sprijin = Number(rez.sprijinLunar) || 0;

@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '@/lib/continut';
 import React, { useMemo, useState } from 'react';
 import { fmt } from './shared';
 import { LocalCfg, Nivel, Stare, TipSpatiu, GRUPURI_GHID, ZONE_FLUX, MISIUNI_INVESTITIE, genereazaInvestitie, zoneImplicite, ROTATII_MAX } from '@/lib/ghidLocal';
@@ -17,9 +18,9 @@ function Pas({ n, t, d }: { n: number; t: string; d?: string }) {
   return (
     <>
       <h3 style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 4px', fontSize: '1.0625rem' }}>
-        <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#0f766e', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.875rem', flex: '0 0 28px' }}>{n}</span>{t}
+        <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#0f766e', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.875rem', flex: '0 0 28px' }}>{n}</span>{tx(t)}
       </h3>
-      {d && <p style={{ ...nota, marginLeft: 38 }}>{d}</p>}
+      {d && <p style={{ ...nota, marginLeft: 38 }}>{tx(d)}</p>}
     </>
   );
 }
@@ -123,7 +124,7 @@ export function LocalTau(p: {
     <div>
       <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}>
         <h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Localul tău</h2>
-        <p style={{ ...nota, margin: 0 }}>Răspunzi la câteva întrebări despre spațiu, iar platforma îți face lista de investiție (cu materiale și manoperă separat), echipa recomandată și consumabilele. Durează cam 5 minute. După aceea poți modifica orice rând în Planul financiar.</p>
+        <p style={{ ...nota, margin: 0 }}>{tx("Răspunzi la câteva întrebări despre spațiu, iar platforma îți face lista de investiție (cu materiale și manoperă separat), echipa recomandată și consumabilele. Durează cam 5 minute. După aceea poți modifica orice rând în Planul financiar.")}</p>
       </div>
 
       <div style={card}>
@@ -171,7 +172,7 @@ export function LocalTau(p: {
 
       <div style={card}>
         <Pas n={3} t="Starea spațiului" d="Ce trebuie refăcut? Dacă nu știi, lasă „de refăcut”: e varianta prudentă." />
-        {c.spatiu === 'nou' ? <p style={nota}>La o construcție nouă, toate instalațiile se fac de la zero.</p> : (
+        {c.spatiu === 'nou' ? <p style={nota}>{tx("La o construcție nouă, toate instalațiile se fac de la zero.")}</p> : (
           ([['electrica', 'Instalația electrică'], ['apa', 'Apă și canalizare'], ['ventilatie', 'Ventilația bucătăriei'], ['clima', 'Aer condiționat în sală']] as [keyof LocalCfg['stare'], string][]).map(([k, t]) => (
             <div key={k} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, padding: '8px 0', borderTop: '1px solid #f1f5f9', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '0.9375rem' }}>{t}</span>
@@ -268,7 +269,7 @@ export function LocalTau(p: {
           {aplicat ? '✓ Am pus totul în Planul financiar' : 'Pune totul în Planul financiar'}
         </button>
         {aplicat && <button type="button" onClick={() => p.mergiLa(7, 'investitie')} style={{ marginTop: 8, width: '100%', padding: '12px 16px', border: '1px solid #0f766e', borderRadius: 12, background: '#fff', color: '#0f766e', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Vezi lista în Investiție →</button>}
-        <p style={{ ...nota, margin: '8px 0 0' }}>Butonul înlocuiește în Investiție rândurile pentru amenajare, echipamente, mobilier și veselă, plus lista de personal. Rândurile adăugate de tine, actele și sistemele rămân.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Butonul înlocuiește în Investiție rândurile pentru amenajare, echipamente, mobilier și veselă, plus lista de personal. Rândurile adăugate de tine, actele și sistemele rămân.")}</p>
       </div>
 
       <div style={card}>

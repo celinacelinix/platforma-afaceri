@@ -1,5 +1,6 @@
 // Magazin online și Agenție de turism. Se traduc în intrările motorului (unități × preț, cost pe unitate, cheltuieli, personal, investiție).
 // TOATE valorile implicite (prețuri, comisioane, rate de conversie, de retur) sunt estimări orientative ale platformei, nu surse verificate.
+import { cuInv, cuEchipa } from './continut';
 import type { LinieInvestitie, PostPersonal } from './financiar';
 import type { Nivel3 } from './modeleDomenii';
 
@@ -78,7 +79,7 @@ export function magazinPersonal(m: ModelMagazin): PostPersonal[] {
   const p: PostPersonal[] = [{ id: 'm_admin', nume: 'Administrator magazin (produse, reclame)', nr: 1, brut: 5000, origine: 'estimat', zona: 'conducere', nota: 'De obicei proprietarul, la început.' }];
   if (cz > 15) p.push({ id: 'm_suport', nume: 'Relații cu clienții (telefon, mesaje, retururi)', nr: cz > 60 ? 2 : 1, brut: 4325, origine: 'estimat', zona: 'altele' });
   if (m.tip !== 'dropshipping' && cz > 10) p.push({ id: 'm_depozit', nume: 'Lucrător depozit (ambalare, expediere)', nr: Math.max(1, Math.ceil(cz / 50)), brut: 4325, origine: 'estimat', zona: 'ajutor', nota: 'Orientativ, unul la circa 50 de comenzi pe zi.' });
-  return p;
+  return cuEchipa(p);
 }
 export const GRUPURI_MAGAZIN = [
   { id: 'site', nume: 'Site, plăți și integrări', reperLei: null },
@@ -107,7 +108,7 @@ export function devizMagazin(m: ModelMagazin): LinieInvestitie[] {
   }
   add('reclame_test', 'lansare', 'Bugetul primei luni de reclame (teste)', 1, Math.round(Math.max(2000, magazinReclameLuna(m))), 'În prima lună reclamele merg de obicei mai prost: e perioada de învățare.');
   add('srl', 'sisteme', 'Înființare firmă, acte și consultanță', 1, 1500, 'Estimare.');
-  return fin(out);
+  return cuInv(fin(out));
 }
 
 // ======================= AGENȚIE DE TURISM =======================
@@ -170,7 +171,7 @@ export function agentiePersonal(m: ModelAgentie): PostPersonal[] {
   const p: PostPersonal[] = [{ id: 'a_director', nume: 'Director de agenție (cu brevet de turism)', nr: 1, brut: 6000, origine: 'estimat', zona: 'conducere', nota: 'Agenția trebuie condusă de o persoană cu brevet; poate fi proprietarul.' }];
   if (m.agenti > 0) p.push({ id: 'a_agent', nume: 'Agent de turism', nr: m.agenti, brut: 4800, origine: 'estimat', zona: 'altele', nota: 'Mulți agenți primesc și bonus din vânzări; trece-l la Cheltuieli dacă îl ai.' });
   if (m.activitate === 'organizatoare') p.push({ id: 'a_ghid', nume: 'Organizator excursii / ghid', nr: 1, brut: 5000, origine: 'estimat', zona: 'altele', nota: 'Sau colaboratori plătiți pe excursie (deja în costul excursiei).' });
-  return p;
+  return cuEchipa(p);
 }
 export const GRUPURI_AGENTIE = [
   { id: 'acte', nume: 'Licență, brevet și garanții', reperLei: null },
@@ -194,5 +195,5 @@ export function devizAgentie(m: ModelAgentie): LinieInvestitie[] {
   add('pc', 'tehnic', 'Laptopuri, imprimantă, telefoane', oameni, 4000, 'Pe om.', 'om');
   add('site', 'tehnic', 'Site cu oferte și formular de rezervare', 1, m.punct === 'birou' ? 12000 : 6000, 'La agenția fără vitrină, site-ul e vitrina; merită mai mult.');
   add('lansare', 'lansare', 'Marketing de lansare (reclame, pliante, târg local)', 1, 5000, 'Estimare.');
-  return fin(out);
+  return cuInv(fin(out));
 }

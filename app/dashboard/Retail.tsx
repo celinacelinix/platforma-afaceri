@@ -1,5 +1,6 @@
 'use client';
 
+import { tx, cheiVizibile } from '@/lib/continut';
 import React from 'react';
 import { fmt } from './shared';
 import { Pas, AmNuAm, Num } from './Venituri';
@@ -9,7 +10,7 @@ import type { Program } from '@/lib/financiar';
 import type { Nivel3 } from '@/lib/modeleDomenii';
 import {
   ModelRetail, TipRetail, CategorieRetail, INTREBARI, NUME_TIP, PROGRAM_TIP, GRUPURI_RETAIL,
-  retailNou, categoriiPentru, retailCalc, retailPersonal, devizRetail,
+  bazaTip, retailNou, categoriiPentru, retailCalc, retailPersonal, devizRetail,
 } from '@/lib/retail';
 
 const lei = (n: number) => `${fmt(Math.round(n))} lei`;
@@ -20,7 +21,7 @@ const grid = (min = 150): React.CSSProperties => ({ display: 'grid', gridTemplat
 const box: React.CSSProperties = { background: '#f8fafc', borderRadius: 12, padding: '10px 12px' };
 const btnAdd: React.CSSProperties = { border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '5px 10px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
 const btnDel: React.CSSProperties = { border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
-const Kpi = ({ t, v, c, s }: { t: string; v: string; c?: string; s?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div>{s && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{s}</div>}</div>;
+const Kpi = ({ t, v, c, s }: { t: string; v: string; c?: string; s?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{tx(t)}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div>{s && <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{s}</div>}</div>;
 const nr1 = (x: number) => x.toFixed(1).replace('.', ',');
 
 const PIERDERI = [
@@ -123,7 +124,7 @@ export function VenituriRetail({ rez, m, setM, canale, setCanale, program, setPr
         <details style={{ marginTop: 12 }}>
           <summary style={{ cursor: 'pointer', fontWeight: 600, color: '#0f766e' }}>Ce intră la pierderi</summary>
           <ul style={{ margin: '8px 0 0', paddingLeft: 20, fontSize: '0.875rem', lineHeight: 1.6 }}>{PIERDERI.map(x => <li key={x}>{x}</li>)}</ul>
-          <p style={{ ...nota, margin: '6px 0 0' }}>Pierderile cresc costul mărfii: pentru 100 lei de marfă vândută, cumperi 100 lei plus pierderile.</p>
+          <p style={{ ...nota, margin: '6px 0 0' }}>{tx("Pierderile cresc costul mărfii: pentru 100 lei de marfă vândută, cumperi 100 lei plus pierderile.")}</p>
         </details>
       </div>
 
@@ -132,7 +133,7 @@ export function VenituriRetail({ rez, m, setM, canale, setCanale, program, setPr
         { t: 'Sărbători mai bune (Paște, Crăciun)', s: [0.8, 1, 1, 1.15, 1, 1, 1, 1, 1, 1, 1, 1.15] },
         { t: 'Vara mai slabă (oamenii pleacă)', s: [1, 1, 1, 1, 1, 1, 0.8, 0.8, 1, 1, 1, 1.15] },
       ]} />
-      <Misiuni n={6} lista={MISIUNI_TIP[m.tip]} bife={m.misiuni} set={b => setM({ ...m, misiuni: b })} />
+      <Misiuni n={6} lista={MISIUNI_TIP[bazaTip(m.tip)]} bife={m.misiuni} set={b => setM({ ...m, misiuni: b })} />
     </div>
   );
 }
@@ -153,17 +154,17 @@ export function GhidRetail(p: GhidProps<ModelRetail> & { program: Program; setPr
   };
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Magazinul tău</h2><p style={{ ...nota, margin: 0 }}>Întrebările se schimbă după ce vinzi. Platforma face lista de investiții, stocul inițial și echipa. Cam 3 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx("Magazinul tău")}</h2><p style={{ ...nota, margin: 0 }}>{tx("Întrebările se schimbă după ce vinzi. Platforma face lista de investiții, stocul inițial și echipa. Cam 3 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Ce fel de magazin" />
-        <Alege<TipRetail> val={m.tip} on={v => { setAplicat(false); setM(retailNou(v, p.suprafata)); p.setProgram(PROGRAM_TIP[v]); }} opt={(Object.keys(NUME_TIP) as TipRetail[]).map(t => ({ v: t, t: NUME_TIP[t] }))} />
-        <p style={{ ...nota, margin: '8px 0 0' }}>Dacă schimbi tipul, categoriile și răspunsurile pornesc de la zero.</p>
+        <Alege<TipRetail> val={m.tip} on={v => { setAplicat(false); setM(retailNou(v, p.suprafata)); p.setProgram(PROGRAM_TIP[v]); }} opt={cheiVizibile(Object.keys(NUME_TIP) as TipRetail[]).map(t => ({ v: t, t: NUME_TIP[t] }))} />
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Dacă schimbi tipul, categoriile și răspunsurile pornesc de la zero.")}</p>
       </div>
       <div style={card}><Pas n={2} t={`Ce vinzi (${NUME_TIP[m.tip].toLowerCase()})`} />
         <div style={{ display: 'grid', gap: 10 }}>
           {INTREBARI[m.tip].map(q => (
             <div key={q.id} style={{ border: '1px solid #e5e7eb', borderRadius: 12, padding: '10px 12px' }}>
-              <div style={{ fontWeight: 600, marginBottom: 2 }}>{q.t}</div>
-              <div style={{ fontSize: '0.8125rem', color: '#4b5563', marginBottom: 8 }}>{q.d}</div>
+              <div style={{ fontWeight: 600, marginBottom: 2 }}>{tx(q.t)}</div>
+              <div style={{ fontSize: '0.8125rem', color: '#4b5563', marginBottom: 8 }}>{tx(q.d)}</div>
               <AmNuAm val={!!m.raspunsuri[q.id]} on={v => raspunde(q.id, v)} da="Da" nu="Nu" />
             </div>
           ))}

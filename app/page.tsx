@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { PLATA_ACTIVA, DOMENII } from '@/lib/domenii';
-import { campuriPentru, HINT_DOMENIU } from '@/lib/formular';
+import { PLATA_ACTIVA, DOMENII, domeniuDin } from '@/lib/domenii';
+import { campuriPentru, hintDomeniu } from '@/lib/formular';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 
@@ -64,7 +64,7 @@ const SIM_CONFIG = {
 // La schimbarea tipului, golim câmpurile care țin de alt domeniu
 function alegeTip(f: FormData, tip: string): FormData {
   return { ...initialForm, tip_afacere: tip, nume_local: f.nume_local, buget: f.buget, localitate: tip === f.tip_afacere ? f.localitate : f.localitate,
-    concept: tip === 'agro' ? 'cereale' : tip === 'retail' ? 'proximitate' : '' };
+    concept: campuriPentru(tip, {}).find(c => c.name === 'concept' && c.tip === 'select')?.options?.[0]?.v ?? '' };
 }
 
 export default function LandingPage() {
@@ -128,7 +128,7 @@ export default function LandingPage() {
     setEroareForm('');
     if (name === 'tip_afacere') { setForm(prev => alegeTip(prev, value)); return; }
     // la fermă, când schimbi ce faci, cultura pornește de la prima din listă
-    if (name === 'concept' && form.tip_afacere === 'agro') { setForm(prev => ({ ...prev, concept: value, cultura: '' })); return; }
+    if (name === 'concept' && domeniuDin(form.tip_afacere) === 'agro') { setForm(prev => ({ ...prev, concept: value, cultura: '' })); return; }
     setForm(prev => ({ ...prev, [name]: value }));
   }
   const campuri = form.tip_afacere ? campuriPentru(form.tip_afacere, form) : [];
@@ -178,7 +178,7 @@ export default function LandingPage() {
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const getTipAfacereHint = () => HINT_DOMENIU[form.tip_afacere] ?? '';
+  const getTipAfacereHint = () => form.tip_afacere ? hintDomeniu(form.tip_afacere) : '';
 
 
   const hint = getTipAfacereHint();
@@ -259,7 +259,7 @@ export default function LandingPage() {
                 <select id="tip_afacere" name="tip_afacere" value={form.tip_afacere}
                   onChange={handleChange} required style={styles.select}>
                   <option value="" disabled>Selectează tipul</option>
-                  {DOMENII.filter(d => d.stare === 'activ').map(d => <option key={d.id} value={d.id}>{d.nume}</option>)}
+                  {DOMENII.filter(d => d.stare === 'activ' || d.id === form.tip_afacere).map(d => <option key={d.id} value={d.id}>{d.nume}</option>)}
                 </select>
                 {hint && (
                   <p className="fade-in" style={styles.hintText}>{hint}</p>

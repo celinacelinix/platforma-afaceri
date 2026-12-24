@@ -1,6 +1,7 @@
 // Modele pentru Spălătorie auto și Construcții / renovări.
 // Se traduc în intrările motorului: unități pe zi × preț mediu, cost pe unitate, cheltuieli, personal, investiție.
 // TOATE valorile implicite sunt estimări orientative ale platformei, nu surse verificate.
+import { cuInv, cuEchipa } from './continut';
 import type { LinieInvestitie, PostPersonal } from './financiar';
 import type { Nivel3, TipCladire } from './modeleDomenii';
 
@@ -56,7 +57,7 @@ export function spalatoriePersonal(m: ModelSpalatorie, program: { zile: number; 
   if (m.tip !== 'self') p.push({ id: 'sp_spalator', nume: 'Spălător auto', nr: Math.max(1, m.boxePersonal * schimburi), brut: 4325, origine: 'estimat', zona: 'ajutor', nota: 'Câte unul pe boxă cu personal, pe fiecare tură.' });
   if (m.servicii.some(s => s.id === 'det' && s.pondere > 0) && m.tip !== 'self') p.push({ id: 'sp_detailer', nume: 'Detailer', nr: 1, brut: 5500, origine: 'estimat', zona: 'ajutor' });
   if (m.tip !== 'personal') p.push({ id: 'sp_tehnic', nume: 'Întreținere echipamente (part-time)', nr: 1, brut: 4325, origine: 'estimat', zona: 'ajutor', nota: 'Pompele și dozatoarele cer verificare zilnică.' });
-  return p;
+  return cuEchipa(p);
 }
 export const GRUPURI_SPALATORIE = [
   { id: 'proiectare', nume: 'Proiectare, avize și autorizații de mediu', reperLei: null },
@@ -104,7 +105,7 @@ export function devizSpalatorie(m: ModelSpalatorie): LinieInvestitie[] {
   add('casa', 'sisteme', 'Casă de marcat și program de gestiune', 1, 3000, 'Estimare.');
   add('srl', 'sisteme', 'Înființare firmă, acte și consultanță', 1, 1500, 'Estimare.');
   add('lansare', 'sisteme', 'Marketing de lansare (inclusiv hărți online, reduceri la deschidere)', 1, 5000, 'Estimare.');
-  return fin(out);
+  return cuInv(fin(out));
 }
 
 // ---------------- CONSTRUCȚII / RENOVĂRI ----------------
@@ -157,7 +158,7 @@ export function constructiiPersonal(m: ModelConstructii): PostPersonal[] {
     { id: 'c_muncitor', nume: 'Muncitor calificat / necalificat', nr: Math.max(0, m.echipe * (m.oameniEchipa - 1)), brut: m.salariuMuncitor, origine: 'estimat', zona: 'altele' },
   ];
   if (m.echipe >= 3) p.push({ id: 'c_achizitii', nume: 'Achiziții și logistică materiale', nr: 1, brut: 5500, origine: 'estimat', zona: 'conducere' });
-  return p;
+  return cuEchipa(p);
 }
 export const GRUPURI_CONSTRUCTII = [
   { id: 'utilaje', nume: 'Scule și utilaje', reperLei: null },
@@ -185,5 +186,5 @@ export function devizConstructii(m: ModelConstructii): LinieInvestitie[] {
   add('srl', 'sisteme', 'Înființare firmă, acte și consultanță', 1, 1500, 'Estimare.');
   add('certificari', 'sisteme', 'Certificări și autorizări (de exemplu electrician autorizat, dacă faci instalații)', 1, 3000, 'Verifică ce autorizări cer lucrările pe care le oferi.');
   add('lansare', 'sisteme', 'Marketing de lansare (site, poze cu lucrări, anunțuri)', 1, 4000, 'Estimare.');
-  return fin(out);
+  return cuInv(fin(out));
 }

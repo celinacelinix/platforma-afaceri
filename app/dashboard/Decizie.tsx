@@ -1,5 +1,5 @@
 'use client';
-import { UNITATE, ETICHETE, arePropriu, type DomeniuDash } from '@/lib/domenii';
+import { UNITATE, etichete, arePropriu, type DomeniuDash } from '@/lib/domenii';
 
 import React from 'react';
 import { fmt } from './shared';
@@ -32,7 +32,7 @@ export function SimulareCard({ rez, personalCost, investitie, v, scenarii, mergi
   const randuri: { t: string; n: number; semn: '+' | '−'; tab: TabId; pas: string }[] = [
     { t: 'Încasări (fără TVA)', n: venit, semn: '+', tab: 'meniu', pas: 'pasul 4' },
     ...(sprijin > 0 ? [{ t: 'Sprijin (subvenții), incert', n: sprijin, semn: '+' as const, tab: 'meniu' as const, pas: 'pasul 4' }] : []),
-    { t: ETICHETE[domeniu].marfa, n: marfa, semn: '−', tab: 'stocuri', pas: 'pasul 6' },
+    { t: etichete(domeniu).marfa, n: marfa, semn: '−', tab: 'stocuri', pas: 'pasul 6' },
     { t: 'Personal (salarii + contribuții)', n: personalCost, semn: '−', tab: 'personal', pas: 'pasul 2' },
     { t: 'Chirie și alte cheltuieli', n: alte, semn: '−', tab: 'cheltuieli', pas: 'pasul 3' },
     { t: 'Impozit', n: impozit, semn: '−', tab: 'taxe', pas: 'pasul 5' },

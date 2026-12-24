@@ -1,0 +1,1163 @@
+{
+ "nota": "Datele sunt orientative și pornesc de la data de pornire aleasă la capitolul Autorizații.",
+ "capitole": {
+  "2": [
+   {
+    "id": "povestea",
+    "tip": "alege_una",
+    "label": "De unde a pornit ideea?",
+    "optiuni": [
+     {
+      "id": "experienta",
+      "eticheta": "Lucrez deja în domeniu",
+      "text": "din experiența de lucru în domeniu"
+     },
+     {
+      "id": "nevoie",
+      "eticheta": "Am văzut că lipsește în zonă",
+      "text": "din observarea unei nevoi neacoperite"
+     },
+     {
+      "id": "pasiune",
+      "eticheta": "E pasiunea mea",
+      "text": "dintr-o pasiune personală"
+     },
+     {
+      "id": "familie",
+      "eticheta": "E o afacere de familie",
+      "text": "din tradiția familiei"
+     },
+     {
+      "id": "oportunitate",
+      "eticheta": "Am găsit o ocazie bună",
+      "text": "dintr-o oportunitate apărută pe piață"
+     }
+    ],
+    "paragraf": "Povestea și echipa",
+    "fraza": "Inițiativa a pornit {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "echipa",
+    "tip": "alege_una",
+    "label": "Cu cine pornești?",
+    "optiuni": [
+     {
+      "id": "singur",
+      "eticheta": "Singur",
+      "text": "cu un singur fondator"
+     },
+     {
+      "id": "partener",
+      "eticheta": "Cu un partener",
+      "text": "cu doi asociați, care își împart responsabilitățile"
+     },
+     {
+      "id": "familie",
+      "eticheta": "Cu familia",
+      "text": "cu sprijinul membrilor familiei"
+     },
+     {
+      "id": "echipa",
+      "eticheta": "Cu o echipă angajată",
+      "text": "cu o echipă angajată de la început"
+     }
+    ],
+    "paragraf": "Povestea și echipa",
+    "fraza": "Proiectul pornește {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "experienta",
+    "tip": "alege_una",
+    "label": "Ai mai lucrat în domeniu?",
+    "optiuni": [
+     {
+      "id": "fara",
+      "eticheta": "Nu, e prima dată",
+      "text": "fără experiență anterioară în domeniu, completată prin instruire și consultanță"
+     },
+     {
+      "id": "sub3",
+      "eticheta": "Da, sub 3 ani",
+      "text": "până la trei ani în domeniu"
+     },
+     {
+      "id": "peste3",
+      "eticheta": "Da, peste 3 ani",
+      "text": "peste trei ani în domeniu"
+     },
+     {
+      "id": "condus",
+      "eticheta": "Da, am condus o afacere",
+      "text": "experiență în conducerea unei afaceri"
+     }
+    ],
+    "paragraf": "Povestea și echipa",
+    "fraza": "Experiența fondatorului: {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "public_tinta",
+    "tip": "alege_multi",
+    "label": "Cine îți vor fi clienții?",
+    "optiuni": [
+     {
+      "id": "localnici",
+      "eticheta": "Oameni din zonă",
+      "text": "locuitori din zonă"
+     },
+     {
+      "id": "familii",
+      "eticheta": "Familii",
+      "text": "familii"
+     },
+     {
+      "id": "tineri",
+      "eticheta": "Tineri",
+      "text": "tineri"
+     },
+     {
+      "id": "seniori",
+      "eticheta": "Persoane în vârstă",
+      "text": "persoane în vârstă"
+     },
+     {
+      "id": "firme",
+      "eticheta": "Firme",
+      "text": "firme"
+     },
+     {
+      "id": "turisti",
+      "eticheta": "Turiști",
+      "text": "turiști"
+     },
+     {
+      "id": "online",
+      "eticheta": "Clienți din toată țara, online",
+      "text": "clienți din toată țara, prin internet"
+     }
+    ],
+    "paragraf": "Clienții",
+    "fraza": "Clienții vizați sunt: {raspuns}.",
+    "ajutor": "Alege 1–3, cei care cumpără cel mai des.",
+    "obligatoriu": true
+   },
+   {
+    "id": "problema",
+    "tip": "alege_multi",
+    "label": "De ce vin la tine?",
+    "optiuni": [
+     {
+      "id": "timp",
+      "eticheta": "Economisesc timp",
+      "text": "economisirea timpului"
+     },
+     {
+      "id": "calitate",
+      "eticheta": "Vor calitate mai bună",
+      "text": "o calitate mai bună"
+     },
+     {
+      "id": "pret",
+      "eticheta": "Vor preț mai bun",
+      "text": "un preț mai bun"
+     },
+     {
+      "id": "aproape",
+      "eticheta": "Ești aproape",
+      "text": "apropierea"
+     },
+     {
+      "id": "incredere",
+      "eticheta": "Vor pe cineva de încredere",
+      "text": "nevoia de un furnizor de încredere"
+     },
+     {
+      "id": "nou",
+      "eticheta": "Oferi ceva ce nu găsesc",
+      "text": "o ofertă care lipsește în zonă"
+     }
+    ],
+    "paragraf": "Clienții",
+    "fraza": "Motivele principale pentru care cumpără: {raspuns}."
+   },
+   {
+    "id": "pret_nivel",
+    "tip": "alege_una",
+    "label": "Cum sunt prețurile tale față de ale altora?",
+    "optiuni": [
+     {
+      "id": "mai_mic",
+      "eticheta": "Mai mici",
+      "text": "sub nivelul pieței"
+     },
+     {
+      "id": "la_fel",
+      "eticheta": "La fel",
+      "text": "la nivelul pieței"
+     },
+     {
+      "id": "mai_mare",
+      "eticheta": "Mai mari",
+      "text": "peste nivelul pieței, justificate prin calitate"
+     }
+    ],
+    "paragraf": "Oferta și atmosfera",
+    "fraza": "Prețurile sunt poziționate {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "ambitie",
+    "tip": "alege_una",
+    "label": "Unde vrei să ajungi în câțiva ani?",
+    "optiuni": [
+     {
+      "id": "stabil",
+      "eticheta": "O afacere mică și stabilă",
+      "text": "o afacere mică și stabilă"
+     },
+     {
+      "id": "crestere",
+      "eticheta": "Să cresc și să angajez",
+      "text": "creșterea activității și a echipei"
+     },
+     {
+      "id": "puncte",
+      "eticheta": "Mai multe puncte de lucru",
+      "text": "deschiderea mai multor puncte de lucru"
+     },
+     {
+      "id": "vanzare",
+      "eticheta": "Să o vând sau să o dau mai departe",
+      "text": "construirea unei afaceri care poate fi transferată"
+     }
+    ],
+    "paragraf": "Planuri pe termen lung",
+    "fraza": "Obiectivul pe termen lung este {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "validare_oameni",
+    "tip": "misiune",
+    "icon": "🎯",
+    "titlu": "Vorbește cu oameni care ar cumpăra",
+    "instructiune": "Întreabă cel puțin 10 oameni cât plătesc azi și ce i-ar face să vină la tine.",
+    "input": "numar",
+    "eticheta": "Cu câți ai vorbit",
+    "unitate": "persoane",
+    "paragraf": "Validarea ideii",
+    "fraza": "Ideea a fost discutată cu {raspuns} potențiali clienți."
+   }
+  ],
+  "3": [
+   {
+    "id": "arie",
+    "tip": "alege_una",
+    "label": "Unde sunt clienții tăi?",
+    "optiuni": [
+     {
+      "id": "cartier",
+      "eticheta": "În cartier sau în sat",
+      "text": "la nivelul cartierului sau al localității"
+     },
+     {
+      "id": "oras",
+      "eticheta": "În tot orașul",
+      "text": "la nivelul întregului oraș"
+     },
+     {
+      "id": "judet",
+      "eticheta": "În județ",
+      "text": "la nivel de județ"
+     },
+     {
+      "id": "tara",
+      "eticheta": "În toată țara",
+      "text": "la nivel național"
+     },
+     {
+      "id": "extern",
+      "eticheta": "Și în alte țări",
+      "text": "la nivel național și în alte țări"
+     }
+    ],
+    "paragraf": "Zona și locația",
+    "fraza": "Activitatea se adresează clienților {raspuns}.",
+    "nu_stiu": true,
+    "obligatoriu": true
+   },
+   {
+    "id": "cerere",
+    "tip": "alege_una",
+    "label": "Cum e cererea acum?",
+    "optiuni": [
+     {
+      "id": "creste",
+      "eticheta": "Crește",
+      "text": "în creștere"
+     },
+     {
+      "id": "stabila",
+      "eticheta": "E stabilă",
+      "text": "stabilă"
+     },
+     {
+      "id": "scade",
+      "eticheta": "Scade",
+      "text": "în scădere, compensată prin diferențiere"
+     },
+     {
+      "id": "sezoniera",
+      "eticheta": "Depinde de sezon",
+      "text": "sezonieră"
+     }
+    ],
+    "paragraf": "Zona și locația",
+    "fraza": "Cererea este apreciată ca fiind {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "putere_cumparare",
+    "tip": "alege_una",
+    "label": "Cât de atenți sunt clienții la preț?",
+    "optiuni": [
+     {
+      "id": "sensibili",
+      "eticheta": "Foarte atenți",
+      "text": "sensibili la preț"
+     },
+     {
+      "id": "echilibrati",
+      "eticheta": "Caută raport bun calitate-preț",
+      "text": "atenți la raportul calitate-preț"
+     },
+     {
+      "id": "calitate",
+      "eticheta": "Plătesc pentru calitate",
+      "text": "dispuși să plătească pentru calitate"
+     }
+    ],
+    "paragraf": "Puterea de cumpărare",
+    "fraza": "Clienții vizați sunt {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "perioade",
+    "tip": "alege_multi",
+    "label": "Când cumpără cel mai mult?",
+    "optiuni": [
+     {
+      "id": "primavara",
+      "eticheta": "Primăvara",
+      "text": "primăvara"
+     },
+     {
+      "id": "vara",
+      "eticheta": "Vara",
+      "text": "vara"
+     },
+     {
+      "id": "toamna",
+      "eticheta": "Toamna",
+      "text": "toamna"
+     },
+     {
+      "id": "iarna",
+      "eticheta": "Iarna",
+      "text": "iarna"
+     },
+     {
+      "id": "sarbatori",
+      "eticheta": "De sărbători",
+      "text": "în perioada sărbătorilor"
+     },
+     {
+      "id": "constant",
+      "eticheta": "La fel tot anul",
+      "text": "constant pe tot parcursul anului"
+     }
+    ],
+    "paragraf": "Distribuția clienților",
+    "fraza": "Perioadele cu cerere mai mare: {raspuns}."
+   },
+   {
+    "id": "nr_concurenti",
+    "tip": "misiune",
+    "icon": "🎯",
+    "titlu": "Numără concurenții",
+    "instructiune": "Caută pe hartă sau pe internet cine mai oferă același lucru clienților tăi.",
+    "input": "numar",
+    "eticheta": "Câți ai găsit",
+    "unitate": "concurenți",
+    "paragraf": "Densitatea concurenței",
+    "fraza": "Au fost identificați {raspuns} concurenți direcți."
+   }
+  ],
+  "4": [
+   {
+    "id": "concurenti",
+    "tip": "tabel",
+    "label": "Care sunt principalii tăi concurenți?",
+    "ajutor": "Ajung 2–3. Pune prețul lor la un produs sau serviciu asemănător.",
+    "max": 5,
+    "max_label": "Adaugă concurent",
+    "randuri_initiale": 3,
+    "coloane": [
+     {
+      "id": "nume",
+      "eticheta": "Numele",
+      "tip": "text",
+      "scurt": true
+     },
+     {
+      "id": "pret",
+      "eticheta": "Prețul lor (lei)",
+      "tip": "numar"
+     }
+    ],
+    "paragraf": "Concurența directă",
+    "fraza": "Principalii concurenți sunt: {nume}."
+   },
+   {
+    "id": "puncte_slabe",
+    "tip": "alege_multi",
+    "label": "Ce nu merge bine la ei?",
+    "optiuni": [
+     {
+      "id": "lent",
+      "eticheta": "Se mișcă greu",
+      "text": "timpul mare de răspuns"
+     },
+     {
+      "id": "scump",
+      "eticheta": "Sunt scumpi",
+      "text": "prețurile ridicate"
+     },
+     {
+      "id": "calitate",
+      "eticheta": "Calitate schimbătoare",
+      "text": "calitatea inegală"
+     },
+     {
+      "id": "comunicare",
+      "eticheta": "Comunică prost",
+      "text": "comunicarea slabă cu clienții"
+     },
+     {
+      "id": "oferta",
+      "eticheta": "Au ofertă puțină",
+      "text": "oferta restrânsă"
+     },
+     {
+      "id": "online",
+      "eticheta": "Nu îi găsești online",
+      "text": "prezența slabă pe internet"
+     }
+    ],
+    "paragraf": "Punctele slabe ale concurenței",
+    "fraza": "Punctele slabe observate la concurență: {raspuns}."
+   },
+   {
+    "id": "diferentiatori",
+    "tip": "alege_multi",
+    "label": "Cu ce vrei să fii mai bun?",
+    "optiuni": [
+     {
+      "id": "rapid",
+      "eticheta": "Mai rapid",
+      "text": "rapiditate"
+     },
+     {
+      "id": "calitate",
+      "eticheta": "Calitate mai bună",
+      "text": "calitate superioară"
+     },
+     {
+      "id": "pret",
+      "eticheta": "Preț mai bun",
+      "text": "prețuri mai bune"
+     },
+     {
+      "id": "sfat",
+      "eticheta": "Sfaturi și atenție pentru client",
+      "text": "consultanță și atenție acordată clientului"
+     },
+     {
+      "id": "oferta",
+      "eticheta": "Ofertă mai largă",
+      "text": "o ofertă mai largă"
+     },
+     {
+      "id": "specializare",
+      "eticheta": "Specializat pe un singur lucru",
+      "text": "specializare"
+     },
+     {
+      "id": "garantie",
+      "eticheta": "Garanție și încredere",
+      "text": "garanții oferite clienților"
+     }
+    ],
+    "paragraf": "Avantajul nostru",
+    "fraza": "Proiectul se diferențiază prin {raspuns}.",
+    "obligatoriu": true
+   },
+   {
+    "id": "misiune_concurenta",
+    "tip": "misiune",
+    "icon": "🎯",
+    "titlu": "Fii clientul unui concurent",
+    "instructiune": "Cumpără sau cere o ofertă și notează ce ți-a plăcut și ce nu.",
+    "input": "bifa",
+    "eticheta": "Am făcut asta",
+    "paragraf": "Avantajul nostru",
+    "fraza": "Oferta concurenței a fost verificată direct, ca client."
+   }
+  ],
+  "5": [
+   {
+    "id": "conducere",
+    "tip": "alege_una",
+    "label": "Cine conduce afacerea zi de zi?",
+    "optiuni": [
+     {
+      "id": "eu",
+      "eticheta": "Eu",
+      "text": "de proprietar"
+     },
+     {
+      "id": "partener",
+      "eticheta": "Un asociat",
+      "text": "de unul dintre asociați"
+     },
+     {
+      "id": "angajat",
+      "eticheta": "Un administrator angajat",
+      "text": "de un administrator angajat"
+     }
+    ],
+    "paragraf": "Program și organizare",
+    "fraza": "Activitatea zilnică va fi coordonată {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "livrare",
+    "tip": "alege_multi",
+    "label": "Cum ajunge la client ce vinzi?",
+    "optiuni": [
+     {
+      "id": "loc",
+      "eticheta": "Vine clientul la mine",
+      "text": "la punctul de lucru"
+     },
+     {
+      "id": "client",
+      "eticheta": "Merg eu la client",
+      "text": "la sediul sau domiciliul clientului"
+     },
+     {
+      "id": "curier",
+      "eticheta": "Prin curier",
+      "text": "prin curier"
+     },
+     {
+      "id": "online",
+      "eticheta": "Online",
+      "text": "online"
+     },
+     {
+      "id": "distribuitori",
+      "eticheta": "Prin alți vânzători",
+      "text": "prin distribuitori și parteneri"
+     }
+    ],
+    "paragraf": "Program și organizare",
+    "fraza": "Produsele sau serviciile ajung la client: {raspuns}."
+   },
+   {
+    "id": "furnizori",
+    "tip": "alege_multi",
+    "label": "De unde cumperi ce îți trebuie?",
+    "optiuni": [
+     {
+      "id": "locali",
+      "eticheta": "Furnizori locali",
+      "text": "furnizori locali"
+     },
+     {
+      "id": "distribuitori",
+      "eticheta": "Distribuitori naționali",
+      "text": "distribuitori naționali"
+     },
+     {
+      "id": "producatori",
+      "eticheta": "Direct de la producători",
+      "text": "direct de la producători"
+     },
+     {
+      "id": "import",
+      "eticheta": "Din import",
+      "text": "import"
+     },
+     {
+      "id": "putin",
+      "eticheta": "Cumpăr foarte puțin",
+      "text": "achiziții reduse, activitatea bazându-se pe muncă"
+     }
+    ],
+    "paragraf": "Aprovizionare",
+    "fraza": "Aprovizionarea se va realiza prin: {raspuns}."
+   },
+   {
+    "id": "riscuri",
+    "tip": "alege_multi",
+    "label": "Ce te îngrijorează cel mai mult?",
+    "ajutor": "Alege 1–3. Îți arătăm și ce poți face.",
+    "optiuni": [
+     {
+      "id": "furnizor",
+      "eticheta": "Depind de un singur furnizor",
+      "text": "dependența de un singur furnizor",
+      "masura": "ai cel puțin un al doilea furnizor pentru produsele cheie"
+     },
+     {
+      "id": "personal",
+      "eticheta": "Angajații pleacă des",
+      "text": "fluctuația personalului",
+      "masura": "program stabil, instruire și o persoană de rezervă"
+     },
+     {
+      "id": "preturi",
+      "eticheta": "Cresc prețurile la marfă",
+      "text": "variația prețurilor la materii prime",
+      "masura": "meniu revizuit periodic și prețuri negociate pe termen scurt"
+     },
+     {
+      "id": "sezon",
+      "eticheta": "Vara vs. iarna",
+      "text": "sezonalitatea",
+      "masura": "oferte de sezon și o rezervă de bani pentru lunile slabe"
+     },
+     {
+      "id": "autorizatii",
+      "eticheta": "Autorizațiile sanitare",
+      "text": "obținerea autorizațiilor sanitare",
+      "masura": "începi dosarele din timp și ții evidențele HACCP la zi"
+     },
+     {
+      "id": "concurenta",
+      "eticheta": "Se deschide un concurent",
+      "text": "apariția unui concurent nou în zonă",
+      "masura": "fidelizare și un diferențiator clar"
+     },
+     {
+      "id": "avarii",
+      "eticheta": "Se strică echipamente",
+      "text": "defecțiunile de echipamente",
+      "masura": "mentenanță periodică și rezervă pentru echipamentele critice"
+     }
+    ],
+    "paragraf": "Riscuri operaționale și măsuri",
+    "fraza": "Riscurile identificate și măsurile de reducere: {masuri}."
+   },
+   {
+    "id": "misiune_oferte",
+    "tip": "misiune",
+    "icon": "🎯",
+    "titlu": "Cere oferte de la 2 furnizori",
+    "instructiune": "Compară prețul, termenul de livrare și termenul de plată.",
+    "input": "bifa",
+    "eticheta": "Am cerut oferte",
+    "paragraf": "Aprovizionare",
+    "fraza": "Au fost solicitate oferte de la mai mulți furnizori, pentru comparare."
+   }
+  ],
+  "6": [
+   {
+    "id": "luni_deschidere",
+    "tip": "alege_una",
+    "label": "Când vrei să pornești?",
+    "ajutor": "Din data asta calculăm până când trebuie să începi fiecare dosar.",
+    "nu_stiu": true,
+    "optiuni": [
+     {
+      "id": "1",
+      "eticheta": "Peste 1 lună",
+      "text": "peste o lună"
+     },
+     {
+      "id": "2",
+      "eticheta": "Peste 2 luni",
+      "text": "peste 2 luni"
+     },
+     {
+      "id": "3",
+      "eticheta": "Peste 3 luni",
+      "text": "peste 3 luni"
+     },
+     {
+      "id": "6",
+      "eticheta": "Peste 6 luni",
+      "text": "peste 6 luni"
+     },
+     {
+      "id": "12",
+      "eticheta": "Peste un an",
+      "text": "peste un an"
+     }
+    ],
+    "paragraf": "Autorizații și avize",
+    "fraza": "Începerea activității este planificată {raspuns}."
+   },
+   {
+    "id": "forma",
+    "tip": "alege_una",
+    "label": "Cum vei funcționa legal?",
+    "optiuni": [
+     {
+      "id": "srl",
+      "eticheta": "SRL",
+      "text": "societate cu răspundere limitată"
+     },
+     {
+      "id": "pfa",
+      "eticheta": "PFA",
+      "text": "persoană fizică autorizată"
+     },
+     {
+      "id": "ii",
+      "eticheta": "Întreprindere individuală sau familială",
+      "text": "întreprindere individuală sau familială"
+     }
+    ],
+    "paragraf": "Autorizații și avize",
+    "fraza": "Forma de organizare aleasă: {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "misiune_autorizatii",
+    "tip": "misiune",
+    "icon": "🎯",
+    "titlu": "Află ce autorizații îți trebuie",
+    "instructiune": "Întreabă la primărie, la ISU și la instituția care controlează domeniul tău. Notează costul și durata.",
+    "input": "bifa",
+    "eticheta": "Am întrebat",
+    "paragraf": "Autorizații și avize",
+    "fraza": "Cerințele de autorizare au fost verificate la instituțiile competente."
+   }
+  ],
+  "8": [
+   {
+    "id": "obiectiv",
+    "tip": "alege_una",
+    "label": "Ce vrei să se întâmple în primele luni?",
+    "optiuni": [
+     {
+      "id": "cunoscut",
+      "eticheta": "Să se afle de mine",
+      "text": "ca afacerea să devină cunoscută"
+     },
+     {
+      "id": "primii",
+      "eticheta": "Să am primii clienți",
+      "text": "obținerea primilor clienți"
+     },
+     {
+      "id": "revin",
+      "eticheta": "Clienții să revină",
+      "text": "formarea unei baze de clienți care revin"
+     },
+     {
+      "id": "contracte",
+      "eticheta": "Să semnez contracte",
+      "text": "semnarea primelor contracte"
+     }
+    ],
+    "paragraf": "Obiectivul de marketing",
+    "fraza": "Obiectivul pentru primele luni este {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "mesaj_principal",
+    "tip": "alege_una",
+    "label": "Ce vrei să rețină oamenii despre tine?",
+    "optiuni": [
+     {
+      "id": "pret",
+      "eticheta": "Preț corect",
+      "text": "un preț corect"
+     },
+     {
+      "id": "calitate",
+      "eticheta": "Lucru bine făcut",
+      "text": "calitatea"
+     },
+     {
+      "id": "rapid",
+      "eticheta": "Rapid și fără bătăi de cap",
+      "text": "rapiditatea"
+     },
+     {
+      "id": "incredere",
+      "eticheta": "Cineva de încredere",
+      "text": "încrederea"
+     },
+     {
+      "id": "diferit",
+      "eticheta": "Ceva diferit",
+      "text": "o ofertă diferită de a altora"
+     }
+    ],
+    "paragraf": "Mesajul și poziționarea",
+    "fraza": "Mesajul principal transmis clienților: {raspuns}.",
+    "nu_stiu": true
+   },
+   {
+    "id": "unde_cauta",
+    "tip": "alege_multi",
+    "label": "Unde te caută clienții?",
+    "optiuni": [
+     {
+      "id": "google",
+      "eticheta": "Pe Google și pe hartă",
+      "text": "pe Google și Google Maps"
+     },
+     {
+      "id": "social",
+      "eticheta": "Pe Facebook, Instagram, TikTok",
+      "text": "pe rețelele sociale"
+     },
+     {
+      "id": "recomandari",
+      "eticheta": "Întreabă cunoscuți",
+      "text": "prin recomandări"
+     },
+     {
+      "id": "strada",
+      "eticheta": "Trec pe stradă",
+      "text": "direct, trecând pe lângă locație"
+     },
+     {
+      "id": "platforme",
+      "eticheta": "Pe platforme și site-uri de anunțuri",
+      "text": "pe platforme și site-uri de anunțuri"
+     }
+    ],
+    "paragraf": "Cum ne găsesc clienții",
+    "fraza": "Clienții caută acest tip de ofertă în principal {raspuns}."
+   },
+   {
+    "id": "canale_marketing",
+    "tip": "canale",
+    "label": "Pe ce canale vrei să te promovezi?",
+    "ajutor": "Bifează ce vrei să folosești. Sumele sunt orientative, din ghiduri publice, și le poți schimba. Când ceri o ofertă reală, treci suma ta.",
+    "surse_map": {
+     "trifumedia": {
+      "titlu": "Cât costă administrarea social media 2026 (Trifu Media)",
+      "url": "https://trifumedia.com/blog/cat-costa-administrare-social-media"
+     },
+     "admi": {
+      "titlu": "Cât costă Meta Ads în România 2026 (Admi Consult)",
+      "url": "https://admiconsult.ro/cat-costa-meta-ads-romania-2026/"
+     },
+     "payperchamps": {
+      "titlu": "Cât costă marketingul digital 2026 (PayPerChamps)",
+      "url": "https://payperchamps.ro/blog/cat-costa-marketingul-digital-2026"
+     },
+     "meniudigital": {
+      "titlu": "Glovo, Wolt, Bolt Food sau comenzi proprii (MeniuDigital.ro)",
+      "url": "https://www.meniudigital.ro/blog/aplicatii-de-livrare-sau-comenzi-proprii"
+     }
+    },
+    "canale": [
+     {
+      "id": "google_profil",
+      "nume": "Profil Google (hărți, poze, recenzii)",
+      "descriere": "Apari pe hartă când cineva caută „restaurant lângă mine”.",
+      "cost_tipic": 0,
+      "nota": "Nu costă bani, doar timp: poze bune și răspuns la recenzii. Fără sursă citată pentru cost.",
+      "text_plan": "profilul Google al localului"
+     },
+     {
+      "id": "social_singur",
+      "nume": "Postezi singur pe Instagram și Facebook",
+      "descriere": "Poze cu mâncarea, povestea localului, oferte.",
+      "cost_tipic": 0,
+      "surse": [
+       "trifumedia"
+      ],
+      "nota": "0 lei, doar timpul tău.",
+      "text_plan": "postări proprii pe Instagram și Facebook"
+     },
+     {
+      "id": "social_freelancer",
+      "nume": "Un freelancer îți ține Instagram și Facebook",
+      "descriere": "Aproximativ 8–12 postări pe lună, 1–2 platforme.",
+      "cost_min": 500,
+      "cost_max": 1500,
+      "cost_tipic": 1000,
+      "surse": [
+       "trifumedia"
+      ],
+      "text_plan": "administrarea Instagram și Facebook de către un freelancer"
+     },
+     {
+      "id": "social_agentie",
+      "nume": "O agenție mică îți ține rețelele sociale",
+      "descriere": "2–3 platforme, 12–16 postări, design și raport lunar.",
+      "cost_min": 1500,
+      "cost_max": 3500,
+      "cost_tipic": 2500,
+      "surse": [
+       "trifumedia"
+      ],
+      "text_plan": "administrarea rețelelor sociale de către o agenție"
+     },
+     {
+      "id": "video",
+      "nume": "Filmulețe scurte (Reels / TikTok)",
+      "descriere": "Aproximativ 4 filmulețe simple pe lună.",
+      "cost_min": 800,
+      "cost_max": 2000,
+      "cost_tipic": 1400,
+      "surse": [
+       "trifumedia"
+      ],
+      "nota": "Calculat de noi: 4 filmulețe × 200–500 lei/bucată (preț pentru video simplu).",
+      "text_plan": "filmulețe scurte (Reels, TikTok)"
+     },
+     {
+      "id": "meta_ads",
+      "nume": "Reclame plătite pe Facebook și Instagram",
+      "descriere": "Arăți localul oamenilor din zona ta.",
+      "cost_min": 1000,
+      "cost_max": 2000,
+      "cost_tipic": 1500,
+      "surse": [
+       "admi",
+       "trifumedia"
+      ],
+      "nota": "Doar banii de reclamă, fără taxa unei persoane care le administrează. Sub aprox. 1.000–1.500 lei/lună rezultatele sunt slabe.",
+      "text_plan": "reclame plătite pe Facebook și Instagram"
+     },
+     {
+      "id": "google_ads",
+      "nume": "Reclame plătite pe Google",
+      "descriere": "Apari sus când cineva caută restaurante în oraș.",
+      "cost_min": 1600,
+      "cost_max": 2140,
+      "cost_tipic": 1600,
+      "surse": [
+       "payperchamps"
+      ],
+      "nota": "Sursa spune că sub 300–400 €/lună nu merită (1.600–2.140 lei la 5,3493 lei/€). Doar reclama, fără taxa agenției. Pentru un local nou, de obicei nu e primul canal.",
+      "text_plan": "reclame plătite pe Google"
+     },
+     {
+      "id": "influenceri",
+      "nume": "Influenceri potriviți cu domeniul tău",
+      "descriere": "Cineva cunoscut în oraș vorbește despre local.",
+      "cost_tipic": 0,
+      "nota": "Nu am găsit tarife publice de încredere. Cere ofertă sau propune o masă gratuită în schimbul unei postări, apoi treci suma.",
+      "text_plan": "influenceri și food bloggeri locali"
+     },
+     {
+      "id": "flyere",
+      "nume": "Flyere și afișaj local",
+      "descriere": "Pliante în zona localului, afișe, bannere.",
+      "cost_tipic": 0,
+      "nota": "Nu am găsit tarife citabile. Cere ofertă la o tipografie și treci suma.",
+      "text_plan": "flyere și afișaj local"
+     },
+     {
+      "id": "parteneriate",
+      "nume": "Parteneriate cu firme din zonă",
+      "descriere": "Reduceri reciproce cu birouri, clinici, săli de sport.",
+      "cost_tipic": 0,
+      "nota": "Fără cost fix, doar reducerea pe care o oferi.",
+      "text_plan": "parteneriate cu firme din zonă"
+     }
+    ],
+    "paragraf": "Canale și buget",
+    "fraza": "Canalele de promovare alese: {nume}.\nBugetul lunar estimat de promovare este de {total} lei."
+   },
+   {
+    "id": "fidelizare",
+    "tip": "alege_multi",
+    "label": "Cum îi faci să revină?",
+    "optiuni": [
+     {
+      "id": "reducere",
+      "eticheta": "Reducere la următoarea comandă",
+      "text": "reduceri la următoarea comandă"
+     },
+     {
+      "id": "abonament",
+      "eticheta": "Abonament sau pachet",
+      "text": "abonamente și pachete"
+     },
+     {
+      "id": "mesaj",
+      "eticheta": "Mesaj de mulțumire și reamintire",
+      "text": "mesaje de mulțumire și reamintire"
+     },
+     {
+      "id": "recomanda",
+      "eticheta": "Recompensă pentru recomandări",
+      "text": "recompense pentru recomandări"
+     },
+     {
+      "id": "garantie",
+      "eticheta": "Garanție",
+      "text": "garanții oferite după vânzare"
+     }
+    ],
+    "paragraf": "Fidelizare și zile slabe",
+    "fraza": "Pentru fidelizare sunt prevăzute: {raspuns}."
+   },
+   {
+    "id": "idei_lansare",
+    "tip": "alege_multi",
+    "label": "Ce faci la pornire?",
+    "optiuni": [
+     {
+      "id": "oferta",
+      "eticheta": "Ofertă pentru primii clienți",
+      "text": "ofertă pentru primii clienți"
+     },
+     {
+      "id": "eveniment",
+      "eticheta": "Zi de deschidere",
+      "text": "eveniment de deschidere"
+     },
+     {
+      "id": "anunt",
+      "eticheta": "Anunț pe grupurile locale",
+      "text": "anunțuri pe grupurile locale"
+     },
+     {
+      "id": "parteneri",
+      "eticheta": "Parteneriat cu o afacere din zonă",
+      "text": "parteneriate cu afaceri din zonă"
+     },
+     {
+      "id": "testare",
+      "eticheta": "Probă gratuită",
+      "text": "probe gratuite"
+     }
+    ],
+    "paragraf": "Lansare",
+    "fraza": "La lansare sunt planificate: {raspuns}."
+   },
+   {
+    "id": "masurare",
+    "tip": "alege_multi",
+    "label": "Cum vei ști dacă promovarea merge?",
+    "optiuni": [
+     {
+      "id": "noi",
+      "eticheta": "Câți clienți noi vin",
+      "text": "numărul de clienți noi"
+     },
+     {
+      "id": "sursa",
+      "eticheta": "Îi întreb de unde au aflat",
+      "text": "sursa declarată de clienți"
+     },
+     {
+      "id": "cost",
+      "eticheta": "Cât mă costă un client nou",
+      "text": "costul pe client nou"
+     },
+     {
+      "id": "revin",
+      "eticheta": "Câți revin",
+      "text": "rata de revenire a clienților"
+     }
+    ],
+    "paragraf": "Măsurarea rezultatelor",
+    "fraza": "Rezultatele vor fi urmărite prin: {raspuns}."
+   }
+  ]
+ },
+ "pasi": [
+  {
+   "id": "firma",
+   "titlu": "Înființează firma și deschide contul bancar",
+   "zile_inainte": 90,
+   "grup": "Pregătire",
+   "ajutor": "Alege forma juridică împreună cu un contabil."
+  },
+  {
+   "id": "finantare",
+   "titlu": "Asigură banii: capitalul propriu, împrumutul sau amândouă",
+   "zile_inainte": 80,
+   "grup": "Pregătire",
+   "ajutor": "Vezi în Investiție și Cash-flow cât ai nevoie, inclusiv rezerva."
+  },
+  {
+   "id": "loc",
+   "titlu": "Pregătește locul de muncă sau terenul",
+   "zile_inainte": 70,
+   "grup": "Pregătire",
+   "ajutor": "Verifică în contract dacă poți face acolo activitatea."
+  },
+  {
+   "id": "autorizatii",
+   "titlu": "Depune actele pentru autorizații",
+   "zile_inainte": 60,
+   "grup": "Autorizații",
+   "ajutor": "Întreabă din timp: unele durează săptămâni."
+  },
+  {
+   "id": "echipament",
+   "titlu": "Cere oferte și comandă echipamentele",
+   "zile_inainte": 45,
+   "grup": "Pregătire",
+   "ajutor": "Treci prețurile reale în Investiție."
+  },
+  {
+   "id": "furnizori",
+   "titlu": "Alege furnizorii și condițiile de plată",
+   "zile_inainte": 30,
+   "grup": "Pregătire",
+   "ajutor": "Compară cel puțin două oferte."
+  },
+  {
+   "id": "angajare",
+   "titlu": "Găsește oamenii de care ai nevoie",
+   "zile_inainte": 30,
+   "grup": "Pregătire",
+   "ajutor": "Vezi fila Personal."
+  },
+  {
+   "id": "preturi",
+   "titlu": "Fixează prețurile",
+   "zile_inainte": 21,
+   "grup": "Pregătire",
+   "ajutor": "Verifică din nou în Venituri că rămâi pe plus."
+  },
+  {
+   "id": "promovare",
+   "titlu": "Începe să te promovezi",
+   "zile_inainte": 21,
+   "grup": "Lansare",
+   "ajutor": "Profil Google, rețele sociale, primii clienți."
+  },
+  {
+   "id": "proba",
+   "titlu": "Fă o probă completă cu un client real",
+   "zile_inainte": 7,
+   "grup": "Lansare",
+   "ajutor": "Notează ce nu merge și repară înainte de lansare."
+  },
+  {
+   "id": "deschidere",
+   "titlu": "Pornește",
+   "zile_inainte": 0,
+   "grup": "Lansare",
+   "ajutor": ""
+  }
+ ]
+}

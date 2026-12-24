@@ -1,6 +1,7 @@
 // Modele de calcul pentru Pensiune și Salon. Se traduc în aceleași intrări ale motorului
 // (clienți pe zi, „meniu” cu preț și cost, cheltuieli, personal, investiție), deci motorul nu se schimbă.
 // TOATE valorile implicite sunt estimări orientative ale platformei, nu surse verificate.
+import { cuInv, cuEchipa } from './continut';
 import type { LinieInvestitie, PostPersonal } from './financiar';
 
 export type Nivel3 = 0 | 1 | 2; // economic / mediu / premium (sau 2–3–4 stele)
@@ -56,7 +57,7 @@ export function pensiunePersonal(m: ModelPensiune): PostPersonal[] {
   ];
   if (m.micDejun.activ && cam > 10) p.push({ id: 'p_bucatar', nume: 'Bucătar (mic dejun)', nr: 1, brut: 5600, origine: 'estimat', zona: 'bucatarie', nota: 'La pensiunile mici, micul dejun îl face de obicei proprietarul sau cameristă.' });
   if (cam > 12 || m.curte) p.push({ id: 'p_intretinere', nume: 'Întreținere și grădină', nr: 1, brut: 4325, origine: 'estimat', zona: 'ajutor' });
-  return p;
+  return cuEchipa(p);
 }
 
 // ---------------- SALON ----------------
@@ -124,7 +125,7 @@ export function salonPersonal(m: ModelSalon): PostPersonal[] {
     for (const t of Object.keys(m.posturi) as TipPost[]) if (m.posturi[t] > 0)
       p.push({ id: 'sl_' + t, nume: `Specialist ${NUME_POST[t].toLowerCase()} (contract minim; restul prin comision)`, nr: m.posturi[t], brut: 4325, origine: 'estimat', zona: 'altele', nota: 'Pe lângă salariul minim, primește comisionul din servicii (vezi Cheltuieli).' });
   }
-  return p;
+  return cuEchipa(p);
 }
 
 // ---------------- DEVIZE ----------------
@@ -194,7 +195,7 @@ export function devizPensiune(m: ModelPensiune, mp: number): LinieInvestitie[] {
   add('pms', 'sisteme', 'Program de gestiune rezervări și casă de marcat', 1, 3000, 'Unele programe se plătesc lunar.');
   add('srl', 'sisteme', 'Înființare firmă, acte și consultanță', 1, 1500, 'Estimare.');
   add('lansare', 'sisteme', 'Marketing de lansare', 1, 5000, 'Estimare.');
-  return fin(out);
+  return cuInv(fin(out));
 }
 
 export const GRUPURI_SALON = [
@@ -239,5 +240,5 @@ export function devizSalon(m: ModelSalon): LinieInvestitie[] {
   add('casa', 'sisteme', 'Casă de marcat și POS', 1, 2400, 'Estimare.');
   add('srl', 'sisteme', 'Înființare firmă, acte și consultanță', 1, 1500, 'Estimare.');
   add('lansare', 'sisteme', 'Marketing de lansare', 1, 4000, 'Estimare.');
-  return fin(out);
+  return cuInv(fin(out));
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { tx } from '@/lib/continut';
 import React from 'react';
 import { fmt } from './shared';
 import { Pas, AmNuAm, Num } from './Venituri';
@@ -21,7 +22,7 @@ const box: React.CSSProperties = { background: '#f8fafc', borderRadius: 12, padd
 const btnAdd: React.CSSProperties = { border: '1px dashed #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '5px 10px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
 const btnDel: React.CSSProperties = { border: '1px solid #fecaca', background: '#fff', color: '#b91c1c', borderRadius: 8, padding: '6px 10px', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.8125rem' };
 const btnMare: React.CSSProperties = { width: '100%', padding: '13px 16px', border: 0, borderRadius: 12, background: '#0f766e', color: '#fff', fontWeight: 700, fontSize: '1rem', cursor: 'pointer', fontFamily: 'inherit' };
-const Kpi = ({ t, v, c }: { t: string; v: string; c?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div></div>;
+const Kpi = ({ t, v, c }: { t: string; v: string; c?: string }) => <div style={box}><div style={{ fontSize: '0.75rem', color: '#6b7280' }}>{tx(t)}</div><div style={{ fontWeight: 700, fontSize: '1.125rem', color: c }}>{v}</div></div>;
 const nr1 = (x: number) => x.toFixed(1).replace('.', ',');
 const Slider = ({ l, v, min, max, step = 1, on, unit = '%' }: { l: string; v: number; min: number; max: number; step?: number; on: (n: number) => void; unit?: string }) => (
   <label style={{ display: 'block', margin: '6px 0 10px' }}>
@@ -56,7 +57,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
     <div>
       <div style={{ ...card, borderColor: e.ramane >= 0 ? '#99f6e4' : '#fecaca', background: e.ramane >= 0 ? '#f0fdfa' : '#fef2f2' }}>
         <Pas n={1} t="Ce rămâne dintr-o comandă" />
-        <p style={nota}>Aici se vede capcana în care cad mulți: marja produsului pare bună, dar reclama, curierul și retururile o mănâncă. Cifrele sunt pentru o comandă medie.</p>
+        <p style={nota}>{tx("Aici se vede capcana în care cad mulți: marja produsului pare bună, dar reclama, curierul și retururile o mănâncă. Cifrele sunt pentru o comandă medie.")}</p>
         {rand('Valoarea coșului', e.pret, '+', `${nr1(m.articoleComanda)} produse în medie, marjă ${Math.round(e.marjaPct)}%`)}
         {rand('Bani dați înapoi la retururi', e.pret - e.incasat, '−', `${m.returPct}% din comenzi se returnează`)}
         {rand('Costul produselor', e.costProdus, '−', m.pierdereReturPct > 0 ? `inclusiv ${m.pierdereReturPct}% din produsele returnate, care nu se mai pot vinde` : undefined)}
@@ -83,7 +84,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
             <button key={o.t} type="button" onClick={() => setM({ ...m, ...o.x } as ModelMagazin)} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, width: '100%', textAlign: 'left', border: '1px solid #e5e7eb', background: '#fff', borderRadius: 10, padding: '8px 10px', marginBottom: 6, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.875rem', minHeight: 0 }}>
               <span>{o.t}</span><strong style={{ color: r >= 0 ? '#15803d' : '#b91c1c', whiteSpace: 'nowrap' }}>{lei(r)} pe comandă</strong>
             </button>); })}
-          <p style={{ ...nota, margin: '2px 0 0' }}>Apasă pe o variantă ca s-o aplici; o poți schimba înapoi din pașii de mai jos.</p>
+          <p style={{ ...nota, margin: '2px 0 0' }}>{tx("Apasă pe o variantă ca s-o aplici; o poți schimba înapoi din pașii de mai jos.")}</p>
         </div>
       </div>
 
@@ -91,7 +92,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
 
       <div style={card}>
         <Pas n={3} t="Produsele și marja" />
-        <p style={nota}>Costul e cât dai tu pe produs, cu transportul de la furnizor. „Cât din vânzări” arată ce parte din produsele vândute e din acel produs.</p>
+        <p style={nota}>{tx("Costul e cât dai tu pe produs, cu transportul de la furnizor. „Cât din vânzări” arată ce parte din produsele vândute e din acel produs.")}</p>
         {m.produse.map(p => (
           <div key={p.id} style={{ ...grid(110), alignItems: 'end', borderTop: '1px solid #f1f5f9', padding: '6px 0' }}>
             <label style={{ gridColumn: 'span 2' }}><span style={{ fontSize: '0.75rem', color: '#6b7280' }}>Produs</span><input value={p.nume} onChange={ev => setP(p.id, { nume: ev.target.value })} style={inp} /></label>
@@ -114,7 +115,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
         </div>
         <Slider l="Din 100 de vizitatori, câți cumpără (conversie)" v={m.conversiePct} min={0.2} max={5} step={0.1} on={v => setM({ ...m, conversiePct: v })} />
         <Slider l="Vizitatori aduși din reclame plătite" v={m.platitPct} min={0} max={100} on={v => setM({ ...m, platitPct: v })} />
-        <p style={{ ...nota, margin: '-4px 0 10px' }}>Restul vin gratuit: căutări, rețele sociale, clienți care revin. La început, aproape totul vine din reclame.</p>
+        <p style={{ ...nota, margin: '-4px 0 10px' }}>{tx("Restul vin gratuit: căutări, rețele sociale, clienți care revin. La început, aproape totul vine din reclame.")}</p>
         <div style={grid(150)}>
           <Kpi t="Comenzi pe lună" v={nr1(magazinComenziLuna(m))} />
           <Kpi t="Cost reclame pe lună" v={lei(magazinReclameLuna(m))} />
@@ -129,7 +130,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
           {[{ t: 'Cosmetice (2–5%)', v: 4 }, { t: 'Electronice (cam 8%)', v: 8 }, { t: 'Haine (15–30%)', v: 22 }].map(x =>
             <button key={x.t} type="button" onClick={() => setM({ ...m, returPct: x.v })} style={{ padding: '6px 12px', borderRadius: 999, border: '1px solid #d1d5db', background: '#fff', fontSize: '0.8125rem', cursor: 'pointer', fontFamily: 'inherit' }}>{x.t}</button>)}
         </div>
-        <p style={{ ...nota, margin: '-4px 0 10px' }}>Valorile pe categorii sunt orientative. În România, clientul online are, în general, 14 zile să renunțe la comandă fără motiv.</p>
+        <p style={{ ...nota, margin: '-4px 0 10px' }}>{tx("Valorile pe categorii sunt orientative. În România, clientul online are, în general, 14 zile să renunțe la comandă fără motiv.")}</p>
         <div style={grid(150)}>
           <Num l="Produse returnate care nu se mai pot vinde" unit="%" v={m.pierdereReturPct} on={v => setM({ ...m, pierdereReturPct: Math.min(100, v) })} />
           <Num l="Curier pe colet" unit="lei" v={m.curier} on={v => setM({ ...m, curier: v })} />
@@ -145,7 +146,7 @@ export function VenituriMagazin({ rez, m, setM, canale, setCanale, program, zile
           <Num l="Plăți cu cardul / ramburs" unit="%" step={0.1} v={m.comisionPlataPct} on={v => setM({ ...m, comisionPlataPct: v })} />
           <Num l="Comision marketplace (0 dacă nu vinzi acolo)" unit="%" v={m.marketplacePct} on={v => setM({ ...m, marketplacePct: v })} />
         </div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Comisioanele intră automat în Cheltuieli. Reclamele intră în costul fiecărei comenzi (pasul 6, Marfă), pentru că cresc odată cu vânzările.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Comisioanele intră automat în Cheltuieli. Reclamele intră în costul fiecărei comenzi (pasul 6, Marfă), pentru că cresc odată cu vânzările.")}</p>
       </div>
 
       <LuniCard n={7} c={canale} setCanale={setCanale} eticheta="pentru comenzi" presete={[
@@ -166,21 +167,21 @@ export function GhidMagazin(p: GhidProps<ModelMagazin>) {
   const pastrat = p.investitie.filter(l => String(l.id).startsWith('nou_') || l.id === 'depozit_chirie').reduce((a, l) => a + l.valoare, 0);
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Magazinul tău online</h2><p style={{ ...nota, margin: 0 }}>Câteva întrebări despre cum vinzi; platforma face lista de investiții și echipa. Cam 2 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx("Magazinul tău online")}</h2><p style={{ ...nota, margin: 0 }}>{tx("Câteva întrebări despre cum vinzi; platforma face lista de investiții și echipa. Cam 2 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Cum vinzi" />
         <Alege<TipMagazin> val={m.tip} on={v => set({ tip: v, ...(v === 'dropshipping' ? { produse: m.produse.map(x => ({ ...x, cost: Math.round(x.pret * 0.7) })) } : {}) })} opt={[
           { v: 'stoc', t: 'Revând produse cu stoc', d: 'Cumperi de la furnizori, ții marfa, o trimiți tu.' },
           { v: 'dropshipping', t: 'Dropshipping', d: 'Furnizorul trimite direct clientului. Fără stoc, dar marjă mai mică și mai puțin control.' },
           { v: 'brand', t: 'Brand propriu', d: 'Produse cu numele tău: marjă mai mare, investiție mai mare.' },
         ]} />
-        {m.tip === 'dropshipping' && <p style={{ ...nota, margin: '10px 0 0' }}>Am pus costurile la 70% din preț, cât e de obicei marja mică din dropshipping. Pune prețurile reale ale furnizorului în Venituri.</p>}
+        {m.tip === 'dropshipping' && <p style={{ ...nota, margin: '10px 0 0' }}>{tx("Am pus costurile la 70% din preț, cât e de obicei marja mică din dropshipping. Pune prețurile reale ale furnizorului în Venituri.")}</p>}
       </div>
       <div style={card}><Pas n={2} t="Site-ul" />
         <Alege<Nivel3> val={m.nivel} on={v => set({ nivel: v })} opt={[{ v: 0, t: 'Simplu', d: 'Platformă cu abonament, temă gata făcută.' }, { v: 1, t: 'Mediu', d: 'Temă adaptată, integrări.' }, { v: 2, t: 'Avansat', d: 'Făcut la comandă.' }]} />
       </div>
       {m.tip !== 'dropshipping' && <div style={card}><Pas n={3} t="Unde ții marfa" />
         <AmNuAm val={m.depozit} on={v => { set({ depozit: v }); p.setChirieZero(!v); }} da="Închiriez un depozit" nu="Acasă / în spațiul meu" />
-        <p style={{ ...nota, margin: 0 }}>Chiria o găsești la Cheltuieli.</p>
+        <p style={{ ...nota, margin: 0 }}>{tx("Chiria o găsești la Cheltuieli.")}</p>
       </div>}
       <RezultatDeviz linii={gen} grupuri={GRUPURI_MAGAZIN} pastrat={pastrat} aplicat={aplicat} echipa={echipa} mergiLa={p.mergiLa}
         onAplica={() => { p.setInvestitie(aplicaDeviz(gen, p.investitie)); p.setPersonal(echipa); p.onCompletat(); if (m.tip === 'dropshipping' || !m.depozit) p.setChirieZero(true); setAplicat(true); }} />
@@ -254,7 +255,7 @@ export function VenituriAgentie({ rez, m, setM, canale, setCanale, zileLuna }: {
     <div>
       <div style={{ ...card, borderColor: '#99f6e4', background: '#f0fdfa' }}>
         <Pas n={1} t="Câte rezervări pe lună îți trebuie ca să nu pierzi bani" />
-        <p style={nota}>O rezervare înseamnă un pachet, un bilet sau o cazare vândută, ori un participant la o excursie de-a ta. Venitul agenției e comisionul sau adaosul, nu toată suma plătită de client.</p>
+        <p style={nota}>{tx("O rezervare înseamnă un pachet, un bilet sau o cazare vândută, ori un participant la o excursie de-a ta. Venitul agenției e comisionul sau adaosul, nu toată suma plătită de client.")}</p>
         {pragLuna != null ? <>
           <div style={grid(140)}>
             <Kpi t="Rezervări pe lună" v={nr1(pragLuna)} />
@@ -266,7 +267,7 @@ export function VenituriAgentie({ rez, m, setM, canale, setCanale, zileLuna }: {
             {rezLuna >= pragLuna ? <span style={{ color: '#15803d', fontWeight: 600 }}>cu {nr1(rezLuna - pragLuna)} peste minim.</span>
               : <span style={{ color: '#b91c1c', fontWeight: 600 }}>cu {nr1(pragLuna - rezLuna)} sub minim. Așa pierzi bani în fiecare lună.</span>}
           </div>
-        </> : <p style={nota}>Adaugă produse vândute în pasul 2.</p>}
+        </> : <p style={nota}>{tx("Adaugă produse vândute în pasul 2.")}</p>}
       </div>
 
       <div style={card}>
@@ -318,7 +319,7 @@ export function VenituriAgentie({ rez, m, setM, canale, setCanale, zileLuna }: {
           <Kpi t="Vânzări (cât plătesc clienții)" v={lei(agentieVolumLuna(m))} />
           <Kpi t="Venitul agenției (comisioane și adaos)" v={lei(rezLuna * pret)} c="#0f766e" />
         </div>
-        <p style={{ ...nota, margin: '8px 0 0' }}>Diferența ajunge la touroperatori, hoteluri și transportatori. Planul financiar socotește doar venitul agenției. TVA-ul la agențiile de turism se calculează de obicei pe marjă, nu pe toată suma; verifică regimul cu un contabil.</p>
+        <p style={{ ...nota, margin: '8px 0 0' }}>{tx("Diferența ajunge la touroperatori, hoteluri și transportatori. Planul financiar socotește doar venitul agenției. TVA-ul la agențiile de turism se calculează de obicei pe marjă, nu pe toată suma; verifică regimul cu un contabil.")}</p>
       </div>
 
       <LuniCard n={m.excursii.length > 0 ? 6 : 5} c={canale} setCanale={setCanale} eticheta="pentru rezervări" presete={[
@@ -339,20 +340,20 @@ export function GhidAgentie(p: GhidProps<ModelAgentie>) {
   const pastrat = p.investitie.filter(l => String(l.id).startsWith('nou_') || l.id === 'depozit_chirie').reduce((a, l) => a + l.valoare, 0);
   return (
     <div>
-      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>Agenția ta de turism</h2><p style={{ ...nota, margin: 0 }}>Câteva întrebări despre tipul agenției și spațiu; platforma face lista de investiții și echipa. Cam 2 minute.</p></div>
+      <div style={{ ...card, background: '#f0fdfa', borderColor: '#99f6e4' }}><h2 style={{ margin: '0 0 6px', fontSize: '1.375rem' }}>{tx("Agenția ta de turism")}</h2><p style={{ ...nota, margin: 0 }}>{tx("Câteva întrebări despre tipul agenției și spațiu; platforma face lista de investiții și echipa. Cam 2 minute.")}</p></div>
       <div style={card}><Pas n={1} t="Ce fel de agenție" />
         <Alege<ActivitateAgentie> val={m.activitate} on={v => set({ activitate: v })} opt={[
           { v: 'intermediara', t: 'Intermediară (detailistă)', d: 'Vinzi pachetele altora și primești comision.' },
           { v: 'organizatoare', t: 'Organizatoare (touroperator)', d: 'Îți faci pachetele proprii. Ai nevoie de garanție pentru insolvență.' },
         ]} />
-        <p style={{ ...nota, margin: '10px 0 0' }}>Ambele au nevoie de licență de turism și de un director cu brevet. Agenția organizatoare trebuie să garanteze banii clienților dacă intră în insolvență (poliță de asigurare, scrisoare de garanție bancară sau alt instrument) și repatrierea, dacă pachetul include transport. Regulile se schimbă: verifică pe site-ul ministerului de resort înainte să depui actele.</p>
+        <p style={{ ...nota, margin: '10px 0 0' }}>{tx("Ambele au nevoie de licență de turism și de un director cu brevet. Agenția organizatoare trebuie să garanteze banii clienților dacă intră în insolvență (poliță de asigurare, scrisoare de garanție bancară sau alt instrument) și repatrierea, dacă pachetul include transport. Regulile se schimbă: verifică pe site-ul ministerului de resort înainte să depui actele.")}</p>
       </div>
       <div style={card}><Pas n={2} t="Unde lucrezi" />
         <Alege<PunctAgentie> val={m.punct} on={v => set({ punct: v })} opt={[
           { v: 'stradal', t: 'Spațiu cu vitrină', d: 'Clienții intră de pe stradă. Chirie mai mare, încredere mai ușor de câștigat.' },
           { v: 'birou', t: 'Online, doar cu birou', d: 'Vinzi prin site și telefon. Chirie mică, dar ai nevoie de mai mult marketing.' },
         ]} />
-        <p style={{ ...nota, margin: '10px 0 0' }}>Și o agenție care vinde doar online are nevoie de licență; site-urile agențiilor fără licență pot fi închise. Ce se cere pentru sediu verifici la minister.</p>
+        <p style={{ ...nota, margin: '10px 0 0' }}>{tx("Și o agenție care vinde doar online are nevoie de licență; site-urile agențiilor fără licență pot fi închise. Ce se cere pentru sediu verifici la minister.")}</p>
       </div>
       <div style={card}><Pas n={3} t="Echipa" />
         <Num l="Agenți de vânzări (pe lângă director)" v={m.agenti} on={v => set({ agenti: Math.max(0, v) })} />

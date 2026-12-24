@@ -1,5 +1,5 @@
 'use client';
-import { ETICHETE, UNITATE, scenarii, arePropriu, titluCapitol, type DomeniuDash } from '@/lib/domenii';
+import { etichete, UNITATE, scenarii, arePropriu, titluCapitol, type DomeniuDash } from '@/lib/domenii';
 
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useState, useMemo, Suspense, useEffect, useRef, useCallback } from 'react';
@@ -233,8 +233,8 @@ export function Chapter7({
       { label: 'Venit estimat pe lună', value: lei(venitLunar) },
     ],
     meniu: [
-      { label: ETICHETE[domeniu].volum, value: UNITATE[domeniu].per === 'an' ? fmt(Math.round(Number(rez.clientiZiFinal) || 0)) : UNITATE[domeniu].per === 'lună' ? (clientiZi * zileLucrateLuna(program)).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
-      { label: ETICHETE[domeniu].pret, value: `${pretMediu.toFixed(0)} lei` },
+      { label: etichete(domeniu).volum, value: UNITATE[domeniu].per === 'an' ? fmt(Math.round(Number(rez.clientiZiFinal) || 0)) : UNITATE[domeniu].per === 'lună' ? (clientiZi * zileLucrateLuna(program)).toFixed(1).replace('.', ',') : domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
+      { label: etichete(domeniu).pret, value: `${pretMediu.toFixed(0)} lei` },
       { label: domeniu === 'restaurant' ? 'Cost marfă' : 'Cost direct pe unitate', value: `${foodCostPct.toFixed(0)}%`, tone: foodCostPct > (domeniu === 'restaurant' ? 40 : 100) ? 'bad' : undefined, sub: 'din preț' },
       { label: 'Venit pe lună', value: lei(venitLunar), tone: 'acc' },
     ],
@@ -376,7 +376,7 @@ export function Chapter7({
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
           <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 12, padding: '12px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: '0.875rem' }}>
-            <span>{ETICHETE[domeniu].personal}</span>
+            <span>{etichete(domeniu).personal}</span>
             <button type="button" onClick={mergiLocal} style={{ border: 0, background: '#0f766e', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>{domeniu === 'restaurant' ? 'Deschide Localul tău →' : `Deschide ${titluCapitol(0, '', domeniu)} →`}</button>
           </div>
           {renderBlurred(<PersonalTable rest={domeniu === 'restaurant'} personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}
@@ -423,7 +423,7 @@ export function Chapter7({
           <h2 style={ch7.panelTitle}>{cuMarfa ? 'Marfă și stocuri' : 'Costuri directe'}</h2>
           {propriu ? (
             <div style={{ background: '#f8fafc', borderRadius: 12, padding: 16, lineHeight: 1.6 }}>
-              <strong>{ETICHETE[domeniu].marfa}:</strong> {lei(Number(rez.consumLunar) || 0)} pe lună, adică {foodCostPct.toFixed(0)}% din venit.
+              <strong>{etichete(domeniu).marfa}:</strong> {lei(Number(rez.consumLunar) || 0)} pe lună, adică {foodCostPct.toFixed(0)}% din venit.
               <p style={{ margin: '8px 0 0', fontSize: '0.875rem', color: '#4b5563' }}>Se calculează singure din ce ai pus în Venituri; acolo le schimbi.</p>
               <button type="button" onClick={() => mergi('meniu')} style={{ marginTop: 10, border: '1px solid #0f766e', background: '#fff', color: '#0f766e', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Mergi la Venituri →</button>
             </div>
