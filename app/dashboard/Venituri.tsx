@@ -13,7 +13,7 @@ const nota: React.CSSProperties = { fontSize: '0.8125rem', color: '#4b5563', mar
 const est: React.CSSProperties = { fontSize: '0.6875rem', background: '#fef3c7', color: '#92400e', borderRadius: 4, padding: '1px 6px', marginLeft: 8, fontWeight: 600, verticalAlign: 'middle' };
 const inp: React.CSSProperties = { width: '100%', padding: '10px 12px', border: '1px solid #d1d5db', borderRadius: 10, fontSize: '1rem', boxSizing: 'border-box', background: '#fff' };
 
-function Pas({ n, t }: { n: number; t: string }) {
+export function Pas({ n, t }: { n: number; t: string }) {
   return (
     <h3 style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '0 0 6px', fontSize: '1.0625rem' }}>
       <span style={{ width: 28, height: 28, borderRadius: '50%', background: '#0f766e', color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.875rem', flex: '0 0 28px' }}>{n}</span>
@@ -22,7 +22,7 @@ function Pas({ n, t }: { n: number; t: string }) {
   );
 }
 
-function AmNuAm({ val, on, da = 'Am', nu = 'Nu am' }: { val: boolean; on: (v: boolean) => void; da?: string; nu?: string }) {
+export function AmNuAm({ val, on, da = 'Am', nu = 'Nu am' }: { val: boolean; on: (v: boolean) => void; da?: string; nu?: string }) {
   const b = (activ: boolean): React.CSSProperties => ({ flex: 1, padding: '10px 14px', borderRadius: 10, border: `1px solid ${activ ? '#0f766e' : '#d1d5db'}`, background: activ ? '#0f766e' : '#fff', color: activ ? '#fff' : '#374151', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.9375rem' });
   return (
     <div style={{ display: 'flex', gap: 8, maxWidth: 320, margin: '4px 0 12px' }} role="group">
@@ -32,7 +32,7 @@ function AmNuAm({ val, on, da = 'Am', nu = 'Nu am' }: { val: boolean; on: (v: bo
   );
 }
 
-function Num({ l, v, on, unit, step }: { l: string; v: number; on: (n: number) => void; unit?: string; step?: number }) {
+export function Num({ l, v, on, unit, step }: { l: string; v: number; on: (n: number) => void; unit?: string; step?: number }) {
   return (
     <label style={{ display: 'block' }}>
       <span style={{ fontSize: '0.8125rem', color: '#374151', display: 'block', marginBottom: 4 }}>{l}{unit ? ` (${unit})` : ''}</span>
@@ -42,7 +42,7 @@ function Num({ l, v, on, unit, step }: { l: string; v: number; on: (n: number) =
 }
 
 // Trei coloane: pe zi / saptamana / luna
-function ZiSaptLuna({ rows, zileSapt, zileLuna }: { rows: { t: string; zi: number; bold?: boolean; cul?: string }[]; zileSapt: number; zileLuna: number }) {
+export function ZiSaptLuna({ rows, zileSapt, zileLuna }: { rows: { t: string; zi: number; bold?: boolean; cul?: string }[]; zileSapt: number; zileLuna: number }) {
   const th: React.CSSProperties = { textAlign: 'right', padding: '6px', fontSize: '0.75rem', color: '#6b7280', fontWeight: 600 };
   return (
     <div style={{ overflowX: 'auto' }}>
@@ -63,12 +63,12 @@ function ZiSaptLuna({ rows, zileSapt, zileLuna }: { rows: { t: string; zi: numbe
   );
 }
 
-const NIVELE = [
+export const NIVELE = [
   { id: 'slaba', t: 'Slabă', v: 0.8, bg: '#fee2e2', c: '#b91c1c' },
   { id: 'normala', t: 'Normală', v: 1, bg: '#f1f5f9', c: '#334155' },
   { id: 'buna', t: 'Bună', v: 1.15, bg: '#dcfce7', c: '#166534' },
 ];
-const nivelDin = (x: number) => (x < 0.92 ? NIVELE[0] : x > 1.07 ? NIVELE[2] : NIVELE[1]);
+export const nivelDin = (x: number) => (x < 0.92 ? NIVELE[0] : x > 1.07 ? NIVELE[2] : NIVELE[1]);
 const PRESETURI: { t: string; s: number[] }[] = [
   { t: 'La fel tot anul', s: Array(12).fill(1) },
   { t: 'Merge mai bine vara', s: [0.8, 0.8, 1, 1, 1.15, 1.15, 1.15, 1.15, 1, 1, 0.8, 1] },

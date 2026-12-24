@@ -110,7 +110,7 @@ export function CashFlowIndicators({
 // ---------------------------------------------------------------------------
 
 export function Chapter7({
-  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, mergiLocal, maxClienti, capacitate, setCapacitate, suprafata, locuriImplicit, echipaPentru, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
+  rez, alerte, meniu, setMeniu, produse, setProduse, program, setProgram, canale, setCanale, costLivrari, mergiLocal, maxClienti, domeniu, venituriDomeniu, capacitate, setCapacitate, suprafata, locuriImplicit, echipaPentru, finantare, setFinantare, verdict, scenariiDecizie, propuneEchipa, calcCu, aplicaActiune, anuleazaActiune, poateAnula, personalMinusPosibil, scenariu, locuri, cheltuieli, setCheltuieli, stocuri, setStocuri,
   clientiZi, setClientiZi, pierderiPct, setPierderiPct, rampaMuni, setRampaMuni,
   preDeschidereMuni, setPreDeschidereMuni, angajati, setAngajati,
   salariuMediu, setSalariuMediu,
@@ -122,7 +122,7 @@ export function Chapter7({
   meniu: MenuItem[]; setMeniu: (m: MenuItem[]) => void;
   produse: ProdusMeniu[]; setProduse: (p: ProdusMeniu[]) => void; locuri: number;
   canale: Canale; setCanale: (c: Canale) => void; costLivrari: number;
-  mergiLocal: () => void; maxClienti: number;
+  mergiLocal: () => void; maxClienti: number; domeniu: 'restaurant' | 'pensiune' | 'salon'; venituriDomeniu: React.ReactNode;
   capacitate: Capacitate; setCapacitate: (c: Capacitate) => void; suprafata: number; locuriImplicit: number; echipaPentru: (l: number) => PostPersonal[];
   finantare: Finantare; setFinantare: (f: Finantare) => void; verdict: Verdict; scenariiDecizie: ScenariuRez[];
   program: Program; setProgram: (p: Program) => void; propuneEchipa: () => void;
@@ -232,8 +232,8 @@ export function Chapter7({
       { label: 'Venit estimat pe lună', value: lei(venitLunar) },
     ],
     meniu: [
-      { label: 'Clienți pe zi', value: String(Math.round(clientiZi)) },
-      { label: 'Preț mediu pe client', value: `${pretMediu.toFixed(0)} lei` },
+      { label: domeniu === 'pensiune' ? 'Camere ocupate pe noapte' : domeniu === 'salon' ? 'Programări pe zi' : 'Clienți pe zi', value: domeniu === 'restaurant' ? String(Math.round(clientiZi)) : clientiZi.toFixed(1).replace('.', ',') },
+      { label: domeniu === 'pensiune' ? 'Tarif mediu pe noapte' : domeniu === 'salon' ? 'Bon mediu' : 'Preț mediu pe client', value: `${pretMediu.toFixed(0)} lei` },
       { label: 'Cost marfă', value: `${foodCostPct.toFixed(0)}%`, tone: foodCostPct > 40 ? 'bad' : undefined, sub: 'din preț' },
       { label: 'Venit pe lună', value: lei(venitLunar), tone: 'acc' },
     ],
@@ -311,7 +311,7 @@ export function Chapter7({
           <h2 style={ch7.panelTitle}>Venituri: de unde vin banii</h2>
           {renderBlurred(
             <>
-              <VenituriTab rez={rez} clientiZi={clientiZi} setClientiZi={setClientiZi} program={program} zileLuna={zileLucrateLuna(program)} locuri={locuri}
+              {venituriDomeniu ?? <VenituriTab rez={rez} clientiZi={clientiZi} setClientiZi={setClientiZi} program={program} zileLuna={zileLucrateLuna(program)} locuri={locuri}
                 produse={produse} meniu={meniu} canale={canale} setCanale={setCanale} missionStatus={missionStatus} onConfirmMission={onConfirmMission}
                 cotaTva={taxe.cotaTva} platitorTva={taxe.platitorTva} maxClienti={maxClienti} mergiLocal={mergiLocal}
                 rampa={<RampaCard {...calcProps} />}
@@ -329,7 +329,7 @@ export function Chapter7({
                       <span>Cost marfă: <strong style={{ color: foodCostPct > 40 ? '#E24B4A' : '#111' }}>{foodCostPct.toFixed(1)}%</strong> din preț</span>
                     </div>
                   )}
-                </>} />
+                </>} />}
             </>
           )}
         </section>
@@ -370,7 +370,7 @@ export function Chapter7({
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
           <div style={{ border: '1px solid #99f6e4', background: '#f0fdfa', borderRadius: 12, padding: '12px 14px', marginBottom: 16, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap', fontSize: '0.875rem' }}>
-            <span>Locurile, mesele și terasa le setezi în <strong>Localul tău</strong>; de acolo se calculează și echipa recomandată.</span>
+            <span>{domeniu === 'restaurant' ? <>Locurile, mesele și terasa le setezi în <strong>Localul tău</strong>; de acolo se calculează și echipa recomandată.</> : domeniu === 'pensiune' ? <>Camerele le setezi în <strong>Pensiunea ta</strong> și în Venituri; apasă „Propune echipa” după ce le schimbi.</> : <>Posturile le setezi în <strong>Salonul tău</strong> și în Venituri; apasă „Propune echipa” după ce le schimbi.</>}</span>
             <button type="button" onClick={mergiLocal} style={{ border: 0, background: '#0f766e', color: '#fff', borderRadius: 8, padding: '8px 14px', fontWeight: 600, cursor: 'pointer', fontFamily: 'inherit' }}>Deschide Localul tău →</button>
           </div>
           {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}

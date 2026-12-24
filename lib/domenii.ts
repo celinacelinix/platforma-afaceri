@@ -6,8 +6,8 @@ export const PRET_DOMENIU = 99;
 
 export const DOMENII: Domeniu[] = [
   { id: 'restaurant', nume: 'Restaurant, bistro, cafenea, food truck', grup: 'HoReCa', stare: 'activ', descriere: 'Meniu, personal, investiție, terasă, livrări.' },
-  { id: 'pensiune', nume: 'Pensiune / cazare', grup: 'Turism', stare: 'in_lucru', descriere: 'Camere, tarif pe noapte, grad de ocupare pe luni, mic dejun.' },
-  { id: 'salon', nume: 'Salon de înfrumusețare', grup: 'Servicii pe programare', stare: 'in_lucru', descriere: 'Posturi, servicii, programări, comisioane.' },
+  { id: 'pensiune', nume: 'Pensiune / cazare', grup: 'Turism', stare: 'activ', descriere: 'Camere, tarif pe noapte, grad de ocupare pe luni, mic dejun.' },
+  { id: 'salon', nume: 'Salon de înfrumusețare', grup: 'Servicii pe programare', stare: 'activ', descriere: 'Posturi, servicii, programări, comisioane.' },
   { id: 'pensiune_restaurant', nume: 'Pensiune cu restaurant', grup: 'Turism', stare: 'curand', descriere: 'Cazare și restaurant în același plan.' },
   { id: 'hotel_restaurant', nume: 'Hotel cu restaurant', grup: 'Turism', stare: 'curand', descriere: '' },
   { id: 'hotel_evenimente', nume: 'Hotel cu restaurant și sală de evenimente', grup: 'Turism', stare: 'curand', descriere: '' },
