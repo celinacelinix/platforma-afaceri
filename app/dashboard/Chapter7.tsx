@@ -21,7 +21,7 @@ import { createClient } from '@/lib/supabase';
 
 import { ACCENT, CashPoint, CheltuialaItem, MenuItem, StocItem, fmt } from './shared';
 import { CheltuieliTable, MenuTable, ProduseTable, StocuriTable } from './Tables';
-import Calculator, { ModSim, ClientiCard, PierderiCard, RampaCard, PreCard } from './Calculator';
+import Calculator, { ModSim, PierderiCard, RampaCard, PreCard } from './Calculator';
 import { Alert, Card, CashFlowChart, Slider } from './Widgets';
 import { SensRow, SensitivitateSection } from './Sensitivitate';
 import { ConfidenceBar, MissionCard } from './Scenariu';
@@ -29,9 +29,10 @@ import { cf, ch7 } from './styles';
 import { InvestitieTable, PersonalTable, TaxeTable } from './FinanciarTabs';
 import type { SetariTaxe, TaxeEfective } from '@/lib/taxe';
 import type { Canale } from '@/lib/canale';
-import { CanaleCards } from './Canale';
 import { Rezumat, RezItem } from './Rezumat';
 import { CapacitateCard, Capacitate } from './Capacitate';
+import { VenituriTab } from './Venituri';
+import { zileLucrateLuna } from '@/lib/financiar';
 import { SimulareCard, FinantareCard, ScenariuRez } from './Decizie';
 import type { Finantare, Verdict } from '@/lib/decizie';
 import { serieCuFinantare } from '@/lib/decizie';
@@ -155,6 +156,7 @@ export function Chapter7({
     if (!root) return;
     const eticheteaza = () => {
       root.querySelectorAll('table').forEach(tb => {
+        if (tb.classList.contains('nu-carduri')) return;
         tb.classList.add('rt');
         const ths = Array.from(tb.querySelectorAll('thead th')).map(h => (h.textContent || '').trim());
         tb.querySelectorAll('tbody tr').forEach(tr => {
@@ -308,33 +310,25 @@ export function Chapter7({
           <h2 style={ch7.panelTitle}>Venituri: de unde vin banii</h2>
           {renderBlurred(
             <>
-              <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
-                Venitul = câți clienți vin × cât lasă fiecare. Mai întâi estimezi clienții, apoi ce vinzi (produse și coșuri), apoi cât durează până se umple localul.
-              </p>
-              <ClientiCard {...calcProps} />
-              {produse.length > 0 && (
-                <>
-                  <h3 style={{ fontSize: '0.9375rem', margin: '0 0 8px' }}>1. Produsele tale</h3>
-                  <ProduseTable produse={produse} onChange={setProduse} />
-                  <h3 style={{ fontSize: '0.9375rem', margin: '24px 0 4px' }}>2. Ce cumpără de obicei un client (coșuri)</h3>
-                  <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>
-                    Un client comandă de obicei câteva produse împreună. „Mix %” arată ce procent din clienți cumpără acel coș (suma ar trebui să fie 100%).
-                    Calculul folosește aceste coșuri, nu produsele luate separat. Dacă modifici manual prețul sau costul unui coș, el nu se mai recalculează din produse.
-                  </p>
-                </>
-              )}
-              <MenuTable meniu={meniu} onChange={setMeniu} produse={produse} />
-              {meniu.length > 0 && (
-                <div style={ch7.menuStats}>
-                  <span>Preț mediu ponderat: <strong>{pretMediu.toFixed(2)} lei</strong></span>
-                  <span>Food cost mediu: <strong style={{ color: foodCostPct > 40 ? '#E24B4A' : '#111' }}>{foodCostPct.toFixed(1)}%</strong></span>
-                </div>
-              )}
-              <div style={{ marginTop: 16 }}>
-                <MissionCard fieldKey="pret_mediu" status={missionStatus.pret_mediu as any} value={Math.round(pretMediu)} onConfirm={(v) => onConfirmMission('pret_mediu', v)} />
-              </div>
-              <div style={{ marginTop: 24 }}><RampaCard {...calcProps} /></div>
-              <div style={{ marginTop: 16 }}><CanaleCards canale={canale} setCanale={setCanale} clientiZi={clientiZi} /></div>
+              <VenituriTab rez={rez} clientiZi={clientiZi} setClientiZi={setClientiZi} program={program} zileLuna={zileLucrateLuna(program)} locuri={locuri}
+                produse={produse} meniu={meniu} canale={canale} setCanale={setCanale} missionStatus={missionStatus} onConfirmMission={onConfirmMission}
+                cotaTva={taxe.cotaTva} platitorTva={taxe.platitorTva}
+                rampa={<RampaCard {...calcProps} />}
+                meniuTabele={<>
+                  {produse.length > 0 && <>
+                    <h4 style={{ fontSize: '0.9375rem', margin: '0 0 8px' }}>Produsele tale</h4>
+                    <ProduseTable produse={produse} onChange={setProduse} />
+                    <h4 style={{ fontSize: '0.9375rem', margin: '20px 0 4px' }}>Ce cumpără de obicei un client (coșuri)</h4>
+                    <p style={{ fontSize: '0.8125rem', color: '#4b5563', margin: '0 0 12px' }}>„Mix %” arată ce procent din clienți cumpără acel coș (suma ar trebui să fie 100%).</p>
+                  </>}
+                  <MenuTable meniu={meniu} onChange={setMeniu} produse={produse} />
+                  {meniu.length > 0 && (
+                    <div style={ch7.menuStats}>
+                      <span>Bon mediu: <strong>{pretMediu.toFixed(2)} lei</strong></span>
+                      <span>Cost marfă: <strong style={{ color: foodCostPct > 40 ? '#E24B4A' : '#111' }}>{foodCostPct.toFixed(1)}%</strong> din preț</span>
+                    </div>
+                  )}
+                </>} />
             </>
           )}
         </section>
@@ -375,7 +369,7 @@ export function Chapter7({
         <section style={ch7.panelFull}>
           <h2 style={ch7.panelTitle}>Personal</h2>
           {renderBlurred(<CapacitateCard suprafata={suprafata} locuriImplicit={locuriImplicit} cap={capacitate} setCap={setCapacitate}
-            locuriTerasa={canale.terasa.locuri} setLocuriTerasa={n => setCanale({ ...canale, terasa: { ...canale.terasa, locuri: n } })} program={program}
+            locuriTerasa={canale.terasaActiva === false ? 0 : canale.terasa.locuri} setLocuriTerasa={n => setCanale({ ...canale, terasaActiva: n > 0, terasa: { ...canale.terasa, locuri: n } })} program={program}
             investitie={investitie} setInvestitie={setInvestitie} cheltuieli={cheltuieli} setCheltuieli={setCheltuieli}
             echipaPentru={echipaPentru} setPersonal={setPersonal} />)}
           {renderBlurred(<PersonalTable personal={personal} onChange={setPersonal} venitLunar={venitLunar} program={program} setProgram={setProgram} propuneEchipa={propuneEchipa} locuri={locuri} />)}

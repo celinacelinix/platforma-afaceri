@@ -5,6 +5,9 @@ export type Canale = {
   lunaStart: number;          // 0 = ianuarie ... 11 = decembrie (luna deschiderii)
   terasa: { locuri: number; rotatie: number; luni: number[] }; // luni: indexuri 0..11 in care terasa e deschisa
   delivery: { activ: boolean; comenzi: number; bon: number; comisionPct: number; ambalajePct: number; foodCostPct: number };
+  terasaActiva?: boolean;
+  weekend?: { activ: boolean; lucru: number; wk: number };
+  misiuni?: Record<string, boolean>;
 };
 
 export const LUNI = ['Ian', 'Feb', 'Mar', 'Apr', 'Mai', 'Iun', 'Iul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -23,12 +26,16 @@ export function normalizeazaCanale(c?: Partial<Canale> | null): Canale {
     lunaStart: typeof c?.lunaStart === 'number' ? c.lunaStart : d.lunaStart,
     terasa: { ...d.terasa, ...(c?.terasa ?? {}) },
     delivery: { ...d.delivery, ...(c?.delivery ?? {}) },
+    terasaActiva: c?.terasaActiva ?? ((c?.terasa?.locuri ?? 0) > 0),
+    weekend: { activ: false, lucru: 0, wk: 0, ...(c?.weekend ?? {}) },
+    misiuni: c?.misiuni ?? {},
   };
 }
 
 // Coeficientul brut pe luna calendaristica: sezon x (1 + clienti terasa / clienti sala, in lunile cu terasa deschisa)
 export function coeficientiBruti(c: Canale, clientiBaza: number): number[] {
-  const extra = clientiBaza > 0 ? (Math.max(0, c.terasa.locuri) * Math.max(0, c.terasa.rotatie)) / clientiBaza : 0;
+  const locT = c.terasaActiva === false ? 0 : c.terasa.locuri;
+  const extra = clientiBaza > 0 ? (Math.max(0, locT) * Math.max(0, c.terasa.rotatie)) / clientiBaza : 0;
   return c.sezon.map((s, i) => (Number(s) > 0 ? Number(s) : 1) * (1 + (c.terasa.luni.includes(i) ? extra : 0)));
 }
 

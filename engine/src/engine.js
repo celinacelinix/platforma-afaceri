@@ -352,7 +352,12 @@ function pragRupere(state, cfg, taxe, meniuCalc) {
   const pierderi = pierderiEfective(state);
   const zile = Number(state.zile_lucrate_luna) || 0;
   const fixe = cheltuieliFixeTotale(state, cfg, taxe);
-  const marjaContributie = pretMediu - costMediu * (1 + pierderi);
+  // Pe aceeasi baza ca profitul: preturi fara TVA (daca e platitor) si cheltuielile in procent din venit
+  const cota = state.platitor_tva ? (Number(state.cota_tva) || 0) / 100 : 0;
+  const pretNet = pretMediu / (1 + cota);
+  const costNet = costMediu / (1 + cota);
+  const varPct = cheltuieliVariabilePct(state) / 100;
+  const marjaContributie = pretNet * (1 - varPct) - costNet * (1 + pierderi);
   if (marjaContributie <= 0 || zile <= 0) return null;
   return Math.ceil(fixe / (marjaContributie * zile));
 }
